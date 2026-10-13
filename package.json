@@ -6,13 +6,15 @@
     "author": "trigg <triggerhapp@gmail.com>",
     "license": "GPL-3.0-or-later",
     "scripts": {
-        "build": "rm **/*-ti.ts; yarn ts-interface-builder **/*.iface.ts"
+        "build": "rm **/*-ti.ts; yarn ts-interface-builder **/*.iface.ts",
+        "docs": "node generate_docs.js "
     },
     "dependencies": {
         "ts-interface-checker": "^1.0.2"
     },
     "devDependencies": {
         "nodejs": "^0.0.0",
-        "ts-interface-builder": "^0.3.3"
+        "ts-interface-builder": "^0.3.3",
+        "ts-morph": "^28.0.0"
     }
 }
