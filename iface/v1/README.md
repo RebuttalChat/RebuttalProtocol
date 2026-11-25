@@ -53,7 +53,7 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 | `audio` | `boolean` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user sends a cts `chatdev` packet to server.
+Sent by server to all connected v1 clients. **MUST** be sent whenever a user sends a cts `chatdev` packet to server. The server *MUST* cache the last state of chatdev sent by each v1 user and send to all newly connecting users after protocol switch to v1
 
 
 ### `joinRoom`
