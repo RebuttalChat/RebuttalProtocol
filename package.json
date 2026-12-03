@@ -6,7 +6,7 @@
     "author": "trigg <triggerhapp@gmail.com>",
     "license": "GPL-3.0-or-later",
     "scripts": {
-        "build": "rm **/*-ti.ts; yarn ts-interface-builder **/*.iface.ts",
+        "build": "find iface -name '*-ti.ts' -delete && yarn ts-interface-builder 'iface/**/*.iface.ts'",
         "docs": "node generate_docs.js "
     },
     "dependencies": {

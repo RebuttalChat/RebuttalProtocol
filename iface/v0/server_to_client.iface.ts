@@ -26,8 +26,8 @@ export interface v0_stc_error {
 }
 
 /**
- * Sent by the server when the client *MUST* log the user out and return them to the login screen.
- * In this case the client *SHOULD NOT* automatically log the user in again with saved credentials.
+ * Sent by the server when the client **MUST** log the user out and return them to the login screen.
+ * In this case the client **SHOULD NOT** automatically log the user in again with saved credentials.
  */
 export interface v0_stc_refresh_now {
     type: "refreshNow"

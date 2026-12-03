@@ -35,8 +35,13 @@ server.
 
 ### `refreshNow`
 
-Sent by the server when the client *MUST* log the user out and return them to the login screen.
-In this case the client *SHOULD NOT* automatically log the user in again with saved credentials.
+Sent by the server when the client **MUST** log the user out and return them to the login screen.
+In this case the client **SHOULD NOT** automatically log the user in again with saved credentials.
+
+
+### `v0_stc_packet`
+
+**Type:** `v0_stc_connect_packet \| v0_stc_error \| v0_stc_refresh_now`
 
 
 ## Client to Server Messages
@@ -70,5 +75,10 @@ for infinite signup the string **MUST** be `signup`
 Sent by client after the Server sends `connect`
 The protocol **MUST** be one of the protocols offered by the server in `connect`
 The server **MUST** check credentials and send an `error` in the case they are invalid
+
+
+### `v0_cts_packet`
+
+**Type:** `v0_cts_login \| v0_cts_signup`
 
 

@@ -7,7 +7,7 @@ export interface v1_shared_message_ephemeral {
     url: string | null;
     /* The message contents */
     text: string,
-    /* a list of User UUIDs who are mentioend in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
+    /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
     tags: UserUUID[],
 }
 
@@ -106,6 +106,173 @@ export interface v1_shared_context_menu_collection {
     /* Items which can be shown on text-message-based context menus */
     message: v1_shared_context_menu[];
 }
+
+/* Describes a window that a plugin wishes to present to the user */
+export interface v1_shared_custom_window {
+    windowid: string,
+    title: string,
+    width?: number,
+    body: v1_shared_ui_node,
+    actions?: v1_shared_ui_button[]
+}
+
+export type v1_shared_ui_text_style = "body" | "heading" | "caption" | "monospace" | "error";
+
+export type v1_shared_ui_button_style = "default" | "suggested" | "destructive";
+
+export type v1_shared_ui_trigger = "change" | "submit";
+
+export interface v1_shared_ui_select_option {
+    label: string,
+    value: string,
+}
+
+export interface v1_shared_ui_button {
+    id: string,
+    label: string,
+    style?: v1_shared_ui_button_style,
+    closeWindow?: boolean,
+}
+
+export interface v1_shared_ui_vstack {
+    type: 'vstack',
+    spacing?: number,
+    children: v1_shared_ui_node[]
+}
+
+export interface v1_shared_ui_hstack {
+    type: 'hstack',
+    spacing?: number,
+    children: v1_shared_ui_node[]
+}
+
+export interface v1_shared_ui_section {
+    type: 'section',
+    title?: string,
+    description?: string,
+    children: v1_shared_ui_node[]
+}
+
+export interface v1_shared_ui_text {
+    type: 'text',
+    content: string,
+    style?: v1_shared_ui_text_style
+}
+
+export interface v1_shared_ui_image {
+    type: 'image',
+    url: string,
+    width?: number,
+    height?: number
+}
+
+export interface v1_shared_ui_divider {
+    type: 'divider',
+}
+
+export interface v1_shared_ui_textinput {
+    type: 'textinput',
+    id: string,
+    label?: string,
+    placeholder?: string,
+    value?: string,
+    multiline?: boolean,
+    secret?: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_numberinput {
+    type: 'numberinput',
+    id: string,
+    label?: string,
+    value?: number,
+    min?: number,
+    max?: number,
+    step?: number,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_slider {
+    type: 'slider',
+    id: string,
+    label?: string,
+    value: number,
+    min: number,
+    max: number,
+    step?: number,
+    showValue?: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_color {
+    type: 'color',
+    id: string,
+    label?: string,
+    value: string,
+    allowAlpha?: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_toggle {
+    type: 'toggle',
+    id: string,
+    label: string,
+    description?: string,
+    value: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_select {
+    type: 'select',
+    id: string,
+    label?: string,
+    value?: string,
+    options: v1_shared_ui_select_option[],
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_userselect {
+    type: 'userselect',
+    id: string,
+    label?: string,
+    value?: UserUUID,
+    allowNone?: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_roomselect {
+    type: 'roomselect',
+    id: string,
+    label?: string,
+    value?: RoomUUID,
+    roomType?: 'text' | 'voice' | 'any',
+    allowNone?: boolean,
+    trigger?: v1_shared_ui_trigger,
+}
+
+export interface v1_shared_ui_button_node {
+    type: 'button',
+    id: string,
+    label: string,
+    style?: v1_shared_ui_button_style,
+    closeWindow?: boolean,
+}
+export type v1_shared_ui_node =
+    | v1_shared_ui_section
+    | v1_shared_ui_hstack
+    | v1_shared_ui_vstack
+    | v1_shared_ui_text
+    | v1_shared_ui_image
+    | v1_shared_ui_divider
+    | v1_shared_ui_textinput
+    | v1_shared_ui_numberinput
+    | v1_shared_ui_slider
+    | v1_shared_ui_color
+    | v1_shared_ui_toggle
+    | v1_shared_ui_select
+    | v1_shared_ui_userselect
+    | v1_shared_ui_roomselect
+    | v1_shared_ui_button_node;
 
 
 /* Key is group name, internal list is collection of permissions allowed to that group */

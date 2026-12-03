@@ -5,7 +5,8 @@ import {
     type v1_shared_groups_list,
     type v1_shared_message_real,
     type v1_shared_room,
-    type v1_shared_user
+    type v1_shared_user,
+    type v1_shared_custom_window
 } from "./shared.iface.ts";
 
 /**
@@ -165,9 +166,15 @@ export interface v1_stc_let_me_see {
  * Produced by server plugins which supply extra configuration or information windows. The format is not yet fully agreed, so the client **MAY** ignore this for now.
  */
 export interface v1_stc_present_custom_window {
-    type: "presentcustomwindow",
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    window: any,
+    type: 'presentcustomwindow';
+    window: v1_shared_custom_window;
+}
+/**
+ * Close a plugin-provided window
+ */
+export interface v1_stc_close_custom_window {
+    type: 'closecustomwindow';
+    windowid: string;
 }
 /**
  * Sent to all connected v1 clients when a connection belong to a user is disconnected.
@@ -197,5 +204,6 @@ export type v1_stc_packet =
     v1_stc_go_live |
     v1_stc_let_me_see |
     v1_stc_present_custom_window |
+    v1_stc_close_custom_window |
     v1_stc_disconnect;
 

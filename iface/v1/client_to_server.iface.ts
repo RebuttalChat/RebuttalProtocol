@@ -207,7 +207,7 @@ export interface v1_cts_chat_device {
 export interface v1_cts_server_mute {
     type: "servermute",
     userid: UserUUID,
-    /* true if the server has muted the user. Clients *SHOULD NOT* play any audio streams from muted users */
+    /* true if the server has muted the user. Clients **SHOULD NOT** play any audio streams from muted users */
     suppress: boolean,
 }
 
@@ -237,10 +237,36 @@ export interface v1_cts_context_option {
  * Inform the server a window input has been changed. This is specifically ONLY for inputs sent to clients via `presentcustomwindow`
  */
 export interface v1_cts_window_input {
-    type: "windowinput",
-    inputid: string,
-    value: string,
-    allinputs: string,
+    type: 'windowinput';
+    windowid: string;
+    inputid: string;
+    value: string;
+    allinputs: { [key: string]: string };
 }
 
-export type v1_cts_packet = v1_cts_invite | v1_cts_get_messages | v1_cts_message | v1_cts_join_room | v1_cts_leave_room | v1_cts_video | v1_cts_go_live | v1_cts_let_me_see | v1_cts_create_room | v1_cts_create_user | v1_cts_update_room | v1_cts_update_user | v1_cts_remove_room | v1_cts_remove_user | v1_cts_update_message | v1_cts_remove_message | v1_cts_create_group | v1_cts_update_group | v1_cts_remove_group | v1_cts_set_user_group | v1_cts_chat_device | v1_cts_server_mute | v1_cts_talking | v1_cts_context_option | v1_cts_window_input;
+
+export type v1_cts_packet = v1_cts_invite |
+    v1_cts_get_messages |
+    v1_cts_message |
+    v1_cts_join_room |
+    v1_cts_leave_room |
+    v1_cts_video |
+    v1_cts_go_live |
+    v1_cts_let_me_see |
+    v1_cts_create_room |
+    v1_cts_create_user |
+    v1_cts_update_room |
+    v1_cts_update_user |
+    v1_cts_remove_room |
+    v1_cts_remove_user |
+    v1_cts_update_message |
+    v1_cts_remove_message |
+    v1_cts_create_group |
+    v1_cts_update_group |
+    v1_cts_remove_group |
+    v1_cts_set_user_group |
+    v1_cts_chat_device |
+    v1_cts_server_mute |
+    v1_cts_talking |
+    v1_cts_context_option |
+    v1_cts_window_input;

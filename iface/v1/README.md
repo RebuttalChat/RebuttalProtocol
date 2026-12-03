@@ -194,10 +194,20 @@ Sent by server in response to a `letmesee` from a client. Sent only to `touserid
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `window` | `any` | eslint-disable-next-line @typescript-eslint/no-explicit-any |
+| `window` | `v1_shared_custom_window` |  |
 
 
 Produced by server plugins which supply extra configuration or information windows. The format is not yet fully agreed, so the client **MAY** ignore this for now.
+
+
+### `closecustomwindow`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `windowid` | `string` |  |
+
+
+Close a plugin-provided window
 
 
 ### `disconnect`
@@ -210,6 +220,11 @@ Produced by server plugins which supply extra configuration or information windo
 Sent to all connected v1 clients when a connection belong to a user is disconnected.
 
 This **MAY** be sent while the user is still connected on another connection.
+
+
+### `v1_stc_packet`
+
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_chatdev \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_video \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_talking \| v1_stc_go_live \| v1_stc_let_me_see \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_disconnect`
 
 
 ## Client to Server Messages
@@ -231,7 +246,7 @@ of that group then an `error` is returned to the client.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `segment` | `number | null | undefined` |  |
+| `segment` | `number \| null \| undefined` |  |
 | `roomid` | `string` |  |
 
 
@@ -242,8 +257,8 @@ Get a segment of text messages. If segment is undefined the most recent segment 
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `filename` | `string | null` |  |
-| `rawfile` | `string | null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
+| `filename` | `string \| null` |  |
+| `rawfile` | `string \| null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
 | `roomid` | `string` | The room this message is to be sent to |
 | `message` | `v1_shared_message_ephemeral` |  |
 
@@ -306,7 +321,7 @@ Request to view a users live-stream/screen-share
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomType` | `"voice" | "text"` |  |
+| `roomType` | `"voice" \| "text"` |  |
 | `roomName` | `string` |  |
 | `position` | `number` |  |
 
@@ -449,7 +464,7 @@ Inform the server about the state of devices
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `userid` | `string` |  |
-| `suppress` | `boolean` | true if the server has muted the user. Clients *SHOULD NOT* play any audio streams from muted users |
+| `suppress` | `boolean` | true if the server has muted the user. Clients **SHOULD NOT** play any audio streams from muted users |
 
 
 Request the server to mute the user.
@@ -485,12 +500,18 @@ Inform the server that a context option has been activated.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
+| `windowid` | `string` |  |
 | `inputid` | `string` |  |
 | `value` | `string` |  |
-| `allinputs` | `string` |  |
+| `allinputs` | `{ [key: string]: string; }` |  |
 
 
 Inform the server a window input has been changed. This is specifically ONLY for inputs sent to clients via `presentcustomwindow`
+
+
+### `v1_cts_packet`
+
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_video \| v1_cts_go_live \| v1_cts_let_me_see \| v1_cts_create_room \| v1_cts_create_user \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_chat_device \| v1_cts_server_mute \| v1_cts_talking \| v1_cts_context_option \| v1_cts_window_input`
 
 
 ## Shared Objects
@@ -499,9 +520,9 @@ Inform the server a window input has been changed. This is specifically ONLY for
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `url` | `string | null` | An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads |
+| `url` | `string \| null` | An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads |
 | `text` | `string` | The message contents |
-| `tags` | `string[]` | a list of User UUIDs who are mentioend in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
+| `tags` | `string[]` | a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
 
 
 A message in the making. Does not contain room or idx because it doesn't exist
@@ -513,15 +534,15 @@ in the server yet.
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `roomid` | `string` |  |
-| `idx` | `number | null` |  |
+| `idx` | `number \| null` |  |
 | `text` | `string` |  |
-| `img` | `string | null` |  |
-| `url` | `string | null` |  |
-| `height` | `number | null` |  |
-| `width` | `number | null` |  |
-| `userid` | `string | null` |  |
+| `img` | `string \| null` |  |
+| `url` | `string \| null` |  |
+| `height` | `number \| null` |  |
+| `width` | `number \| null` |  |
+| `userid` | `string \| null` |  |
 | `tags` | `string[]` |  |
-| `type` | `string | null` |  |
+| `type` | `string \| null` |  |
 | `username` | `string` |  |
 
 
@@ -534,15 +555,15 @@ A message in-situ.
 | :--- | :--- | :--- |
 | `roomid` | `string` |  |
 | `idx` | `number` |  |
-| `text` | `string | undefined` |  |
-| `img` | `string | undefined` |  |
-| `url` | `string | undefined` |  |
-| `width` | `number | undefined` |  |
-| `height` | `number | undefined` |  |
-| `userid` | `string | undefined` |  |
-| `tags` | `string[] | undefined` |  |
-| `type` | `string | undefined` |  |
-| `username` | `string | undefined` |  |
+| `text` | `string \| undefined` |  |
+| `img` | `string \| undefined` |  |
+| `url` | `string \| undefined` |  |
+| `width` | `number \| undefined` |  |
+| `height` | `number \| undefined` |  |
+| `userid` | `string \| undefined` |  |
+| `tags` | `string[] \| undefined` |  |
+| `type` | `string \| undefined` |  |
+| `username` | `string \| undefined` |  |
 
 
 A message update. contains new contents to replace previous contents with.
@@ -552,8 +573,8 @@ A message update. contains new contents to replace previous contents with.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `add` | `string | undefined` |  |
-| `remove` | `string | undefined` |  |
+| `add` | `string \| undefined` |  |
+| `remove` | `string \| undefined` |  |
 
 
 Describes what permission changes are being made to a group
@@ -578,14 +599,14 @@ Describes a Room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `currentRoom` | `string | null` |  |
+| `currentRoom` | `string \| null` |  |
 | `livestate` | `boolean` |  |
 | `livelabel` | `string` |  |
 | `name` | `string` |  |
 | `talking` | `boolean` |  |
 | `suppress` | `boolean` |  |
 | `status` | `boolean` |  |
-| `avatar` | `string | undefined` |  |
+| `avatar` | `string \| undefined` |  |
 | `hidden` | `boolean` |  |
 
 
@@ -619,6 +640,271 @@ Describes all the context menu items the server wishes the clients to show
 Not stripped down to hide items from users without the required permission
 
 
+### `v1_shared_custom_window`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `windowid` | `string` |  |
+| `title` | `string` |  |
+| `width` | `number \| undefined` |  |
+| `body` | `v1_shared_ui_node` |  |
+| `actions` | `v1_shared_ui_button[] \| undefined` |  |
+
+
+Describes a window that a plugin wishes to present to the user
+
+
+### `v1_shared_ui_select_option`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `label` | `string` |  |
+| `value` | `string` |  |
+
+
+
+### `v1_shared_ui_button`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `style` | `v1_shared_ui_button_style \| undefined` |  |
+| `closeWindow` | `boolean \| undefined` |  |
+
+
+
+### `v1_shared_ui_vstack`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"vstack"` |  |
+| `spacing` | `number \| undefined` |  |
+| `children` | `v1_shared_ui_node[]` |  |
+
+
+
+### `v1_shared_ui_hstack`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"hstack"` |  |
+| `spacing` | `number \| undefined` |  |
+| `children` | `v1_shared_ui_node[]` |  |
+
+
+
+### `v1_shared_ui_section`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"section"` |  |
+| `title` | `string \| undefined` |  |
+| `description` | `string \| undefined` |  |
+| `children` | `v1_shared_ui_node[]` |  |
+
+
+
+### `v1_shared_ui_text`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"text"` |  |
+| `content` | `string` |  |
+| `style` | `v1_shared_ui_text_style \| undefined` |  |
+
+
+
+### `v1_shared_ui_image`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"image"` |  |
+| `url` | `string` |  |
+| `width` | `number \| undefined` |  |
+| `height` | `number \| undefined` |  |
+
+
+
+### `v1_shared_ui_divider`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"divider"` |  |
+
+
+
+### `v1_shared_ui_textinput`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"textinput"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `placeholder` | `string \| undefined` |  |
+| `value` | `string \| undefined` |  |
+| `multiline` | `boolean \| undefined` |  |
+| `secret` | `boolean \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_numberinput`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"numberinput"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `number \| undefined` |  |
+| `min` | `number \| undefined` |  |
+| `max` | `number \| undefined` |  |
+| `step` | `number \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_slider`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"slider"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `number` |  |
+| `min` | `number` |  |
+| `max` | `number` |  |
+| `step` | `number \| undefined` |  |
+| `showValue` | `boolean \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_color`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"color"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `string` |  |
+| `allowAlpha` | `boolean \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_toggle`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"toggle"` |  |
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `description` | `string \| undefined` |  |
+| `value` | `boolean` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_select`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"select"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `string \| undefined` |  |
+| `options` | `v1_shared_ui_select_option[]` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_userselect`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"userselect"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `string \| undefined` |  |
+| `allowNone` | `boolean \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_roomselect`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"roomselect"` |  |
+| `id` | `string` |  |
+| `label` | `string \| undefined` |  |
+| `value` | `string \| undefined` |  |
+| `roomType` | `"text" \| "voice" \| "any" \| undefined` |  |
+| `allowNone` | `boolean \| undefined` |  |
+| `trigger` | `v1_shared_ui_trigger \| undefined` |  |
+
+
+
+### `v1_shared_ui_button_node`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `"button"` |  |
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `style` | `v1_shared_ui_button_style \| undefined` |  |
+| `closeWindow` | `boolean \| undefined` |  |
+
+
+
 ### `v1_shared_groups_list`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `[key: string]` | `string[]` |  |
+
+
+Key is group name, internal list is collection of permissions allowed to that group
+
+
+### `v1_shared_ui_text_style`
+
+**Type:** `"body" \| "heading" \| "caption" \| "monospace" \| "error"`
+
+
+### `v1_shared_ui_button_style`
+
+**Type:** `"default" \| "suggested" \| "destructive"`
+
+
+### `v1_shared_ui_trigger`
+
+**Type:** `"change" \| "submit"`
+
+
+### `v1_shared_ui_node`
+
+**Type:** `v1_shared_ui_section \| v1_shared_ui_hstack \| v1_shared_ui_vstack \| v1_shared_ui_text \| v1_shared_ui_image \| v1_shared_ui_divider \| v1_shared_ui_textinput \| v1_shared_ui_numberinput \| v1_shared_ui_slider \| v1_shared_ui_color \| v1_shared_ui_toggle \| v1_shared_ui_select \| v1_shared_ui_userselect \| v1_shared_ui_roomselect \| v1_shared_ui_button_node`
+
+
+### `v1_shared_context_type`
+
+**Type:** `"user" \| "room" \| "voiceroom" \| "textroom" \| "message" \| "livestream"`
+
+
+### `UserUUID`
+
+**Type:** `string`
+
+
+### `RoomUUID`
+
+**Type:** `string`
+
+
+### `ConnUUID`
+
+**Type:** `string`
 
 
