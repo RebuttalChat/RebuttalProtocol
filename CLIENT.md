@@ -4,7 +4,8 @@
 All real-time audio, webcam video, and livestream media between participants in a voice room is transmitted peer-to-peer over WebRTC.
 
 * Signaling: Peers exchange WebRTC signaling messages exclusively through the `video` packet relayed by the server.
-* State: UI visibility and media availability **MUST** be driven by server state packets (`chatdev`, `golive`, `letmesee`, `talking`, `servermute`).
+* State: UI visibility and media availability **MUST** be driven by server state packets (`room_chat_dev`, `room_go_live`, `let_me_see`, `room_talking`, `server_mute`).
+
 
 ---
 
@@ -62,37 +63,38 @@ Each peer connection supports up to three logical media channels:
 * Persistent Media Sections: Once negotiated, media sections **SHOULD NOT** be stopped or removed when a user disables their camera or stops streaming. Instead, the sender **SHOULD** detach its media source (sending silence/no frames) while keeping the `mid` slot intact for reuse.
 
 ---
-
-## 4. Behavioral Flows
+## 4. Behavior
 
 ### 4.1 Voice Room Entry & Initial Negotiation
-Upon joining a voice room (`joinroom`), for each existing participant in the voice room (relying on the `chatdev` state already cached and broadcast by the server):
+Upon receiving `voice_session_started` for a room (and upon receiving `join_room` for new entrants), for each existing participant in the voice room (relying on the `room_chat_dev` state broadcast by the server):
 
 1. Both peers initialize a peer connection.
+
 2. The Impolite Peer establishes the initial `audio` and `"main"` `video` media sections (bidirectional) and sends an SDP `offer`.
 3. The Polite Peer applies the `offer`, attaches its enabled local `audio` and `"main"` `video` sources, and replies with an SDP `answer`.
 
 ### 4.2 Microphone & Webcam State Changes
-1. When a user toggles their microphone or camera, the client sends an updated `chatdev` packet to the server and attaches or detaches the local media source on its peer connections.
-2. Receiving clients **MUST** update participant UI state (such as displaying the user's avatar vs. video surface and showing muted/no-camera indicators) based on the server's `chatdev` broadcast.
+1. When a user toggles their microphone or camera, the client sends an updated `chat_dev` packet to the server and attaches or detaches the local media source on its peer connections.
+2. Receiving clients **MUST** update in-room participant UI state (such as displaying the user's avatar vs. video surface and showing muted/no-camera indicators) based on the server's `room_chat_dev` broadcast.
 3. Audio Transmission & Playback Rules:
    * Clients **MUST** silence outbound audio frames whenever `talking` is `false` (push-to-talk released or voice activity below threshold).
-   * Clients **MUST NOT** play audio received from any user whose `suppress` flag is `true` (`servermute`).
+   * Clients **MUST NOT** play audio received from any user whose `suppress` flag is `true` (`server_mute`).
 
-### 4.3 On-Demand Livestreaming (`golive` & `letmesee`)
+
+### 4.3 On-Demand Livestreaming (`go_live` & `let_me_see`)
 Livestream media is transmitted only to peers that explicitly opt in:
 
-1. Stream Announcement: Broadcaster starts capturing and sends `golive` (`livestate: true`, `livelabel`). Broadcaster **MUST NOT** initiate a negotiation of livestream media channel until requested via `letmesee`.
+1. Stream Announcement: Broadcaster starts capturing and sends `go_live` (`live_state: true`, `live_label`). Broadcaster **MUST NOT** initiate negotiation of the livestream media channel until requested via `let_me_see`.
 2. Viewer Opt-In:
-   * Upon receiving `golive` (`livestate: true`), clients **SHOULD** show that broadcasting users have extra media content and offer the user a way to watch.
-   * To opt in, the watcher client needs to send `letmesee` (`touserid: broadcaster_id`, `message: true`).
+   * Upon receiving `room_go_live` (`live_state: true`), clients **SHOULD** show that the broadcasting user in the room has extra media content and offer the user a way to watch.
+   * To opt in, the watcher client sends `let_me_see` (`to_user_id: broadcaster_id`, `message: true`).
 3. Stream Delivery:
-   * Upon receiving `letmesee` (`fromuserid: viewer_id`, `message: true`), the broadcaster records `viewer_id` as an active viewer and binds its `"slides"` video source to that peer connection:
+   * Upon receiving `let_me_see` (`from_user_id: viewer_id`, `message: true`), the broadcaster records `viewer_id` as an active viewer and binds its `"slides"` video source to that peer connection:
      * If a `"slides"` media section already exists, the broadcaster binds the video source directly (renegotiating only if the section direction is inactive).
      * If no `"slides"` media section exists and the broadcaster is Impolite, it creates the `"slides"` section and sends an SDP `offer`.
      * If no `"slides"` media section exists and the broadcaster is Polite, it sends `{ renegotiate: "slides" }` to `viewer_id`, instructing the viewer (Impolite) to create the `"slides"` section and send an SDP `offer`.
-4. Viewer Opt-Out: When a viewer stops watching, it sends `letmesee` (`touserid: broadcaster_id`, `message: false`). The broadcaster removes `viewer_id` from its active viewers and detaches the `"slides"` video source for that peer.
-5. Stream End: When the broadcaster stops streaming, it sends `golive` (`livestate: false`, `livelabel: ""`), clears all active viewers, and detaches its `"slides"` video source from all peer connections.
+4. Viewer Opt-Out: When a viewer stops watching, it sends `let_me_see` (`to_user_id: broadcaster_id`, `message: false`). The broadcaster removes `viewer_id` from its active viewers and detaches the `"slides"` video source for that peer.
+5. Stream End: When the broadcaster stops streaming, it sends `go_live` (`live_state: false`, `live_label: ""`), clears all active viewers, and detaches its `"slides"` video source from all peer connections.
 
 ### 4.4 Room Exit & Disconnection
-* Upon receiving `leaveRoom` or `disconnect` for a peer, clients **MUST** close the peer connection, release associated media decoders/renderers, and remove that user's participant and livestream tiles from the room view.
+* Upon receiving `leave_room` (or `voice_session_ended` for the local connection) for a peer, clients **MUST** close the peer connection, release associated media decoders/renderers, and remove that user's participant and livestream tiles from the room view.
