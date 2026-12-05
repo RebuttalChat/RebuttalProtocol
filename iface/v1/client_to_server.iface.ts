@@ -213,7 +213,7 @@ export interface v1_cts_server_mute {
 
 /**
  * Inform the server that the user is actively talking. The server **MUST** pass this on to connected clients with `talking` packet
- * 
+ *
  * The client **SHOULD** analyse the audio stream from the user to ascertain if they are talking to set and unset this. If the client or user has
  * chosen a "push to talk" approach, this **SHOULD** be set and unset by pressing and releasing the talk button. Clients **MUST** silence their own audio stream
  * if the user is not considered to be talking, and **MUST NOT** transmit background noise from microphones when the user is not talking.

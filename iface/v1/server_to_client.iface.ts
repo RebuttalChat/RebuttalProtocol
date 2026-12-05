@@ -178,7 +178,7 @@ export interface v1_stc_close_custom_window {
 }
 /**
  * Sent to all connected v1 clients when a connection belong to a user is disconnected.
- * 
+ *
  * This **MAY** be sent while the user is still connected on another connection.
  */
 export interface v1_stc_disconnect {

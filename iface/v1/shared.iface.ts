@@ -116,12 +116,16 @@ export interface v1_shared_custom_window {
     actions?: v1_shared_ui_button[]
 }
 
+/* Accepted text styles */
 export type v1_shared_ui_text_style = "body" | "heading" | "caption" | "monospace" | "error";
 
+/* Color or style hints for buttons */
 export type v1_shared_ui_button_style = "default" | "suggested" | "destructive";
 
+/* Whether to call input changed on every alteration to an element or only on submit */
 export type v1_shared_ui_trigger = "change" | "submit";
 
+/* Display/value pairing for one option in a select */
 export interface v1_shared_ui_select_option {
     label: string,
     value: string,
@@ -131,21 +135,24 @@ export interface v1_shared_ui_button {
     id: string,
     label: string,
     style?: v1_shared_ui_button_style,
-    closeWindow?: boolean,
+    closeWindow?: boolean, /* If the button automatically closes the client window when pressed */
 }
 
+/* Vertical list of elements */
 export interface v1_shared_ui_vstack {
     type: 'vstack',
     spacing?: number,
     children: v1_shared_ui_node[]
 }
 
+/* Horizontal list of elements */
 export interface v1_shared_ui_hstack {
     type: 'hstack',
     spacing?: number,
     children: v1_shared_ui_node[]
 }
 
+/* Presentation element to assist in describing parts of UI */
 export interface v1_shared_ui_section {
     type: 'section',
     title?: string,
@@ -204,6 +211,7 @@ export interface v1_shared_ui_slider {
     trigger?: v1_shared_ui_trigger,
 }
 
+/* A color picker, either RGB or RGBA  */
 export interface v1_shared_ui_color {
     type: 'color',
     id: string,
@@ -213,6 +221,7 @@ export interface v1_shared_ui_color {
     trigger?: v1_shared_ui_trigger,
 }
 
+/* A toggle button or checkbox */
 export interface v1_shared_ui_toggle {
     type: 'toggle',
     id: string,
@@ -222,6 +231,7 @@ export interface v1_shared_ui_toggle {
     trigger?: v1_shared_ui_trigger,
 }
 
+/* A dropdown or other select-one-of widget. */
 export interface v1_shared_ui_select {
     type: 'select',
     id: string,
@@ -231,6 +241,8 @@ export interface v1_shared_ui_select {
     trigger?: v1_shared_ui_trigger,
 }
 
+/* A select which client populates with known users
+ * Client is expected to maintain the contents of this select */
 export interface v1_shared_ui_userselect {
     type: 'userselect',
     id: string,
@@ -240,6 +252,8 @@ export interface v1_shared_ui_userselect {
     trigger?: v1_shared_ui_trigger,
 }
 
+/* A select which client populates with known rooms
+ * Client is expected to maintain the contents of this select */
 export interface v1_shared_ui_roomselect {
     type: 'roomselect',
     id: string,
@@ -257,6 +271,7 @@ export interface v1_shared_ui_button_node {
     style?: v1_shared_ui_button_style,
     closeWindow?: boolean,
 }
+/* All the elements that can be children UI elements */
 export type v1_shared_ui_node =
     | v1_shared_ui_section
     | v1_shared_ui_hstack
@@ -280,7 +295,8 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
-export type v1_shared_context_type = "user" | "room" | "voiceroom" | "textroom" | "message" | "livestream";
+/* Contexts to which context menu items can be affixed */
+export type v1_shared_context_type = "user" | "room" | "voiceroom" | "textroom" | "message";
 
 export type UserUUID = string;
 export type RoomUUID = string;
