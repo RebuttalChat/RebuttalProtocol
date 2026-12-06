@@ -1,4 +1,4 @@
-import { type v0_shared_login_challenge_reason } from "./shared.iface";
+import { type v0_shared_login_challenge_reason } from "./shared.iface.ts";
 
 /**
  * **MUST** be sent by the server directly after a client connects.
