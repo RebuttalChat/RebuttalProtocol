@@ -1,4 +1,4 @@
-import { type v0_shared_device, type ConnUUID } from "./shared.iface";
+import { type v0_shared_device, type ConnUUID } from "./shared.iface.ts";
 
 /**
  * Sent by client to create a new account.
