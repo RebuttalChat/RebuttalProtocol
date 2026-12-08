@@ -103,7 +103,7 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a user lea
 
 Sent to the connection that joined `room_id`.
 Instructs that client instance to initialize its WebRTC peer connections and media devices for `room_id`.
-The client *MUST* send a `room_chat_dev` to set its initial state in response to this
+The client *MUST* send a `chat_dev` to set its initial state in response to this
 
 
 ### `voice_session_ended`
