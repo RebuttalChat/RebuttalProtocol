@@ -403,6 +403,33 @@ export interface v1_cts_set_server_motd {
 }
 
 
+/**
+ * Change own account password.
+ * Requires the current password, and a valid TOTP code if 2FA is enabled on the account.
+ */
+export interface v1_cts_change_password {
+    type: "change_password";
+    /* Current account password */
+    old_password: string;
+    /* New account password */
+    new_password: string;
+    /* Current 6-digit TOTP code (required when 2FA is enabled) */
+    code?: string;
+}
+
+/**
+ * Permanently delete the user's own account and associated uploads/messages.
+ * Requires the account password, and a valid TOTP code if 2FA is enabled on the account.
+ * Closes all active connections for the user and broadcasts `update_users`.
+ */
+export interface v1_cts_delete_account {
+    type: "delete_account";
+    /* Current account password */
+    password: string;
+    /* Current 6-digit TOTP code (required when 2FA is enabled) */
+    code?: string;
+}
+
 
 export type v1_cts_packet = v1_cts_invite |
     v1_cts_get_messages |
@@ -444,4 +471,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_set_server_motd |
     v1_cts_disable_two_factor |
     v1_cts_revoke_device |
-    v1_cts_set_server_image;
+    v1_cts_set_server_image |
+    v1_cts_change_password |
+    v1_cts_delete_account;
