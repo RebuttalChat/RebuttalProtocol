@@ -467,7 +467,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_set_external_address |
     v1_cts_set_plugin_enabled |
     v1_cts_set_storage |
-    v1_cts_set_server_name |
     v1_cts_set_server_motd |
     v1_cts_disable_two_factor |
     v1_cts_revoke_device |

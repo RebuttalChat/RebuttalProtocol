@@ -145,7 +145,7 @@ Device information
 
 Session identifier for client<->server only
 A ConnUUID must not be shown to unrelated users as it is also
-the return-without-2fa password. The server should keep track of last
+the return-without-2FA password. The server should keep track of last
 full 2FA login from a ConnUUID that belongs to a 2FA enabled account and
 eventually mark it as "needs 2FA to return"
 
