@@ -11,7 +11,7 @@ export type ConnUUID = string;
  * Reason the server rejected or paused a `v0` login attempt without terminating the socket.
  */
 export type v0_shared_login_challenge_reason =
-    | "retry_new_conn_uuid"
+    | "retry_new_conn_id"
     | "two_factor_required";
 
 

@@ -18,12 +18,13 @@ by server plugins
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `user_id` | `string` |  |
-| `conn_uuid` | `string` |  |
+| `conn_id` | `string` |  |
+| `peer_id` | `string` |  |
 | `success` | `boolean` |  |
 
 
 **MUST** be sent after a successful login and switch to v1, informing the client of its
-authenticated `user_id` and bound `conn_uuid`.
+authenticated `user_id` and bound `conn_id` and `peer_id`
 
 
 ### `update_users`
@@ -46,29 +47,26 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
 
 
-### `chat_dev`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `user_id` | `string` |  |
-| `video` | `boolean` |  |
-| `audio` | `boolean` |  |
-
-
-Global device state for `user_id`, sent to all connected v1 clients.
-`video` is true if **any** active `ConnUUID` for `user_id` has `video: true` (same for `audio`).
-Used for general user-list indicators only.
-
-
 ### `join_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `user_id` | `string` |  |
+| `peer_id` | `string` |  |
 | `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user joins a voice room.
+Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+
+
+### `leave_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `peer_id` | `string` |  |
+| `room_id` | `string` |  |
+
+
+Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
 
 
 ### `update_text`
@@ -83,17 +81,6 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a user joi
 Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
 
 
-### `leave_room`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `user_id` | `string` |  |
-| `room_id` | `string` |  |
-
-
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user leaves a voice room.
-
-
 ### `voice_session_started`
 
 | Key | Type | Values |
@@ -101,9 +88,8 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a user lea
 | `room_id` | `string` |  |
 
 
-Sent to the connection that joined `room_id`.
-Instructs that client instance to initialize its WebRTC peer connections and media devices for `room_id`.
-The client *MUST* send a `chat_dev` to set its initial state in response to this
+Sent to the Connection that joined `room_id`.
+The client *SHOULD* send a `peer_device_state` to set its initial state in response to this
 
 
 ### `voice_session_ended`
@@ -111,12 +97,9 @@ The client *MUST* send a `chat_dev` to set its initial state in response to this
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
-| `reason` | `"left" \| "replaced_by_other_device"` |  |
 
 
-Sent to the specific `ConnUUID` that left or was ousted from `room_id`
-(for example, when another `ConnUUID` of the same `UserUUID` joins `room_id`).
-Instructs that client instance to tear down its WebRTC peer connections and media devices.
+Sent to the Connection that left or was ousted from `room_id`
 
 
 ### `update_perms`
@@ -126,7 +109,7 @@ Instructs that client instance to tear down its WebRTC peer connections and medi
 | `perms` | `string[]` |  |
 
 
-Sent by server to the user whenever something has changed their permissions.
+Sent by server to the User whenever something has changed their permissions.
 
 
 ### `update_groups`
@@ -171,21 +154,6 @@ Inform client of a new message sent to a text room
 Sent by server in response to a successful `servermute` from a client. Sent to all connected v1 clients.
 
 
-### `go_live`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `live_state` | `boolean` |  |
-| `live_label` | `string` |  |
-| `user_id` | `string` |  |
-
-
-Global livestream state for `user_id`, sent to all connected v1 clients.
-`live_state` is true if **any** active `ConnUUID` for `user_id` is livestreaming.
-`live_label` is the label of the sole livestreaming `ConnUUID`, or a generic message when
-more than one `ConnUUID` of `user_id` is livestreaming simultaneously.
-
-
 ### `present_custom_window`
 
 | Key | Type | Values |
@@ -214,7 +182,7 @@ Close a plugin-provided window
 | `otpauth_uri` | `string` |  |
 
 
-Sent to the requesting `ConnUUID` in response to `begin_two_factor_setup`.
+Sent to the requesting Connection in response to `begin_two_factor_setup`.
 
 
 ### `update_devices`
@@ -224,7 +192,7 @@ Sent to the requesting `ConnUUID` in response to `begin_two_factor_setup`.
 | `devices` | `v1_shared_device_metadata[]` | Trusted and active devices belonging to the authenticated user |
 
 
-Sent **only** to active `ConnUUID`s belonging to the same `UserUUID` whenever that user's
+Sent to active Connections belonging to the same User whenever that Users
 trusted/active device list changes (new device login, disconnect, or revocation).
 
 
@@ -235,7 +203,7 @@ trusted/active device list changes (new device login, disconnect, or revocation)
 | `enabled` | `boolean` | Whether 2FA is currently enabled on the authenticated account |
 
 
-Sent to the requesting `ConnUUID` after `confirm_two_factor_setup` or `disable_two_factor`.
+Sent to the requesting Connection after `confirm_two_factor_setup` or `disable_two_factor`.
 **SHOULD** also be sent once directly after switching to `v1` on login so the client knows
 whether 2FA is enabled and can prompt the user to set it up.
 
@@ -260,10 +228,10 @@ allowing connected clients to update their cached server metadata without reconn
 | `user_id` | `string` |  |
 
 
-Sent to all connected v1 clients when a user's last active connection (`ConnUUID`) disconnects
+Sent to all connected v1 clients when a user's last active Connection disconnects
 and the user is now offline.
 
-This **MUST NOT** be sent while the user still has another active `ConnUUID` connected
+This **MUST NOT** be sent while the User still has another active Connection connected
 
 
 ### `server_config`
@@ -290,81 +258,40 @@ whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
 Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
 
 
-### `room_chat_dev`
+### `peer_device_state`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `user_id` | `string` | Participant whose in-room device state changed |
-| `video` | `boolean` | True if this participant's active voice connection has camera enabled |
-| `audio` | `boolean` | True if this participant's active voice connection has microphone enabled |
+| `peer_id` | `string` | Peer whose device state changed |
+| `webcam` | `boolean` |  |
+| `audio` | `boolean` |  |
+| `livestream` | `string \| null` | A string if the Peer is broadcasting a livestream. null if not |
+| `talking` | `boolean` | True if the user is talking |
 
 
-Voice-room device state relay.
-Sent **only** to other connections currently active in the sender's voice room
-whenever the sender updates `chat_dev`, reflecting the state
-of `user_id`'s single active connection in that room.
+Peer state relay, sent to all Peers in a voice room in response to a CtS `peer_device_state`.
+The server **MAY** skip sending it if the contents match the last state of the peer unless
+it is being sent to a newly joined Peer, who has no cached state
 
 
-### `room_talking`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `user_id` | `string` | Participant whose speaking state changed |
-| `talking` | `boolean` | True while voice activity or push-to-talk is active on that connection |
-
-
-Voice-room speaking indicator relay.
-Sent **only** to other connections currently active in the sender's voice room
-whenever the sender updates `talking`.
-
-
-### `room_go_live`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `user_id` | `string` | Participant whose in-room livestream state changed |
-| `live_state` | `boolean` | True if this participant's active voice connection is currently streaming |
-| `live_label` | `string` | Stream title/label supplied by the broadcasting connection |
-
-
-Voice-room livestream announcement relay.
-Sent **only** to other connections currently active in the sender's voice room
-whenever the sender updates `go_live`.
-
-
-### `video`
+### `peer_video`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `payload` | `unknown` | WebRTC signaling payload (see `CLIENT.md` Section 2) |
-| `to_user_id` | `string` | Target participant in the same voice room |
-| `from_user_id` | `string` | Sending participant in the same voice room |
+| `to` | `string` | Target peer in the same voice room |
+| `from` | `string` | Sending peer in the same voice room |
 
 
 Voice-room WebRTC signaling relay.
-Originating from `from_user_id`s connection in this room only, this **MUST** be relayed **only**
-to `to_user_id`'s single active connection in the same voice room, and **MUST** be
-dropped if either user is not currently active in that room.
-
-
-### `let_me_see`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `to_user_id` | `string` |  |
-| `from_user_id` | `string` |  |
-| `message` | `boolean` | `true` to subscribe to the broadcaster's livestream, `false` to unsubscribe |
-
-
-Voice-room livestream opt-in/opt-out relay.
-Originating from `from_user_id`'s connection in this room, this **MUST** be relayed **only**
-to `to_user_id`'s single active connection in the same voice room, and **MUST** be
-dropped if either user is not currently active in that room.
+payloads may also be `renegotiate` `stream_on` and `stream_off`
+Sent to `to` in response to a `peer_video` packet.
+Only relayed if both Connections are Peers
 
 
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_chat_dev \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_video \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_room_chat_dev \| v1_stc_room_talking \| v1_stc_room_go_live \| v1_stc_go_live \| v1_stc_let_me_see`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video`
 
 
 ## Client to Server Messages
@@ -400,10 +327,10 @@ Disable 2FA for the current user after verifying password and current 2FA code.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `conn_uuid` | `string` | Device connection identifier to revoke and disconnect |
+| `conn_id` | `string` | Device Connection identifier to revoke and disconnect |
 
 
-Revoke trust and disconnect a device (`ConnUUID`) belonging to the current user.
+Revoke trust and disconnect a Connection belonging to the current User.
 
 
 ### `invite`
@@ -414,7 +341,7 @@ Revoke trust and disconnect a device (`ConnUUID`) belonging to the current user.
 
 
 Instruct the server to create a new invite code. The invite code will be used to 
-generate a user assigned to the group from `groupName`. If the current user does not
+generate a user assigned to the group from `group_name`. If the current user does not
 have permission to create an invite or has insufficient permission to create an invite
 of that group then an `error` is returned to the client.
 
@@ -453,56 +380,31 @@ its own security. It **MAY** name the file anything else it desires for its own 
 | `room_id` | `string` |  |
 
 
-Request to join a voice-chat room on the current connection (`ConnUUID`).
-If this user is already in `room_id` on another connection, the server **MUST** oust that
-older connection from `room_id` via `voice_session_ended`.
+Request to join a voice-chat room on the current Connection.
 
 
 ### `leave_room`
 
-Request to leave the active voice-chat room on the current connection (`ConnUUID`).
+Request to leave the active voice-chat room on the current Connection.
 
 
-### `video`
+### `peer_video`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `to_user_id` | `string` |  |
+| `to` | `string` |  |
 | `payload` | `unknown` |  |
 
 
-Send a WebRTC signaling payload via server directly to another participant in the same voice room.
-*MUST* only be seen by the ConnUUID in the shared active voice-room or not at all
-
-
-### `go_live`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `live_state` | `boolean` | true if this connection is now streaming content other than webcam/mic |
-| `live_label` | `string` | A short description of the contents of the stream, usually window title from screen share, but **MAY** be arbitrarily chosen by user or client |
-
-
-Alert the server that this connection (`ConnUUID`) has a live-stream/screen-share.
-Server relays to peers in the active voice room and aggregates user-level state (`live_state`, `live_label`).
-
-
-### `let_me_see`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `to_user_id` | `string` |  |
-| `message` | `boolean` |  |
-
-
-Request to view a user's live-stream/screen-share in the active voice room.
+Send a WebRTC signaling payload via server directly to another Peer.
+**MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
 
 
 ### `create_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_type` | `"voice" \| "text"` |  |
+| `room_type` | `v1_shared_room_type` |  |
 | `room_name` | `string` |  |
 | `position` | `number` |  |
 
@@ -617,15 +519,19 @@ Request to remove a group
 Request to set a user to belong to a group
 
 
-### `chat_dev`
+### `peer_device_state`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `video` | `boolean` | true if the user has video capabilities and has not chosen to disable them |
-| `audio` | `boolean` | true if the user has audio capabilities and has not chosen to disable them |
+| `webcam` | `boolean \| undefined` |  |
+| `audio` | `boolean \| undefined` |  |
+| `livestream` | `string \| null \| undefined` | A string if the user is broadcasting a livestream. null if not |
+| `talking` | `boolean \| undefined` | True if the user is talking |
 
 
-Inform the server about the state of devices
+Inform the server about the state of devices on this connection
+If any is omitted the server **SHOULD** use retained previous state of that device
+The client **SHOULD NOT** send this with all undefined devices
 
 
 ### `server_mute`
@@ -637,20 +543,6 @@ Inform the server about the state of devices
 
 
 Request the server to mute the user.
-
-
-### `talking`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `talking` | `boolean` |  |
-
-
-Inform the server that the user is actively talking. The server **MUST** pass this on to connected clients with `talking` packet
-
-The client **SHOULD** analyse the audio stream from the user to ascertain if they are talking to set and unset this. If the client or user has
-chosen a "push to talk" approach, this **SHOULD** be set and unset by pressing and releasing the talk button. Clients **MUST** silence their own audio stream
-if the user is not considered to be talking, and **MUST NOT** transmit background noise from microphones when the user is not talking.
 
 
 ### `context_option`
@@ -842,7 +734,7 @@ Closes all active connections for the user and broadcasts `update_users`.
 
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_video \| v1_cts_go_live \| v1_cts_let_me_see \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_chat_device \| v1_cts_server_mute \| v1_cts_talking \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video`
 
 
 ## Shared Objects
@@ -916,10 +808,10 @@ Describes what permission changes are being made to a group
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `type` | `string` |  |
+| `type` | `v1_shared_room_type` |  |
 | `name` | `string` |  |
-| `user_list` | `v1_shared_user[]` |  |
 | `position` | `number` |  |
+| `peers` | `string[]` |  |
 
 
 Describes a Room
@@ -929,7 +821,7 @@ Describes a Room
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `conn_uuid` | `string` |  |
+| `conn_id` | `string` |  |
 | `trusted_at` | `number` |  |
 | `last_seen` | `number` |  |
 | `online` | `boolean` |  |
@@ -937,7 +829,7 @@ Describes a Room
 | `device` | `v0_shared_device` |  |
 
 
-Describes a trusted/active device (`ConnUUID`) belonging to the authenticated user.
+Describes a trusted/active Connection belonging to the authenticated user.
 
 
 ### `v1_shared_user`
@@ -945,15 +837,12 @@ Describes a trusted/active device (`ConnUUID`) belonging to the authenticated us
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `current_rooms` | `string[]` |  |
-| `live_state` | `boolean` |  |
-| `live_label` | `string` |  |
 | `name` | `string` |  |
-| `talking` | `boolean` |  |
 | `suppress` | `boolean` |  |
 | `status` | `boolean` |  |
 | `avatar` | `string \| undefined` |  |
 | `hidden` | `boolean` |  |
+| `peers` | `string[]` |  |
 
 
 Describes a User
@@ -1215,7 +1104,7 @@ Client is expected to maintain the contents of this select
 | `id` | `string` |  |
 | `label` | `string \| undefined` |  |
 | `value` | `string \| undefined` |  |
-| `room_type` | `"text" \| "voice" \| "any" \| undefined` |  |
+| `room_type` | `"voice" \| "text" \| "any" \| undefined` |  |
 | `allow_none` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
@@ -1290,6 +1179,11 @@ Whether to call input changed on every alteration to an element or only on submi
 All the elements that can be children UI elements
 
 
+### `v1_shared_room_type`
+
+**Type:** `"voice" \| "text"`
+
+
 ### `v1_shared_context_type`
 
 **Type:** `"user" \| "room" \| "voice_room" \| "text_room" \| "message"`
@@ -1303,6 +1197,11 @@ Contexts to which context menu items can be affixed
 
 
 ### `RoomUUID`
+
+**Type:** `string`
+
+
+### `PeerUUID`
 
 **Type:** `string`
 

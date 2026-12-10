@@ -1,5 +1,5 @@
-import { type ConnUUID, type v0_shared_device } from "../v0/shared.iface.ts";
-export { type ConnUUID, type v0_shared_device };
+import type { ConnUUID, v0_shared_device } from "../v0/shared.iface.ts";
+export type { ConnUUID, v0_shared_device };
 
 /**
  * A message in the making. Does not contain room or idx because it doesn't exist
@@ -61,17 +61,17 @@ export interface v1_shared_group_change {
  */
 export interface v1_shared_room {
     id: RoomUUID;
-    type: string;
+    type: v1_shared_room_type;
     name: string;
-    user_list: v1_shared_user[];
+    peers: PeerUUID[];
     position: number;
 }
 
 /**
- * Describes a trusted/active device (`ConnUUID`) belonging to the authenticated user.
+ * Describes a trusted/active Connection belonging to the authenticated user.
  */
 export interface v1_shared_device_metadata {
-    conn_uuid: ConnUUID;
+    conn_id: ConnUUID;
     trusted_at: number;
     last_seen: number;
     online: boolean;
@@ -84,11 +84,8 @@ export interface v1_shared_device_metadata {
  */
 export interface v1_shared_user {
     id: UserUUID;
-    current_rooms: RoomUUID[];
-    live_state: boolean;
-    live_label: string;
+    peers: PeerUUID[];
     name: string;
-    talking: boolean;
     suppress: boolean;
     status: boolean;
     avatar?: string;
@@ -323,6 +320,8 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
+export type v1_shared_room_type = "voice" | "text";
+
 /* Contexts to which context menu items can be affixed */
 export type v1_shared_context_type = "user" | "room" | "voice_room" | "text_room" | "message";
 
@@ -349,3 +348,4 @@ export interface v1_shared_server_config {
 
 export type UserUUID = string;
 export type RoomUUID = string;
+export type PeerUUID = string;

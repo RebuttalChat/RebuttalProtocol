@@ -1,11 +1,13 @@
-import {
-    type ConnUUID,
-    type RoomUUID,
-    type UserUUID,
-    type v1_shared_context_type,
-    type v1_shared_group_change,
-    type v1_shared_message_ephemeral,
-    type v1_shared_message_update,
+import type {
+    v1_shared_room_type,
+    ConnUUID,
+    RoomUUID,
+    UserUUID,
+    v1_shared_context_type,
+    v1_shared_group_change,
+    v1_shared_message_ephemeral,
+    v1_shared_message_update,
+    PeerUUID,
 } from "./shared.iface.ts";
 
 /**
@@ -34,17 +36,17 @@ export interface v1_cts_disable_two_factor {
 }
 
 /**
- * Revoke trust and disconnect a device (`ConnUUID`) belonging to the current user.
+ * Revoke trust and disconnect a Connection belonging to the current User.
  */
 export interface v1_cts_revoke_device {
     type: "revoke_device";
-    /* Device connection identifier to revoke and disconnect */
-    conn_uuid: ConnUUID;
+    /* Device Connection identifier to revoke and disconnect */
+    conn_id: ConnUUID;
 }
 
 /**
  * Instruct the server to create a new invite code. The invite code will be used to 
- * generate a user assigned to the group from `groupName`. If the current user does not
+ * generate a user assigned to the group from `group_name`. If the current user does not
  * have permission to create an invite or has insufficient permission to create an invite
  * of that group then an `error` is returned to the client.
  */
@@ -79,9 +81,7 @@ export interface v1_cts_message {
 }
 
 /**
- * Request to join a voice-chat room on the current connection (`ConnUUID`).
- * If this user is already in `room_id` on another connection, the server **MUST** oust that
- * older connection from `room_id` via `voice_session_ended`.
+ * Request to join a voice-chat room on the current Connection.
  */
 export interface v1_cts_join_room {
     type: "join_room";
@@ -89,41 +89,20 @@ export interface v1_cts_join_room {
 }
 
 /**
- * Request to leave the active voice-chat room on the current connection (`ConnUUID`).
+ * Request to leave the active voice-chat room on the current Connection.
  */
 export interface v1_cts_leave_room {
     type: "leave_room";
 }
 
 /**
- * Send a WebRTC signaling payload via server directly to another participant in the same voice room.
- * *MUST* only be seen by the ConnUUID in the shared active voice-room or not at all
+ * Send a WebRTC signaling payload via server directly to another Peer.
+ * **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
  */
-export interface v1_cts_video {
-    type: "video";
-    to_user_id: UserUUID;
+export interface v1_cts_peer_video {
+    type: "peer_video";
+    to: PeerUUID;
     payload: unknown;
-}
-
-/**
- * Alert the server that this connection (`ConnUUID`) has a live-stream/screen-share.
- * Server relays to peers in the active voice room and aggregates user-level state (`live_state`, `live_label`).
- */
-export interface v1_cts_go_live {
-    type: "go_live";
-    /* true if this connection is now streaming content other than webcam/mic */
-    live_state: boolean;
-    /* A short description of the contents of the stream, usually window title from screen share, but **MAY** be arbitrarily chosen by user or client */
-    live_label: string;
-}
-
-/**
- * Request to view a user's live-stream/screen-share in the active voice room.
- */
-export interface v1_cts_let_me_see {
-    type: "let_me_see";
-    to_user_id: UserUUID;
-    message: boolean;
 }
 
 /**
@@ -131,7 +110,7 @@ export interface v1_cts_let_me_see {
  */
 export interface v1_cts_create_room {
     type: "create_room";
-    room_type: "voice" | "text";
+    room_type: v1_shared_room_type;
     room_name: string;
     position: number;
 }
@@ -223,14 +202,18 @@ export interface v1_cts_set_user_group {
 }
 
 /**
- * Inform the server about the state of devices
+ * Inform the server about the state of devices on this connection
+ * If any is omitted the server **SHOULD** use retained previous state of that device
+ * The client **SHOULD NOT** send this with all undefined devices
  */
-export interface v1_cts_chat_device {
-    type: "chat_dev";
-    /* true if the user has video capabilities and has not chosen to disable them */
-    video: boolean;
-    /* true if the user has audio capabilities and has not chosen to disable them */
-    audio: boolean;
+export interface v1_cts_peer_device_state {
+    type: "peer_device_state";
+    webcam?: boolean;
+    audio?: boolean;
+    /* A string if the user is broadcasting a livestream. null if not */
+    livestream?: string | null;
+    /* True if the user is talking */
+    talking?: boolean;
 }
 
 /**
@@ -241,18 +224,6 @@ export interface v1_cts_server_mute {
     user_id: UserUUID;
     /* true if the server has muted the user. Clients **SHOULD NOT** play any audio streams from muted users */
     suppress: boolean;
-}
-
-/**
- * Inform the server that the user is actively talking. The server **MUST** pass this on to connected clients with `talking` packet
- *
- * The client **SHOULD** analyse the audio stream from the user to ascertain if they are talking to set and unset this. If the client or user has
- * chosen a "push to talk" approach, this **SHOULD** be set and unset by pressing and releasing the talk button. Clients **MUST** silence their own audio stream
- * if the user is not considered to be talking, and **MUST NOT** transmit background noise from microphones when the user is not talking.
- */
-export interface v1_cts_talking {
-    type: "talking";
-    talking: boolean;
 }
 
 /**
@@ -436,9 +407,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_message |
     v1_cts_join_room |
     v1_cts_leave_room |
-    v1_cts_video |
-    v1_cts_go_live |
-    v1_cts_let_me_see |
     v1_cts_create_room |
     v1_cts_update_room |
     v1_cts_update_user |
@@ -450,9 +418,7 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_update_group |
     v1_cts_remove_group |
     v1_cts_set_user_group |
-    v1_cts_chat_device |
     v1_cts_server_mute |
-    v1_cts_talking |
     v1_cts_context_option |
     v1_cts_window_input |
     v1_cts_list_uploads |
@@ -472,4 +438,5 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_revoke_device |
     v1_cts_set_server_image |
     v1_cts_change_password |
-    v1_cts_delete_account;
+    v1_cts_delete_account |
+    v1_cts_peer_video;

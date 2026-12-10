@@ -15,3 +15,14 @@ This project describes communications over a websocket between a server and mult
 Clients wishing to join a voice channel need WebRTC capabilities, and the server only brokers the direct communication between clients, it does not accept video or audio streams at all.
 
 All clients and the server **MUST** start each connection speaking v0.
+
+
+## Terminology
+
+Throughout this specification the following terms have strict meanings:
+• User: An authenticated account on the server. A User may have zero, one, or multiple active Connections simultaneously.
+• Connection: A single authenticated WebSocket session belonging to a User, identified privately by a persistent Connection UUID. A Connection can be active in at most one voice room at a time.
+• Peer: Ephemeral public session identifier assigned to each Connection upon switching to v1. Every Connection has a Peer ID, but not every Connection is **A Peer**
+	• Inside a voice room, every active Connection is a Peer identified by its PeerUUID (including the local Connection itself).
+	• Another Connection outside that voice room (idle or in a different voice room) is not a Peer.
+	• When not in a voice room, a Connection has no Peers.

@@ -1,4 +1,4 @@
-import { type v0_shared_device, type ConnUUID } from "./shared.iface.ts";
+import type { v0_shared_device, ConnUUID } from "./shared.iface.ts";
 
 /**
  * Sent by client to create a new account.
@@ -18,7 +18,7 @@ export interface v0_cts_signup {
     /* The user's email address */
     email: string;
     /* A connection identifier. The client **MUST** generate one when first signing up or connecting on a new client */
-    conn_uuid: ConnUUID;
+    conn_id: ConnUUID;
     /* A client **MUST** describe itself to the server. There is no requirement for any of it to be true */
     device: v0_shared_device;
 }
@@ -27,11 +27,11 @@ export interface v0_cts_signup {
  * Sent by client after the Server sends `connect`
  * - `protocol` **MUST** be one of the protocols offered in `connect` and **MUST NOT** be `"v0"`.
  * - If `email` or `password` is invalid, the server **MUST** send `error` and disconnect.
- * - If `conn_uuid` belongs to another user or does not match the stored `device` tuple first used for this `ConnUUID`,
- *   the server **MUST** send `login_challenge` (`reason: "retry_new_conn_uuid"`).
- * - If 2FA is enabled and `conn_uuid` is untrusted or expired, the server **MUST** send
+ * - If `conn_id` belongs to another user or does not match the stored `device` tuple first used for this ConnUUID,
+ *   the server **MUST** send `login_challenge` (`reason: "retry_new_conn_id"`).
+ * - If 2FA is enabled and `conn_id` is untrusted or expired, the server **MUST** send
  *   `login_challenge` (`reason: "two_factor_required"`).
- * - If another socket is already active for the same `(user_id, conn_uuid, device)`, the server **MUST**
+ * - If another socket is already active for the same `(user_id, conn_id, device)`, the server **MUST**
  *   disconnect the older socket and complete login on the new socket.
  */
 export interface v0_cts_login {
@@ -42,7 +42,7 @@ export interface v0_cts_login {
     protocol: string;
     email: string;
     /* A connection identifier, from the client cached session */
-    conn_uuid: ConnUUID;
+    conn_id: ConnUUID;
     /* A client **MUST** describe itself to the server. There is no requirement for any of it to be true. It **MUST** match the one used at signup or first login for this `ConnUUID` */
     device: v0_shared_device;
 }
@@ -52,7 +52,7 @@ export interface v0_cts_login {
  * - **MUST** only be sent after receiving `login_challenge` with `reason: "two_factor_required"`
  *   on the same connection; otherwise the server **MUST** send `error` and disconnect.
  * - If `code` is invalid, the server **MUST** send `error` and disconnect.
- * - On success, the server **MUST** mark `(conn_uuid, device)` as trusted and switch to the
+ * - On success, the server **MUST** mark `(conn_id, device)` as trusted and switch to the
  *   requested protocol.
  */
 export interface v0_cts_login_two_factor {

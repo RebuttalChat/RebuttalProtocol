@@ -1,4 +1,4 @@
-import { type v0_shared_login_challenge_reason } from "./shared.iface.ts";
+import type { v0_shared_login_challenge_reason } from "./shared.iface.ts";
 
 /**
  * **MUST** be sent by the server directly after a client connects.
@@ -21,9 +21,9 @@ export interface v0_stc_connect_packet {
 
 /**
  * Authentication challenge sent during v0 handshake without closing the socket:
- * - `"retry_new_conn_uuid"`: The supplied `conn_uuid` is already bound to another user or to a
+ * - `"retry_new_conn_id"`: The supplied `conn_id` is already bound to another user or to a
  *   different `device` (`client`, `os`, `type`) tuple. The client **MUST** generate a fresh
- *   `ConnUUID`, persist it, and resend `login` (or `signup`).
+ *   ConnUUID, persist it, and resend `login` (or `signup`).
  * - `"two_factor_required"`: Credentials (`email` and `password`) are valid and the account has
  *   2FA enabled, but this device is not yet trusted. To continue login, the client **SHOULD**
  *   prompt the user for a 2FA code and reply with `login_two_factor`.

@@ -1,16 +1,17 @@
-import {
-    type ConnUUID,
-    type RoomUUID,
-    type UserUUID,
-    type v1_shared_groups_list,
-    type v1_shared_message_real,
-    type v1_shared_room,
-    type v1_shared_user,
-    type v1_shared_custom_window,
-    type v1_shared_server_config,
-    type v1_shared_upload,
-    type v1_shared_context_menu_collection,
-    type v1_shared_device_metadata,
+import type {
+    ConnUUID,
+    RoomUUID,
+    UserUUID,
+    v1_shared_groups_list,
+    v1_shared_message_real,
+    v1_shared_room,
+    v1_shared_user,
+    v1_shared_custom_window,
+    v1_shared_server_config,
+    v1_shared_upload,
+    v1_shared_context_menu_collection,
+    v1_shared_device_metadata,
+    PeerUUID,
 } from "./shared.iface.ts";
 
 /**
@@ -24,12 +25,13 @@ export interface v1_stc_welcome {
 
 /**
  * **MUST** be sent after a successful login and switch to v1, informing the client of its
- * authenticated `user_id` and bound `conn_uuid`.
+ * authenticated `user_id` and bound `conn_id` and `peer_id`
  */
 export interface v1_stc_login {
     type: "login";
     user_id: UserUUID;
-    conn_uuid: ConnUUID;
+    conn_id: ConnUUID;
+    peer_id: PeerUUID;
     success: boolean;
 }
 
@@ -50,24 +52,20 @@ export interface v1_stc_update_rooms {
 }
 
 /**
- * Global device state for `user_id`, sent to all connected v1 clients.
- * `video` is true if **any** active `ConnUUID` for `user_id` has `video: true` (same for `audio`).
- * Used for general user-list indicators only.
- */
-export interface v1_stc_chat_dev {
-    type: "chat_dev";
-    user_id: UserUUID;
-    video: boolean;
-    audio: boolean;
-}
-
-
-/**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a user joins a voice room.
+ * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
  */
 export interface v1_stc_join_room {
     type: "join_room";
-    user_id: UserUUID;
+    peer_id: PeerUUID;
+    room_id: RoomUUID;
+}
+
+/**
+ * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ */
+export interface v1_stc_leave_room {
+    type: "leave_room";
+    peer_id: PeerUUID;
     room_id: RoomUUID;
 }
 
@@ -82,18 +80,8 @@ export interface v1_stc_update_text {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a user leaves a voice room.
- */
-export interface v1_stc_leave_room {
-    type: "leave_room";
-    user_id: UserUUID;
-    room_id: RoomUUID;
-}
-
-/**
- * Sent to the connection that joined `room_id`.
- * Instructs that client instance to initialize its WebRTC peer connections and media devices for `room_id`.
- * The client *MUST* send a `room_chat_dev` to set its initial state in response to this
+ * Sent to the Connection that joined `room_id`.
+ * The client *SHOULD* send a `peer_device_state` to set its initial state in response to this
  */
 export interface v1_stc_voice_session_started {
     type: "voice_session_started";
@@ -101,18 +89,15 @@ export interface v1_stc_voice_session_started {
 }
 
 /**
- * Sent to the specific `ConnUUID` that left or was ousted from `room_id`
- * (for example, when another `ConnUUID` of the same `UserUUID` joins `room_id`).
- * Instructs that client instance to tear down its WebRTC peer connections and media devices.
+ * Sent to the Connection that left `room_id`
  */
 export interface v1_stc_voice_session_ended {
     type: "voice_session_ended";
     room_id: RoomUUID;
-    reason: "left" | "replaced_by_other_device";
 }
 
 /**
- * Sent by server to the user whenever something has changed their permissions.
+ * Sent by server to the User whenever something has changed their permissions.
  */
 export interface v1_stc_update_perms {
     type: "update_perms";
@@ -155,19 +140,6 @@ export interface v1_stc_server_mute {
 }
 
 /**
- * Global livestream state for `user_id`, sent to all connected v1 clients.
- * `live_state` is true if **any** active `ConnUUID` for `user_id` is livestreaming.
- * `live_label` is the label of the sole livestreaming `ConnUUID`, or a generic message when
- * more than one `ConnUUID` of `user_id` is livestreaming simultaneously.
- */
-export interface v1_stc_go_live {
-    type: "go_live";
-    live_state: boolean;
-    live_label: string;
-    user_id: UserUUID;
-}
-
-/**
  * Produced by server plugins which supply extra configuration or information windows.
  */
 export interface v1_stc_present_custom_window {
@@ -184,7 +156,7 @@ export interface v1_stc_close_custom_window {
 }
 
 /**
- * Sent to the requesting `ConnUUID` in response to `begin_two_factor_setup`.
+ * Sent to the requesting Connection in response to `begin_two_factor_setup`.
  */
 export interface v1_stc_two_factor_setup_challenge {
     type: "two_factor_setup_challenge";
@@ -192,7 +164,7 @@ export interface v1_stc_two_factor_setup_challenge {
     otpauth_uri: string;
 }
 /**
- * Sent **only** to active `ConnUUID`s belonging to the same `UserUUID` whenever that user's
+ * Sent to active Connections belonging to the same User whenever that Users
  * trusted/active device list changes (new device login, disconnect, or revocation).
  */
 export interface v1_stc_update_devices {
@@ -202,7 +174,7 @@ export interface v1_stc_update_devices {
 }
 
 /**
- * Sent to the requesting `ConnUUID` after `confirm_two_factor_setup` or `disable_two_factor`.
+ * Sent to the requesting Connection after `confirm_two_factor_setup` or `disable_two_factor`.
  * **SHOULD** also be sent once directly after switching to `v1` on login so the client knows
  * whether 2FA is enabled and can prompt the user to set it up.
  */
@@ -228,10 +200,10 @@ export interface v1_stc_update_server {
 }
 
 /**
- * Sent to all connected v1 clients when a user's last active connection (`ConnUUID`) disconnects
+ * Sent to all connected v1 clients when a user's last active Connection disconnects
  * and the user is now offline.
  *
- * This **MUST NOT** be sent while the user still has another active `ConnUUID` connected
+ * This **MUST NOT** be sent while the User still has another active Connection connected
  */
 export interface v1_stc_disconnect {
     type: "disconnect";
@@ -261,89 +233,37 @@ export interface v1_stc_update_uploads {
     uploads: v1_shared_upload[];
 }
 
-/* ============================================================================
- * Voice-Room Peer Relay Packets
- * - Originate from one connection currently active in a voice room.
- * - **MUST NOT** be broadcast globally or to other `ConnUUID`s of the same user
- *   outside that voice room.
- * - Relayed **only** to other connections currently active in the same
- *   voice room.
- * - Other users are identified exclusively by `UserUUID`; `ConnUUID` values are
- *   never exposed across users.
- * ============================================================================ */
-
 /**
- * Voice-room device state relay.
- * Sent **only** to other connections currently active in the sender's voice room
- * whenever the sender updates `chat_dev`, reflecting the state
- * of `user_id`'s single active connection in that room.
+ * Peer state relay, sent to all Peers in a voice room in response to a CtS `peer_device_state`.
+ * The server **MAY** skip sending it if the contents match the last state of the peer unless
+ * it is being sent to a newly joined Peer, who has no cached state
  */
-export interface v1_stc_room_chat_dev {
-    type: "room_chat_dev";
-    /* Participant whose in-room device state changed */
-    user_id: UserUUID;
-    /* True if this participant's active voice connection has camera enabled */
-    video: boolean;
-    /* True if this participant's active voice connection has microphone enabled */
+export interface v1_stc_peer_device_state {
+    type: "peer_device_state";
+    /* Peer whose device state changed */
+    peer_id: PeerUUID;
+    webcam: boolean;
     audio: boolean;
-}
-
-/**
- * Voice-room speaking indicator relay.
- * Sent **only** to other connections currently active in the sender's voice room
- * whenever the sender updates `talking`.
- */
-export interface v1_stc_room_talking {
-    type: "room_talking";
-    /* Participant whose speaking state changed */
-    user_id: UserUUID;
-    /* True while voice activity or push-to-talk is active on that connection */
+    /* A string if the Peer is broadcasting a livestream. null if not */
+    livestream: string | null;
+    /* True if the user is talking */
     talking: boolean;
 }
 
 /**
- * Voice-room livestream announcement relay.
- * Sent **only** to other connections currently active in the sender's voice room
- * whenever the sender updates `go_live`.
- */
-export interface v1_stc_room_go_live {
-    type: "room_go_live";
-    /* Participant whose in-room livestream state changed */
-    user_id: UserUUID;
-    /* True if this participant's active voice connection is currently streaming */
-    live_state: boolean;
-    /* Stream title/label supplied by the broadcasting connection */
-    live_label: string;
-}
-
-/**
  * Voice-room WebRTC signaling relay.
- * Originating from `from_user_id`s connection in this room only, this **MUST** be relayed **only**
- * to `to_user_id`'s single active connection in the same voice room, and **MUST** be
- * dropped if either user is not currently active in that room.
+ * payloads may also be `renegotiate` `stream_on` and `stream_off`
+ * Sent to `to` in response to a `peer_video` packet.
+ * Only relayed if both Connections are Peers
  */
-export interface v1_stc_video {
-    type: "video";
+export interface v1_stc_peer_video {
+    type: "peer_video";
     /* WebRTC signaling payload (see `CLIENT.md` Section 2) */
     payload: unknown;
-    /* Target participant in the same voice room */
-    to_user_id: UserUUID;
-    /* Sending participant in the same voice room */
-    from_user_id: UserUUID;
-}
-
-/**
- * Voice-room livestream opt-in/opt-out relay.
- * Originating from `from_user_id`'s connection in this room, this **MUST** be relayed **only**
- * to `to_user_id`'s single active connection in the same voice room, and **MUST** be
- * dropped if either user is not currently active in that room.
- */
-export interface v1_stc_let_me_see {
-    type: "let_me_see";
-    to_user_id: UserUUID;
-    from_user_id: UserUUID;
-    /* `true` to subscribe to the broadcaster's livestream, `false` to unsubscribe */
-    message: boolean;
+    /* Target peer in the same voice room */
+    to: PeerUUID;
+    /* Sending peer in the same voice room */
+    from: PeerUUID;
 }
 
 
@@ -352,19 +272,17 @@ export type v1_stc_packet =
     | v1_stc_login
     | v1_stc_update_rooms
     | v1_stc_update_users
-    | v1_stc_chat_dev
+    | v1_stc_peer_device_state
     | v1_stc_join_room
     | v1_stc_update_text
     | v1_stc_leave_room
     | v1_stc_voice_session_started
     | v1_stc_voice_session_ended
-    | v1_stc_video
     | v1_stc_update_perms
     | v1_stc_update_groups
     | v1_stc_invite
     | v1_stc_send_message
     | v1_stc_server_mute
-
     | v1_stc_present_custom_window
     | v1_stc_close_custom_window
     | v1_stc_update_devices
@@ -374,8 +292,4 @@ export type v1_stc_packet =
     | v1_stc_update_server
     | v1_stc_server_config
     | v1_stc_disconnect
-    | v1_stc_room_chat_dev
-    | v1_stc_room_talking
-    | v1_stc_room_go_live
-    | v1_stc_go_live
-    | v1_stc_let_me_see;
+    | v1_stc_peer_video;
