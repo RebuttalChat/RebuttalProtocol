@@ -439,4 +439,5 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_set_server_image |
     v1_cts_change_password |
     v1_cts_delete_account |
-    v1_cts_peer_video;
+    v1_cts_peer_video |
+    v1_cts_peer_device_state;
