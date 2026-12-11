@@ -6,10 +6,10 @@
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `contextmenus` | `v1_shared_context_menu_collection` |  |
+| `context_menus` | `v1_shared_context_menu_collection` |  |
 
 
-**MUST** be sent after successful login and switch to v1. Contains all custom context menu options supplied 
+**MUST** be sent after successful login and switch to v1. Contains all custom context menu options supplied
 by server plugins
 
 
@@ -17,61 +17,63 @@ by server plugins
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
+| `user_id` | `string` |  |
+| `conn_id` | `string` |  |
+| `peer_id` | `string` |  |
 | `success` | `boolean` |  |
 
 
-**MUST** be send after a login attempt.
+**MUST** be sent after a successful login and switch to v1, informing the client of its
+authenticated `user_id` and bound `conn_id` and `peer_id`
 
 
-### `updateUsers`
+### `update_users`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userList` | `v1_shared_user[]` |  |
+| `user_list` | `v1_shared_user[]` |  |
 
 
 Sent by server to all connected v1 clients. **MUST** be remade and resent every time the user list changes
 
 
-### `updateRooms`
+### `update_rooms`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomList` | `v1_shared_room[]` |  |
+| `room_list` | `v1_shared_room[]` |  |
 
 
 Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
 
 
-### `chatdev`
+### `join_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `video` | `boolean` |  |
-| `audio` | `boolean` |  |
+| `peer_id` | `string` |  |
+| `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user sends a cts `chatdev` packet to server. The server *MUST* cache the last state of chatdev sent by each v1 user and send to all newly connecting users after protocol switch to v1
+Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
 
 
-### `joinRoom`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `roomid` | `string` |  |
-
-
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user joins a voice room.
-
-
-### `updateText`
+### `leave_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `peer_id` | `string` |  |
+| `room_id` | `string` |  |
+
+
+Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+
+
+### `update_text`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
 | `segment` | `number` |  |
 | `messages` | `v1_shared_message_real[]` |  |
 
@@ -79,40 +81,38 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a user joi
 Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
 
 
-### `leaveRoom`
+### `voice_session_started`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a user leaves a voice room.
+Sent to the Connection that joined `room_id`.
+The client *SHOULD* send a `peer_device_state` to set its initial state in response to this
 
 
-### `video`
+### `voice_session_ended`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `payload` | `unknown` |  |
-| `touserid` | `string` |  |
-| `fromuserid` | `string` |  |
+| `room_id` | `string` |  |
 
 
-Sent by server to the user `touserid`. This **MUST** only originate from a `video` packet from a client.
+Sent to the Connection that left or was ousted from `room_id`
 
 
-### `updatePerms`
+### `update_perms`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `perms` | `string[]` |  |
 
 
-Sent by server to the user whenever something has changed their permissions.
+Sent by server to the User whenever something has changed their permissions.
 
 
-### `updateGroups`
+### `update_groups`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
@@ -126,128 +126,232 @@ Sent by server to all connected v1 clients whenever the list of groups is change
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `invite_code` | `string` | A string which can be used in `signUp` to create a new account |
+| `invite_code` | `string` | A string which can be used in `sign_up` to create a new account |
 
 
 Sent by server as a successful reply to client generating an `invite`.
 
 
-### `sendMessage`
+### `send_message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 | `message` | `v1_shared_message_real` |  |
 
 
 Inform client of a new message sent to a text room
 
 
-### `servermute`
+### `server_mute`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
+| `user_id` | `string` |  |
 | `message` | `boolean` |  |
 
 
 Sent by server in response to a successful `servermute` from a client. Sent to all connected v1 clients.
 
 
-### `talking`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `talking` | `boolean` |  |
-
-
-Sent by server in response to a successful `talking` from a client. Sent to all connected v1 clients.
-
-
-### `golive`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `livestate` | `boolean` |  |
-| `livelabel` | `string` |  |
-| `userid` | `string` |  |
-| `roomid` | `string` |  |
-
-
-Sent by server in response to a successful `golive` from a client. Sent to all connected v1 clients.
-
-
-### `letmesee`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `touserid` | `string` |  |
-| `fromuserid` | `string` |  |
-| `message` | `boolean` |  |
-
-
-Sent by server in response to a `letmesee` from a client. Sent only to `touserid`
-
-
-### `presentcustomwindow`
+### `present_custom_window`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `window` | `v1_shared_custom_window` |  |
 
 
-Produced by server plugins which supply extra configuration or information windows. The format is not yet fully agreed, so the client **MAY** ignore this for now.
+Produced by server plugins which supply extra configuration or information windows.
 
 
-### `closecustomwindow`
+### `close_custom_window`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `windowid` | `string` |  |
+| `window_id` | `string` |  |
 
 
 Close a plugin-provided window
+
+
+### `two_factor_setup_challenge`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `secret` | `string` |  |
+| `otpauth_uri` | `string` |  |
+
+
+Sent to the requesting Connection in response to `begin_two_factor_setup`.
+
+
+### `update_devices`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `devices` | `v1_shared_device_metadata[]` | Trusted and active devices belonging to the authenticated user |
+
+
+Sent to active Connections belonging to the same User whenever that Users
+trusted/active device list changes (new device login, disconnect, or revocation).
+
+
+### `two_factor_status`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `enabled` | `boolean` | Whether 2FA is currently enabled on the authenticated account |
+
+
+Sent to the requesting Connection after `confirm_two_factor_setup` or `disable_two_factor`.
+**SHOULD** also be sent once directly after switching to `v1` on login so the client knows
+whether 2FA is enabled and can prompt the user to set it up.
+
+
+### `update_server`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `name` | `string` | Updated server display name |
+| `img` | `string` | Updated server icon URL/path |
+| `message` | `string` | Updated server MOTD message |
+
+
+Broadcast to all connected `v1` clients whenever the server's display name, icon, or MOTD changes,
+allowing connected clients to update their cached server metadata without reconnecting.
 
 
 ### `disconnect`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
+| `user_id` | `string` |  |
 
 
-Sent to all connected v1 clients when a connection belong to a user is disconnected.
+Sent to all connected v1 clients when a user's last active Connection disconnects
+and the user is now offline.
 
-This **MAY** be sent while the user is still connected on another connection.
+This **MUST NOT** be sent while the User still has another active Connection connected
+
+
+### `server_config`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `config` | `v1_shared_server_config` | Current editable server configuration snapshot |
+
+
+Sent once directly after `v1` login of a suitably permitted user
+to populate client state/settings fields, and broadcast to permitted users
+whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
+`external_domain`/`external_port`, `plugins`, or `storage`) changes.
+
+
+### `update_uploads`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `user_id` | `string` | Owner of the returned uploads |
+| `uploads` | `v1_shared_upload[]` | List of uploaded items belonging to `user_id` |
+
+
+Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
+
+
+### `peer_device_state`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `peer_id` | `string` | Peer whose device state changed |
+| `webcam` | `boolean` |  |
+| `audio` | `boolean` |  |
+| `livestream` | `string \| null` | A string if the Peer is broadcasting a livestream. null if not |
+| `talking` | `boolean` | True if the user is talking |
+
+
+Peer state relay, sent to all Peers in a voice room in response to a CtS `peer_device_state`.
+The server **MAY** skip sending it if the contents match the last state of the peer unless
+it is being sent to a newly joined Peer, who has no cached state
+
+
+### `peer_video`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `payload` | `unknown` | WebRTC signaling payload (see `CLIENT.md` Section 2) |
+| `to` | `string` | Target peer in the same voice room |
+| `from` | `string` | Sending peer in the same voice room |
+
+
+Voice-room WebRTC signaling relay.
+payloads may also be `renegotiate` `stream_on` and `stream_off`
+Sent to `to` in response to a `peer_video` packet.
+Only relayed if both Connections are Peers
 
 
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_chatdev \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_video \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_talking \| v1_stc_go_live \| v1_stc_let_me_see \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_disconnect`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video`
 
 
 ## Client to Server Messages
+
+### `begin_two_factor_setup`
+
+Begin 2FA enrollment
+
+
+### `confirm_two_factor_setup`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `code` | `string` |  |
+
+
+Confirm 2FA enrollment with a valid verification code (server replies with `two_factor_status`
+and marks the current `ConnUUID` as trusted).
+
+
+### `disable_two_factor`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `password` | `string` |  |
+| `code` | `string` |  |
+
+
+Disable 2FA for the current user after verifying password and current 2FA code.
+
+
+### `revoke_device`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `conn_id` | `string` | Device Connection identifier to revoke and disconnect |
+
+
+Revoke trust and disconnect a Connection belonging to the current User.
+
 
 ### `invite`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `groupName` | `string` |  |
+| `group_name` | `string` |  |
 
 
 Instruct the server to create a new invite code. The invite code will be used to 
-generate a user assigned to the group from `groupName`. If the current user does not
+generate a user assigned to the group from `group_name`. If the current user does not
 have permission to create an invite or has insufficient permission to create an invite
 of that group then an `error` is returned to the client.
 
 
-### `getmessages`
+### `get_messages`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `segment` | `number \| null \| undefined` |  |
-| `roomid` | `string` |  |
+| `segment` | `number \| undefined` |  |
+| `room_id` | `string` |  |
 
 
 Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
@@ -257,134 +361,101 @@ Get a segment of text messages. If segment is undefined the most recent segment 
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `filename` | `string \| null` |  |
-| `rawfile` | `string \| null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
-| `roomid` | `string` | The room this message is to be sent to |
+| `file_name` | `string \| null` |  |
+| `raw_file` | `string \| null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
+| `room_id` | `string` | The room this message is to be sent to |
 | `message` | `v1_shared_message_ephemeral` |  |
 
 
-Send a new message to a text room. If no file attachment is sent both rawfile
-and filename **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
+Send a new message to a text room. If no file attachment is sent both raw_file
+and file_name **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
 and the server **MUST** accept any string and take any steps to clean or strip invalid names for
 its own security. It **MAY** name the file anything else it desires for its own safety.
 
 
-### `joinroom`
+### `join_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 
 
-Request to join a voice-chat room
+Request to join a voice-chat room on the current Connection.
 
 
-### `leaveroom`
+### `leave_room`
 
-Request to leave a voice-chat room
+Request to leave the active voice-chat room on the current Connection.
 
 
-### `video`
+### `peer_video`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `touserid` | `string` |  |
+| `to` | `string` |  |
 | `payload` | `unknown` |  |
 
 
-Send a WebRTC payload via server directly to another user
+Send a WebRTC signaling payload via server directly to another Peer.
+**MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
 
 
-### `golive`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `livestate` | `boolean` | true if you are now streaming content other than webcam/mic |
-| `livelabel` | `string` | A short description of the contents of the stream, usually window title from screen share, but **MAY** be arbitrarily chosen by user or client |
-
-
-Alert the server that you also have a live-stream/screen-share
-
-
-### `letmesee`
+### `create_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `touserid` | `string` |  |
-| `message` | `boolean` |  |
-
-
-Request to view a users live-stream/screen-share
-
-
-### `createroom`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `roomType` | `"voice" \| "text"` |  |
-| `roomName` | `string` |  |
+| `room_type` | `v1_shared_room_type` |  |
+| `room_name` | `string` |  |
 | `position` | `number` |  |
 
 
 Request to create a new room.
 
 
-### `createuser`
+### `update_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userName` | `string` |  |
-| `groupName` | `string` |  |
-| `email` | `string` |  |
-
-
-Request to create a new user. Alternative to signup for administrators
-
-
-### `updateroom`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `roomid` | `string` |  |
-| `roomName` | `string` |  |
+| `room_id` | `string` |  |
+| `room_name` | `string` |  |
 
 
 Request to change a room name
 
 
-### `updateuser`
+### `update_user`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `userName` | `string` |  |
+| `user_id` | `string` |  |
+| `user_name` | `string` |  |
 
 
 Request to change a user name
 
 
-### `removeroom`
+### `remove_room`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 
 
 Request to delete a room
 
 
-### `removeuser`
+### `remove_user`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `withvengence` | `boolean` | if true, all messages and file uploads from this user must also be deleted. |
-| `touserid` | `string` |  |
+| `with_vengeance` | `boolean` | if true, all messages and file uploads from this user must also be deleted. |
+| `user_id` | `string` |  |
 
 
 Request to delete a user
 
 
-### `updatemessage`
+### `update_message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
@@ -394,97 +465,87 @@ Request to delete a user
 Request to change contents of a message
 
 
-### `removemessage`
+### `remove_message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
-| `messageid` | `number` |  |
+| `room_id` | `string` |  |
+| `message_id` | `number` |  |
 
 
 Request to remove a message. The server **MAY** choose to instead update the message
 to have a "deleted" or similar message.
 
 
-### `creategroup`
+### `create_group`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `groupName` | `string` |  |
+| `group_name` | `string` |  |
 
 
 Request to create a new group
 
 
-### `updategroup`
+### `update_group`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `groupName` | `string` |  |
+| `group_name` | `string` |  |
 | `changes` | `v1_shared_group_change[]` |  |
 
 
 Request to make permission changes to a group
 
 
-### `removegroup`
+### `remove_group`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `groupName` | `string` |  |
+| `group_name` | `string` |  |
 
 
 Request to remove a group
 
 
-### `setusergroup`
+### `set_user_group`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
-| `groupName` | `string` |  |
+| `user_id` | `string` |  |
+| `group_name` | `string` |  |
 
 
 Request to set a user to belong to a group
 
 
-### `chatdev`
+### `peer_device_state`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `video` | `boolean` | true if the user has video capabilities and has not chosen to disable them |
-| `audio` | `boolean` | true if the user has audio capabilities and has not chosen to disable them |
+| `webcam` | `boolean \| undefined` |  |
+| `audio` | `boolean \| undefined` |  |
+| `livestream` | `string \| null \| undefined` | A string if the user is broadcasting a livestream. null if not |
+| `talking` | `boolean \| undefined` | True if the user is talking |
 
 
-Inform the server about the state of devices
+Inform the server about the state of devices on this connection
+If any is omitted the server **SHOULD** use retained previous state of that device
+The client **SHOULD NOT** send this with all undefined devices
 
 
-### `servermute`
+### `server_mute`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `userid` | `string` |  |
+| `user_id` | `string` |  |
 | `suppress` | `boolean` | true if the server has muted the user. Clients **SHOULD NOT** play any audio streams from muted users |
 
 
 Request the server to mute the user.
 
 
-### `talking`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `talking` | `boolean` |  |
-
-
-Inform the server that the user is actively talking. The server **MUST** pass this on to connected clients with `talking` packet
-
-The client **SHOULD** analyse the audio stream from the user to ascertain if they are talking to set and unset this. If the client or user has
-chosen a "push to talk" approach, this **SHOULD** be set and unset by pressing and releasing the talk button. Clients **MUST** silence their own audio stream
-if the user is not considered to be talking, and **MUST NOT** transmit background noise from microphones when the user is not talking.
-
-
-### `contextoption`
+### `context_option`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
@@ -496,22 +557,184 @@ if the user is not considered to be talking, and **MUST NOT** transmit backgroun
 Inform the server that a context option has been activated.
 
 
-### `windowinput`
+### `window_input`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `windowid` | `string` |  |
-| `inputid` | `string` |  |
+| `window_id` | `string` |  |
+| `input_id` | `string` |  |
 | `value` | `string` |  |
-| `allinputs` | `{ [key: string]: string; }` |  |
+| `all_inputs` | `{ [key: string]: string; }` |  |
 
 
 Inform the server a window input has been changed. This is specifically ONLY for inputs sent to clients via `presentcustomwindow`
 
 
+### `list_uploads`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `user_id` | `string \| undefined` | Optional target user; requires permission when targeting another user |
+
+
+Request the list of uploads for the calling user, or for `user_id` if permitted.
+
+
+### `delete_upload`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `path` | `string` | Server-relative path of the upload to remove |
+| `user_id` | `string \| undefined` | Optional owner of the upload; requires permission when targeting another user |
+
+
+Delete a previously uploaded file belonging to the calling user, or to `user_id` if permitted.
+
+
+### `set_avatar`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload |
+
+
+Set or reset the calling user's avatar using an existing upload owned by that user.
+
+
+### `set_server_image`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `path` | `string \| null` | Valid upload path accessible to the calling user, or `null` to revert to the default server image |
+
+
+Set or reset the server icon using a valid upload the calling user has permission to use.
+
+
+### `upload`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `file_name` | `string` | Original filename; server **MUST** sanitize or rename for safety |
+| `raw_file` | `string` | File contents encoded in base64 |
+
+
+Upload a file directly to the server.
+`file_name` be the name of the file, and the server **MUST** sanitize or rename it
+for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
+incorrectly formatted uploads.
+
+
+### `set_server_name`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `name` | `string` | The new short name for the server |
+
+
+Change the server name
+
+
+### `set_gravatar_fallback`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `gravatar_fallback` | `string` |  |
+
+
+Set the server's fallback avatar URL/style for users without a custom avatar.
+Permission-gated.
+
+
+### `set_infinite_signup`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `group_name` | `string \| null` |  |
+
+
+Enable or disable open (`"signup"`) registration.
+When `group_name` is provided, new open signups are placed into that group; when `null`, open
+signup is disabled and a valid invite code is required. Permission-gated.
+
+
+### `set_external_address`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `external_domain` | `string \| null` | Public hostname, or `null` if unset |
+| `external_port` | `number \| null` | Public port, or `null` to omit explicit port |
+
+
+Update the server's advertised external domain and port (used for webhook URLs and external links).
+
+
+### `set_plugin_enabled`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `plugin_name` | `string` | Name of the plugin to add or remove from `config.plugins` |
+| `enabled` | `boolean` | `true` to enable in config, `false` to disable in config |
+
+
+Enable or disable a plugin in server configuration.
+Updates config only; plugins do not hot-load/unload and require a server restart to take effect.
+Permission-gated.
+
+
+### `set_storage`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `storage` | `string` | Target storage backend identifier |
+
+
+Switch the configured storage backend in server configuration.
+Takes effect only after a server restart. **WARNING**: There is no automatic data migration;
+switching backends will start with an empty or previously existing state on that backend.
+Permission-gated.
+
+
+### `set_server_motd`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `message` | `string` | New MOTD message text |
+
+
+Set or clear the server's Message of the Day (MOTD) shown on `connect`.
+Permission-gated; triggers `update_server` broadcast.
+
+
+### `change_password`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `old_password` | `string` | Current account password |
+| `new_password` | `string` | New account password |
+| `code` | `string \| undefined` | Current 6-digit TOTP code (required when 2FA is enabled) |
+
+
+Change own account password.
+Requires the current password, and a valid TOTP code if 2FA is enabled on the account.
+
+
+### `delete_account`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `password` | `string` | Current account password |
+| `code` | `string \| undefined` | Current 6-digit TOTP code (required when 2FA is enabled) |
+
+
+Permanently delete the user's own account and associated uploads/messages.
+Requires the account password, and a valid TOTP code if 2FA is enabled on the account.
+Closes all active connections for the user and broadcasts `update_users`.
+
+
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_video \| v1_cts_go_live \| v1_cts_let_me_see \| v1_cts_create_room \| v1_cts_create_user \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_chat_device \| v1_cts_server_mute \| v1_cts_talking \| v1_cts_context_option \| v1_cts_window_input`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video`
 
 
 ## Shared Objects
@@ -533,17 +756,17 @@ in the server yet.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 | `idx` | `number \| null` |  |
 | `text` | `string` |  |
 | `img` | `string \| null` |  |
 | `url` | `string \| null` |  |
 | `height` | `number \| null` |  |
 | `width` | `number \| null` |  |
-| `userid` | `string \| null` |  |
+| `user_id` | `string \| null` |  |
 | `tags` | `string[]` |  |
 | `type` | `string \| null` |  |
-| `username` | `string` |  |
+| `user_name` | `string` |  |
 
 
 A message in-situ.
@@ -553,17 +776,17 @@ A message in-situ.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `roomid` | `string` |  |
+| `room_id` | `string` |  |
 | `idx` | `number` |  |
 | `text` | `string \| undefined` |  |
 | `img` | `string \| undefined` |  |
 | `url` | `string \| undefined` |  |
 | `width` | `number \| undefined` |  |
 | `height` | `number \| undefined` |  |
-| `userid` | `string \| undefined` |  |
+| `user_id` | `string \| undefined` |  |
 | `tags` | `string[] \| undefined` |  |
 | `type` | `string \| undefined` |  |
-| `username` | `string \| undefined` |  |
+| `user_name` | `string \| undefined` |  |
 
 
 A message update. contains new contents to replace previous contents with.
@@ -585,13 +808,28 @@ Describes what permission changes are being made to a group
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `type` | `string` |  |
+| `type` | `v1_shared_room_type` |  |
 | `name` | `string` |  |
-| `userlist` | `v1_shared_user[]` |  |
 | `position` | `number` |  |
+| `peers` | `string[]` |  |
 
 
 Describes a Room
+
+
+### `v1_shared_device_metadata`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `conn_id` | `string` |  |
+| `trusted_at` | `number` |  |
+| `last_seen` | `number` |  |
+| `online` | `boolean` |  |
+| `is_current` | `boolean` |  |
+| `device` | `v0_shared_device` |  |
+
+
+Describes a trusted/active Connection belonging to the authenticated user.
 
 
 ### `v1_shared_user`
@@ -599,18 +837,27 @@ Describes a Room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `currentRoom` | `string \| null` |  |
-| `livestate` | `boolean` |  |
-| `livelabel` | `string` |  |
 | `name` | `string` |  |
-| `talking` | `boolean` |  |
 | `suppress` | `boolean` |  |
 | `status` | `boolean` |  |
 | `avatar` | `string \| undefined` |  |
 | `hidden` | `boolean` |  |
+| `peers` | `string[]` |  |
 
 
 Describes a User
+
+
+### `v1_shared_upload`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `path` | `string` | Server-relative path to the uploaded asset |
+| `file_name` | `string` | Original filename |
+| `user_id` | `string` | Owner of the upload |
+| `uploaded_at` | `number` | Unix timestamp (ms) when uploaded |
+| `size` | `number \| undefined` | File size in bytes, if tracked |
+
 
 
 ### `v1_shared_context_menu`
@@ -618,7 +865,7 @@ Describes a User
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `label` | `string` |  |
-| `permissionRequired` | `string` | The permission required to see this item in a context menu and to use it. |
+| `permission_required` | `string` | The permission required to see this item in a context menu and to use it. |
 | `option` | `string` |  |
 
 
@@ -631,8 +878,8 @@ Describes a Context Menu item
 | :--- | :--- | :--- |
 | `user` | `v1_shared_context_menu[]` | Items which can be shown on user-based context menus |
 | `room` | `v1_shared_context_menu[]` | Items which can be shown on room-based context menus |
-| `textroom` | `v1_shared_context_menu[]` | Items which can be shown on text-room-based context menus |
-| `voiceroom` | `v1_shared_context_menu[]` | Items which can be shown on voice-room-based context menus |
+| `text_room` | `v1_shared_context_menu[]` | Items which can be shown on text-room-based context menus |
+| `voice_room` | `v1_shared_context_menu[]` | Items which can be shown on voice-room-based context menus |
 | `message` | `v1_shared_context_menu[]` | Items which can be shown on text-message-based context menus |
 
 
@@ -644,7 +891,7 @@ Not stripped down to hide items from users without the required permission
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `windowid` | `string` |  |
+| `window_id` | `string` |  |
 | `title` | `string` |  |
 | `width` | `number \| undefined` |  |
 | `body` | `v1_shared_ui_node` |  |
@@ -662,6 +909,8 @@ Describes a window that a plugin wishes to present to the user
 | `value` | `string` |  |
 
 
+Display/value pairing for one option in a select
+
 
 ### `v1_shared_ui_button`
 
@@ -670,7 +919,7 @@ Describes a window that a plugin wishes to present to the user
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `style` | `v1_shared_ui_button_style \| undefined` |  |
-| `closeWindow` | `boolean \| undefined` |  |
+| `close_window` | `boolean \| undefined` |  |
 
 
 
@@ -683,6 +932,8 @@ Describes a window that a plugin wishes to present to the user
 | `children` | `v1_shared_ui_node[]` |  |
 
 
+Vertical list of elements
+
 
 ### `v1_shared_ui_hstack`
 
@@ -692,6 +943,8 @@ Describes a window that a plugin wishes to present to the user
 | `spacing` | `number \| undefined` |  |
 | `children` | `v1_shared_ui_node[]` |  |
 
+
+Horizontal list of elements
 
 
 ### `v1_shared_ui_section`
@@ -703,6 +956,8 @@ Describes a window that a plugin wishes to present to the user
 | `description` | `string \| undefined` |  |
 | `children` | `v1_shared_ui_node[]` |  |
 
+
+Presentation element to assist in describing parts of UI
 
 
 ### `v1_shared_ui_text`
@@ -775,7 +1030,7 @@ Describes a window that a plugin wishes to present to the user
 | `min` | `number` |  |
 | `max` | `number` |  |
 | `step` | `number \| undefined` |  |
-| `showValue` | `boolean \| undefined` |  |
+| `show_value` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
 
@@ -788,9 +1043,11 @@ Describes a window that a plugin wishes to present to the user
 | `id` | `string` |  |
 | `label` | `string \| undefined` |  |
 | `value` | `string` |  |
-| `allowAlpha` | `boolean \| undefined` |  |
+| `allow_alpha` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
+
+A color picker, either RGB or RGBA
 
 
 ### `v1_shared_ui_toggle`
@@ -805,6 +1062,8 @@ Describes a window that a plugin wishes to present to the user
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
 
+A toggle button or checkbox
+
 
 ### `v1_shared_ui_select`
 
@@ -818,6 +1077,8 @@ Describes a window that a plugin wishes to present to the user
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
 
+A dropdown or other select-one-of widget.
+
 
 ### `v1_shared_ui_userselect`
 
@@ -827,9 +1088,12 @@ Describes a window that a plugin wishes to present to the user
 | `id` | `string` |  |
 | `label` | `string \| undefined` |  |
 | `value` | `string \| undefined` |  |
-| `allowNone` | `boolean \| undefined` |  |
+| `allow_none` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
+
+A select which client populates with known users
+Client is expected to maintain the contents of this select
 
 
 ### `v1_shared_ui_roomselect`
@@ -840,10 +1104,13 @@ Describes a window that a plugin wishes to present to the user
 | `id` | `string` |  |
 | `label` | `string \| undefined` |  |
 | `value` | `string \| undefined` |  |
-| `roomType` | `"text" \| "voice" \| "any" \| undefined` |  |
-| `allowNone` | `boolean \| undefined` |  |
+| `room_type` | `"voice" \| "text" \| "any" \| undefined` |  |
+| `allow_none` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
+
+A select which client populates with known rooms
+Client is expected to maintain the contents of this select
 
 
 ### `v1_shared_ui_button_node`
@@ -854,7 +1121,7 @@ Describes a window that a plugin wishes to present to the user
 | `id` | `string` |  |
 | `label` | `string` |  |
 | `style` | `v1_shared_ui_button_style \| undefined` |  |
-| `closeWindow` | `boolean \| undefined` |  |
+| `close_window` | `boolean \| undefined` |  |
 
 
 
@@ -868,29 +1135,60 @@ Describes a window that a plugin wishes to present to the user
 Key is group name, internal list is collection of permissions allowed to that group
 
 
+### `v1_shared_server_config`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `gravatar_fallback` | `string \| null` | Fallback avatar style/URL when user has no custom avatar |
+| `infinite_signup` | `string \| null` | Group name assigned to open signups, or `null` if invite-only |
+| `external_domain` | `string \| null` | Publicly reachable hostname for external links/webhooks |
+| `external_port` | `number \| null` | Publicly reachable port for external links/webhooks |
+| `plugins` | `string[]` | List of plugin names enabled in config (takes effect after restart) |
+| `storage` | `string` | Active storage backend identifier (takes effect after restart; no migration) |
+| `available_plugins` | `string[] \| undefined` | Optional list of discoverable plugins on the server |
+| `available_storage` | `string[] \| undefined` | Optional list of supported storage backends |
+| `restart_required` | `boolean` | True when pending `plugins` or `storage` changes require a server restart |
+
+
+
 ### `v1_shared_ui_text_style`
 
 **Type:** `"body" \| "heading" \| "caption" \| "monospace" \| "error"`
+
+Accepted text styles
 
 
 ### `v1_shared_ui_button_style`
 
 **Type:** `"default" \| "suggested" \| "destructive"`
 
+Color or style hints for buttons
+
 
 ### `v1_shared_ui_trigger`
 
 **Type:** `"change" \| "submit"`
+
+Whether to call input changed on every alteration to an element or only on submit
 
 
 ### `v1_shared_ui_node`
 
 **Type:** `v1_shared_ui_section \| v1_shared_ui_hstack \| v1_shared_ui_vstack \| v1_shared_ui_text \| v1_shared_ui_image \| v1_shared_ui_divider \| v1_shared_ui_textinput \| v1_shared_ui_numberinput \| v1_shared_ui_slider \| v1_shared_ui_color \| v1_shared_ui_toggle \| v1_shared_ui_select \| v1_shared_ui_userselect \| v1_shared_ui_roomselect \| v1_shared_ui_button_node`
 
+All the elements that can be children UI elements
+
+
+### `v1_shared_room_type`
+
+**Type:** `"voice" \| "text"`
+
 
 ### `v1_shared_context_type`
 
-**Type:** `"user" \| "room" \| "voiceroom" \| "textroom" \| "message" \| "livestream"`
+**Type:** `"user" \| "room" \| "voice_room" \| "text_room" \| "message"`
+
+Contexts to which context menu items can be affixed
 
 
 ### `UserUUID`
@@ -903,7 +1201,7 @@ Key is group name, internal list is collection of permissions allowed to that gr
 **Type:** `string`
 
 
-### `ConnUUID`
+### `PeerUUID`
 
 **Type:** `string`
 

@@ -1,3 +1,6 @@
+import type { ConnUUID, v0_shared_device } from "../v0/shared.iface.ts";
+export type { ConnUUID, v0_shared_device };
+
 /**
  * A message in the making. Does not contain room or idx because it doesn't exist
  * in the server yet.
@@ -6,43 +9,43 @@ export interface v1_shared_message_ephemeral {
     /* An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads */
     url: string | null;
     /* The message contents */
-    text: string,
+    text: string;
     /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
-    tags: UserUUID[],
+    tags: UserUUID[];
 }
 
 /**
  * A message in-situ.
  */
 export interface v1_shared_message_real {
-    roomid: RoomUUID;
+    room_id: RoomUUID;
     idx: number | null;
     text: string;
     img: string | null;
     url: string | null;
     height: number | null;
     width: number | null;
-    userid: UserUUID | null;
-    tags: string[];
+    user_id: UserUUID | null;
+    tags: UserUUID[];
     type: string | null;
-    username: string;
+    user_name: string;
 }
 
 /**
  * A message update. contains new contents to replace previous contents with.
  */
 export interface v1_shared_message_update {
-    roomid: RoomUUID,
-    idx: number,
-    text?: string,
-    img?: string,
-    url?: string,
-    width?: number,
-    height?: number,
-    userid?: UserUUID,
-    tags?: string[],
-    type?: string,
-    username?: string,
+    room_id: RoomUUID;
+    idx: number;
+    text?: string;
+    img?: string;
+    url?: string;
+    width?: number;
+    height?: number;
+    user_id?: UserUUID;
+    tags?: UserUUID[];
+    type?: string;
+    user_name?: string;
 }
 
 /**
@@ -58,10 +61,22 @@ export interface v1_shared_group_change {
  */
 export interface v1_shared_room {
     id: RoomUUID;
-    type: string;
+    type: v1_shared_room_type;
     name: string;
-    userlist: v1_shared_user[];
+    peers: PeerUUID[];
     position: number;
+}
+
+/**
+ * Describes a trusted/active Connection belonging to the authenticated user.
+ */
+export interface v1_shared_device_metadata {
+    conn_id: ConnUUID;
+    trusted_at: number;
+    last_seen: number;
+    online: boolean;
+    is_current: boolean;
+    device: v0_shared_device;
 }
 
 /**
@@ -69,15 +84,25 @@ export interface v1_shared_room {
  */
 export interface v1_shared_user {
     id: UserUUID;
-    currentRoom: RoomUUID | null;
-    livestate: boolean;
-    livelabel: string;
+    peers: PeerUUID[];
     name: string;
-    talking: boolean;
     suppress: boolean;
     status: boolean;
-    avatar: string | undefined;
+    avatar?: string;
     hidden: boolean;
+}
+
+export interface v1_shared_upload {
+    /* Server-relative path to the uploaded asset */
+    path: string;
+    /* Original filename */
+    file_name: string;
+    /* Owner of the upload */
+    user_id: UserUUID;
+    /* Unix timestamp (ms) when uploaded */
+    uploaded_at: number;
+    /* File size in bytes, if tracked */
+    size?: number;
 }
 
 /**
@@ -86,7 +111,7 @@ export interface v1_shared_user {
 export interface v1_shared_context_menu {
     label: string;
     /* The permission required to see this item in a context menu and to use it. */
-    permissionRequired: string;
+    permission_required: string;
     option: string;
 }
 
@@ -100,20 +125,20 @@ export interface v1_shared_context_menu_collection {
     /* Items which can be shown on room-based context menus */
     room: v1_shared_context_menu[];
     /* Items which can be shown on text-room-based context menus */
-    textroom: v1_shared_context_menu[];
+    text_room: v1_shared_context_menu[];
     /* Items which can be shown on voice-room-based context menus */
-    voiceroom: v1_shared_context_menu[];
+    voice_room: v1_shared_context_menu[];
     /* Items which can be shown on text-message-based context menus */
     message: v1_shared_context_menu[];
 }
 
 /* Describes a window that a plugin wishes to present to the user */
 export interface v1_shared_custom_window {
-    windowid: string,
-    title: string,
-    width?: number,
-    body: v1_shared_ui_node,
-    actions?: v1_shared_ui_button[]
+    window_id: string;
+    title: string;
+    width?: number;
+    body: v1_shared_ui_node;
+    actions?: v1_shared_ui_button[];
 }
 
 /* Accepted text styles */
@@ -127,149 +152,149 @@ export type v1_shared_ui_trigger = "change" | "submit";
 
 /* Display/value pairing for one option in a select */
 export interface v1_shared_ui_select_option {
-    label: string,
-    value: string,
+    label: string;
+    value: string;
 }
 
 export interface v1_shared_ui_button {
-    id: string,
-    label: string,
-    style?: v1_shared_ui_button_style,
-    closeWindow?: boolean, /* If the button automatically closes the client window when pressed */
+    id: string;
+    label: string;
+    style?: v1_shared_ui_button_style;
+    close_window?: boolean; /* If the button automatically closes the client window when pressed */
 }
 
 /* Vertical list of elements */
 export interface v1_shared_ui_vstack {
-    type: 'vstack',
-    spacing?: number,
-    children: v1_shared_ui_node[]
+    type: 'vstack';
+    spacing?: number;
+    children: v1_shared_ui_node[];
 }
 
 /* Horizontal list of elements */
 export interface v1_shared_ui_hstack {
-    type: 'hstack',
-    spacing?: number,
-    children: v1_shared_ui_node[]
+    type: 'hstack';
+    spacing?: number;
+    children: v1_shared_ui_node[];
 }
 
 /* Presentation element to assist in describing parts of UI */
 export interface v1_shared_ui_section {
-    type: 'section',
-    title?: string,
-    description?: string,
-    children: v1_shared_ui_node[]
+    type: 'section';
+    title?: string;
+    description?: string;
+    children: v1_shared_ui_node[];
 }
 
 export interface v1_shared_ui_text {
-    type: 'text',
-    content: string,
-    style?: v1_shared_ui_text_style
+    type: 'text';
+    content: string;
+    style?: v1_shared_ui_text_style;
 }
 
 export interface v1_shared_ui_image {
-    type: 'image',
-    url: string,
-    width?: number,
-    height?: number
+    type: 'image';
+    url: string;
+    width?: number;
+    height?: number;
 }
 
 export interface v1_shared_ui_divider {
-    type: 'divider',
+    type: 'divider';
 }
 
 export interface v1_shared_ui_textinput {
-    type: 'textinput',
-    id: string,
-    label?: string,
-    placeholder?: string,
-    value?: string,
-    multiline?: boolean,
-    secret?: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'textinput';
+    id: string;
+    label?: string;
+    placeholder?: string;
+    value?: string;
+    multiline?: boolean;
+    secret?: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 export interface v1_shared_ui_numberinput {
-    type: 'numberinput',
-    id: string,
-    label?: string,
-    value?: number,
-    min?: number,
-    max?: number,
-    step?: number,
-    trigger?: v1_shared_ui_trigger,
+    type: 'numberinput';
+    id: string;
+    label?: string;
+    value?: number;
+    min?: number;
+    max?: number;
+    step?: number;
+    trigger?: v1_shared_ui_trigger;
 }
 
 export interface v1_shared_ui_slider {
-    type: 'slider',
-    id: string,
-    label?: string,
-    value: number,
-    min: number,
-    max: number,
-    step?: number,
-    showValue?: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'slider';
+    id: string;
+    label?: string;
+    value: number;
+    min: number;
+    max: number;
+    step?: number;
+    show_value?: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 /* A color picker, either RGB or RGBA  */
 export interface v1_shared_ui_color {
-    type: 'color',
-    id: string,
-    label?: string,
-    value: string,
-    allowAlpha?: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'color';
+    id: string;
+    label?: string;
+    value: string;
+    allow_alpha?: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 /* A toggle button or checkbox */
 export interface v1_shared_ui_toggle {
-    type: 'toggle',
-    id: string,
-    label: string,
-    description?: string,
-    value: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'toggle';
+    id: string;
+    label: string;
+    description?: string;
+    value: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 /* A dropdown or other select-one-of widget. */
 export interface v1_shared_ui_select {
-    type: 'select',
-    id: string,
-    label?: string,
-    value?: string,
-    options: v1_shared_ui_select_option[],
-    trigger?: v1_shared_ui_trigger,
+    type: 'select';
+    id: string;
+    label?: string;
+    value?: string;
+    options: v1_shared_ui_select_option[];
+    trigger?: v1_shared_ui_trigger;
 }
 
 /* A select which client populates with known users
  * Client is expected to maintain the contents of this select */
 export interface v1_shared_ui_userselect {
-    type: 'userselect',
-    id: string,
-    label?: string,
-    value?: UserUUID,
-    allowNone?: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'userselect';
+    id: string;
+    label?: string;
+    value?: UserUUID;
+    allow_none?: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 /* A select which client populates with known rooms
  * Client is expected to maintain the contents of this select */
 export interface v1_shared_ui_roomselect {
-    type: 'roomselect',
-    id: string,
-    label?: string,
-    value?: RoomUUID,
-    roomType?: 'text' | 'voice' | 'any',
-    allowNone?: boolean,
-    trigger?: v1_shared_ui_trigger,
+    type: 'roomselect';
+    id: string;
+    label?: string;
+    value?: RoomUUID;
+    room_type?: 'text' | 'voice' | 'any';
+    allow_none?: boolean;
+    trigger?: v1_shared_ui_trigger;
 }
 
 export interface v1_shared_ui_button_node {
-    type: 'button',
-    id: string,
-    label: string,
-    style?: v1_shared_ui_button_style,
-    closeWindow?: boolean,
+    type: 'button';
+    id: string;
+    label: string;
+    style?: v1_shared_ui_button_style;
+    close_window?: boolean;
 }
 /* All the elements that can be children UI elements */
 export type v1_shared_ui_node =
@@ -295,9 +320,32 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
+export type v1_shared_room_type = "voice" | "text";
+
 /* Contexts to which context menu items can be affixed */
-export type v1_shared_context_type = "user" | "room" | "voiceroom" | "textroom" | "message";
+export type v1_shared_context_type = "user" | "room" | "voice_room" | "text_room" | "message";
+
+export interface v1_shared_server_config {
+    /* Fallback avatar style/URL when user has no custom avatar */
+    gravatar_fallback: string | null;
+    /* Group name assigned to open signups, or `null` if invite-only */
+    infinite_signup: string | null;
+    /* Publicly reachable hostname for external links/webhooks */
+    external_domain: string | null;
+    /* Publicly reachable port for external links/webhooks */
+    external_port: number | null;
+    /* List of plugin names enabled in config (takes effect after restart) */
+    plugins: string[];
+    /* Active storage backend identifier (takes effect after restart; no migration) */
+    storage: string;
+    /* Optional list of discoverable plugins on the server */
+    available_plugins?: string[];
+    /* Optional list of supported storage backends */
+    available_storage?: string[];
+    /* True when pending `plugins` or `storage` changes require a server restart */
+    restart_required: boolean;
+}
 
 export type UserUUID = string;
 export type RoomUUID = string;
-export type ConnUUID = string;
+export type PeerUUID = string;

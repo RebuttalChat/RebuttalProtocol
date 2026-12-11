@@ -1,209 +1,295 @@
-import {
-    type v1_shared_context_menu_collection,
-    type RoomUUID,
-    type UserUUID,
-    type v1_shared_groups_list,
-    type v1_shared_message_real,
-    type v1_shared_room,
-    type v1_shared_user,
-    type v1_shared_custom_window
+import type {
+    ConnUUID,
+    RoomUUID,
+    UserUUID,
+    v1_shared_groups_list,
+    v1_shared_message_real,
+    v1_shared_room,
+    v1_shared_user,
+    v1_shared_custom_window,
+    v1_shared_server_config,
+    v1_shared_upload,
+    v1_shared_context_menu_collection,
+    v1_shared_device_metadata,
+    PeerUUID,
 } from "./shared.iface.ts";
 
 /**
- * **MUST** be sent after successful login and switch to v1. Contains all custom context menu options supplied 
+ * **MUST** be sent after successful login and switch to v1. Contains all custom context menu options supplied
  * by server plugins
  */
 export interface v1_stc_welcome {
-    type: "welcome",
-    contextmenus: v1_shared_context_menu_collection,
+    type: "welcome";
+    context_menus: v1_shared_context_menu_collection;
 }
 
 /**
- * **MUST** be send after a login attempt.
+ * **MUST** be sent after a successful login and switch to v1, informing the client of its
+ * authenticated `user_id` and bound `conn_id` and `peer_id`
  */
 export interface v1_stc_login {
-    type: "login",
-    userid: UserUUID,
-    success: boolean,
+    type: "login";
+    user_id: UserUUID;
+    conn_id: ConnUUID;
+    peer_id: PeerUUID;
+    success: boolean;
 }
 
 /**
  * Sent by server to all connected v1 clients. **MUST** be remade and resent every time the user list changes
  */
 export interface v1_stc_update_users {
-    type: "updateUsers",
-    userList: v1_shared_user[],
+    type: "update_users";
+    user_list: v1_shared_user[];
 }
 
 /**
  * Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
  */
 export interface v1_stc_update_rooms {
-    type: "updateRooms",
-    roomList: v1_shared_room[],
+    type: "update_rooms";
+    room_list: v1_shared_room[];
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a user sends a cts `chatdev` packet to server. The server *MUST* cache the last state of chatdev sent by each v1 user and send to all newly connecting users after protocol switch to v1
- */
-export interface v1_stc_chatdev {
-    type: "chatdev",
-    userid: UserUUID,
-    video: boolean,
-    audio: boolean,
-}
-
-/**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a user joins a voice room.
+ * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
  */
 export interface v1_stc_join_room {
-    type: "joinRoom",
-    userid: UserUUID,
-    roomid: RoomUUID,
+    type: "join_room";
+    peer_id: PeerUUID;
+    room_id: RoomUUID;
+}
+
+/**
+ * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ */
+export interface v1_stc_leave_room {
+    type: "leave_room";
+    peer_id: PeerUUID;
+    room_id: RoomUUID;
 }
 
 /**
  * Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
  */
 export interface v1_stc_update_text {
-    type: "updateText",
-    roomid: RoomUUID,
-    segment: number,
-    messages: v1_shared_message_real[],
+    type: "update_text";
+    room_id: RoomUUID;
+    segment: number;
+    messages: v1_shared_message_real[];
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a user leaves a voice room.
+ * Sent to the Connection that joined `room_id`.
+ * The client *SHOULD* send a `peer_device_state` to set its initial state in response to this
  */
-export interface v1_stc_leave_room {
-    type: "leaveRoom",
-    userid: UserUUID,
-    roomid: RoomUUID,
+export interface v1_stc_voice_session_started {
+    type: "voice_session_started";
+    room_id: RoomUUID;
 }
 
 /**
- * Sent by server to the user `touserid`. This **MUST** only originate from a `video` packet from a client.
+ * Sent to the Connection that left `room_id`
  */
-export interface v1_stc_video {
-    type: "video",
-    payload: unknown,
-    touserid: UserUUID,
-    fromuserid: UserUUID,
+export interface v1_stc_voice_session_ended {
+    type: "voice_session_ended";
+    room_id: RoomUUID;
 }
 
 /**
- * Sent by server to the user whenever something has changed their permissions.
+ * Sent by server to the User whenever something has changed their permissions.
  */
 export interface v1_stc_update_perms {
-    type: "updatePerms"
-    perms: string[],
+    type: "update_perms";
+    perms: string[];
 }
 
 /**
  * Sent by server to all connected v1 clients whenever the list of groups is changed.
  */
 export interface v1_stc_update_groups {
-    type: "updateGroups",
-    groups: v1_shared_groups_list,
+    type: "update_groups";
+    groups: v1_shared_groups_list;
 }
 
 /**
- * Sent by server as a successful reply to client generating an `invite`. 
+ * Sent by server as a successful reply to client generating an `invite`.
  */
 export interface v1_stc_invite {
-    type: "invite",
-    /* A string which can be used in `signUp` to create a new account */
-    invite_code: string
+    type: "invite";
+    /* A string which can be used in `sign_up` to create a new account */
+    invite_code: string;
 }
 
 /**
  * Inform client of a new message sent to a text room
  */
 export interface v1_stc_send_message {
-    type: "sendMessage",
-    roomid: RoomUUID,
-    message: v1_shared_message_real,
+    type: "send_message";
+    room_id: RoomUUID;
+    message: v1_shared_message_real;
 }
 
 /**
  * Sent by server in response to a successful `servermute` from a client. Sent to all connected v1 clients.
  */
 export interface v1_stc_server_mute {
-    type: "servermute",
-    userid: UserUUID,
-    message: boolean,
+    type: "server_mute";
+    user_id: UserUUID;
+    message: boolean;
 }
 
 /**
- * Sent by server in response to a successful `talking` from a client. Sent to all connected v1 clients.
- */
-export interface v1_stc_talking {
-    userid: UserUUID,
-    type: "talking",
-    talking: boolean,
-}
-/**
- * Sent by server in response to a successful `golive` from a client. Sent to all connected v1 clients.
- */
-export interface v1_stc_go_live {
-    type: "golive",
-    livestate: boolean,
-    livelabel: string,
-    userid: UserUUID,
-    roomid: RoomUUID,
-}
-/**
- * Sent by server in response to a `letmesee` from a client. Sent only to `touserid` 
- */
-export interface v1_stc_let_me_see {
-    type: "letmesee",
-    touserid: UserUUID,
-    fromuserid: UserUUID,
-    message: boolean,
-}
-
-/**
- * Produced by server plugins which supply extra configuration or information windows. The format is not yet fully agreed, so the client **MAY** ignore this for now.
+ * Produced by server plugins which supply extra configuration or information windows.
  */
 export interface v1_stc_present_custom_window {
-    type: 'presentcustomwindow';
+    type: 'present_custom_window';
     window: v1_shared_custom_window;
 }
+
 /**
  * Close a plugin-provided window
  */
 export interface v1_stc_close_custom_window {
-    type: 'closecustomwindow';
-    windowid: string;
+    type: 'close_custom_window';
+    window_id: string;
+}
+
+/**
+ * Sent to the requesting Connection in response to `begin_two_factor_setup`.
+ */
+export interface v1_stc_two_factor_setup_challenge {
+    type: "two_factor_setup_challenge";
+    secret: string;
+    otpauth_uri: string;
 }
 /**
- * Sent to all connected v1 clients when a connection belong to a user is disconnected.
+ * Sent to active Connections belonging to the same User whenever that Users
+ * trusted/active device list changes (new device login, disconnect, or revocation).
+ */
+export interface v1_stc_update_devices {
+    type: "update_devices";
+    /* Trusted and active devices belonging to the authenticated user */
+    devices: v1_shared_device_metadata[];
+}
+
+/**
+ * Sent to the requesting Connection after `confirm_two_factor_setup` or `disable_two_factor`.
+ * **SHOULD** also be sent once directly after switching to `v1` on login so the client knows
+ * whether 2FA is enabled and can prompt the user to set it up.
+ */
+export interface v1_stc_two_factor_status {
+    type: "two_factor_status";
+    /* Whether 2FA is currently enabled on the authenticated account */
+    enabled: boolean;
+}
+
+/**
+ * Broadcast to all connected `v1` clients whenever the server's display name, icon, or MOTD changes,
+ * allowing connected clients to update their cached server metadata without reconnecting.
+ */
+
+export interface v1_stc_update_server {
+    type: "update_server";
+    /* Updated server display name */
+    name: string;
+    /* Updated server icon URL/path */
+    img: string;
+    /* Updated server MOTD message */
+    message: string;
+}
+
+/**
+ * Sent to all connected v1 clients when a user's last active Connection disconnects
+ * and the user is now offline.
  *
- * This **MAY** be sent while the user is still connected on another connection.
+ * This **MUST NOT** be sent while the User still has another active Connection connected
  */
 export interface v1_stc_disconnect {
-    type: "disconnect",
-    userid: UserUUID,
+    type: "disconnect";
+    user_id: UserUUID;
 }
-export type v1_stc_packet =
-    v1_stc_welcome |
-    v1_stc_login |
-    v1_stc_update_rooms |
-    v1_stc_update_users |
-    v1_stc_chatdev |
-    v1_stc_join_room |
-    v1_stc_update_text |
-    v1_stc_leave_room |
-    v1_stc_video |
-    v1_stc_update_perms |
-    v1_stc_update_groups |
-    v1_stc_invite |
-    v1_stc_send_message |
-    v1_stc_server_mute |
-    v1_stc_talking |
-    v1_stc_go_live |
-    v1_stc_let_me_see |
-    v1_stc_present_custom_window |
-    v1_stc_close_custom_window |
-    v1_stc_disconnect;
 
+
+/**
+ * Sent once directly after `v1` login of a suitably permitted user
+ * to populate client state/settings fields, and broadcast to permitted users
+ * whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
+ * `external_domain`/`external_port`, `plugins`, or `storage`) changes.
+ */
+export interface v1_stc_server_config {
+    type: "server_config";
+    /* Current editable server configuration snapshot */
+    config: v1_shared_server_config;
+}
+/**
+ * Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
+ */
+export interface v1_stc_update_uploads {
+    type: "update_uploads";
+    /* Owner of the returned uploads */
+    user_id: UserUUID;
+    /* List of uploaded items belonging to `user_id` */
+    uploads: v1_shared_upload[];
+}
+
+/**
+ * Peer state relay, sent to all Peers in a voice room in response to a CtS `peer_device_state`.
+ * The server **MAY** skip sending it if the contents match the last state of the peer unless
+ * it is being sent to a newly joined Peer, who has no cached state
+ */
+export interface v1_stc_peer_device_state {
+    type: "peer_device_state";
+    /* Peer whose device state changed */
+    peer_id: PeerUUID;
+    webcam: boolean;
+    audio: boolean;
+    /* A string if the Peer is broadcasting a livestream. null if not */
+    livestream: string | null;
+    /* True if the user is talking */
+    talking: boolean;
+}
+
+/**
+ * Voice-room WebRTC signaling relay.
+ * payloads may also be `renegotiate` `stream_on` and `stream_off`
+ * Sent to `to` in response to a `peer_video` packet.
+ * Only relayed if both Connections are Peers
+ */
+export interface v1_stc_peer_video {
+    type: "peer_video";
+    /* WebRTC signaling payload (see `CLIENT.md` Section 2) */
+    payload: unknown;
+    /* Target peer in the same voice room */
+    to: PeerUUID;
+    /* Sending peer in the same voice room */
+    from: PeerUUID;
+}
+
+
+export type v1_stc_packet =
+    | v1_stc_welcome
+    | v1_stc_login
+    | v1_stc_update_rooms
+    | v1_stc_update_users
+    | v1_stc_peer_device_state
+    | v1_stc_join_room
+    | v1_stc_update_text
+    | v1_stc_leave_room
+    | v1_stc_voice_session_started
+    | v1_stc_voice_session_ended
+    | v1_stc_update_perms
+    | v1_stc_update_groups
+    | v1_stc_invite
+    | v1_stc_send_message
+    | v1_stc_server_mute
+    | v1_stc_present_custom_window
+    | v1_stc_close_custom_window
+    | v1_stc_update_devices
+    | v1_stc_two_factor_setup_challenge
+    | v1_stc_two_factor_status
+    | v1_stc_update_uploads
+    | v1_stc_update_server
+    | v1_stc_server_config
+    | v1_stc_disconnect
+    | v1_stc_peer_video;
