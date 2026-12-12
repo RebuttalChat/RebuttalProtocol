@@ -34,20 +34,6 @@ export interface v0_stc_login_challenge {
     message?: string;
 }
 
-
-/**
- * Sent by the server whenever it has received an invalid or malformed packet,
- * when it encounters an unknown error which this connection cannot recover from or
- * when it encounters an unknown error which will cause it to exit or restart.
- *
- * This packet **MUST** be followed by a disconnect of whichever clients it is sent to by the
- * server.
- */
-export interface v0_stc_error {
-    type: "error";
-    message: string;
-}
-
 /**
  * Sent by the server when the client **MUST** log the user out and return them to the login screen.
  * In this case the client **SHOULD NOT** automatically log the user in again with saved credentials.
@@ -59,5 +45,4 @@ export interface v0_stc_refresh_now {
 export type v0_stc_packet =
     | v0_stc_connect_packet
     | v0_stc_login_challenge
-    | v0_stc_error
     | v0_stc_refresh_now;

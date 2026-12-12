@@ -26,3 +26,31 @@ Throughout this specification the following terms have strict meanings:
 	• Inside a voice room, every active Connection is a Peer identified by its PeerUUID (including the local Connection itself).
 	• Another Connection outside that voice room (idle or in a different voice room) is not a Peer.
 	• When not in a voice room, a Connection has no Peers.
+
+## Socket close codes
+
+While servers **MAY** send other websocket close codes, these ones have defined meaning
+
+### 3001 Invalid protocol packet
+
+Client sent a packet that was not valid. This may mean:
+- The `type` is not known
+- The `type` is not valid for the protocol currently being used
+- `type` is correct but some required fields are missing
+- `type` is correct but some extraneous fields exist
+
+### 3002 Authentication error
+
+Client has supplied credentials that are invalid. This is only sent as a fatal error, not for challenges
+
+### 3003 Session replaced
+
+This session has been disconnected because it reconnected elsewhere. This should only happen to roaming sessions and it is unexpected for a live connection to receive this close code.
+
+### 3004 Session revoked
+
+This session has been revoked by the user on another session.
+
+### 3005 Server error
+
+The server has encountered an unrecoverable error.

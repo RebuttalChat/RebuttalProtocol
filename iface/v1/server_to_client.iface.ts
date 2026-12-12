@@ -266,6 +266,16 @@ export interface v1_stc_peer_video {
     from: PeerUUID;
 }
 
+/**
+ * Sent to clients when an issue has occured and an action
+ * has not had the expected effect. Fatal errors *MUST* result in
+ * close but *MAY* send a warning prior
+ */
+export interface v1_stc_warning {
+    type: "warning";
+    reason: string;
+}
+
 
 export type v1_stc_packet =
     | v1_stc_welcome
@@ -292,4 +302,5 @@ export type v1_stc_packet =
     | v1_stc_update_server
     | v1_stc_server_config
     | v1_stc_disconnect
-    | v1_stc_peer_video;
+    | v1_stc_peer_video
+    | v1_stc_warning;
