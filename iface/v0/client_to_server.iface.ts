@@ -4,7 +4,7 @@ import type { v0_shared_device, ConnUUID } from "./shared.iface.ts";
  * Sent by client to create a new account.
  * The email and password are used to authenticate the user on login.
  * The sign_up token is checked against valid invites to the server, if it does not match
- * then the server **MUST** send an error and disconnect. If the server is configured
+ * then the server **MUST** disconnect. If the server is configured
  * for infinite signup the string **MUST** be `sign_up`
  */
 export interface v0_cts_signup {
@@ -26,7 +26,7 @@ export interface v0_cts_signup {
 /**
  * Sent by client after the Server sends `connect`
  * - `protocol` **MUST** be one of the protocols offered in `connect` and **MUST NOT** be `"v0"`.
- * - If `email` or `password` is invalid, the server **MUST** send `error` and disconnect.
+ * - If `email` or `password` is invalid, the server **MUST** disconnect.
  * - If `conn_id` belongs to another user or does not match the stored `device` tuple first used for this ConnUUID,
  *   the server **MUST** send `login_challenge` (`reason: "retry_new_conn_id"`).
  * - If 2FA is enabled and `conn_id` is untrusted or expired, the server **MUST** send
@@ -50,9 +50,9 @@ export interface v0_cts_login {
 /**
  * Sent by client to respond to `v0_stc_login_challenge` (`reason: "two_factor_required"`).
  * - **MUST** only be sent after receiving `login_challenge` with `reason: "two_factor_required"`
- *   on the same connection; otherwise the server **MUST** send `error` and disconnect.
- * - If `code` is invalid, the server **MUST** send `error` and disconnect.
- * - On success, the server **MUST** mark `(conn_id, device)` as trusted and switch to the
+ *   on the same connection; otherwise the server **MUST** disconnect.
+ * - If `code` is invalid, the server **MUST** disconnect.
+ * - On success, the server **MUST** switch to the
  *   requested protocol.
  */
 export interface v0_cts_login_two_factor {

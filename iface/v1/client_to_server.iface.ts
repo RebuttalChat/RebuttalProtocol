@@ -45,10 +45,10 @@ export interface v1_cts_revoke_device {
 }
 
 /**
- * Instruct the server to create a new invite code. The invite code will be used to 
+ * Instruct the server to create a new invite code. The invite code will be used to
  * generate a user assigned to the group from `group_name`. If the current user does not
  * have permission to create an invite or has insufficient permission to create an invite
- * of that group then an `error` is returned to the client.
+ * of that group then a `warning` is returned to the client.
  */
 export interface v1_cts_invite {
     type: "invite";

@@ -99,7 +99,7 @@ The client *SHOULD* send a `peer_device_state` to set its initial state in respo
 | `room_id` | `string` |  |
 
 
-Sent to the Connection that left or was ousted from `room_id`
+Sent to the Connection that left `room_id`
 
 
 ### `update_perms`
@@ -289,9 +289,21 @@ Sent to `to` in response to a `peer_video` packet.
 Only relayed if both Connections are Peers
 
 
+### `warning`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `reason` | `string` |  |
+
+
+Sent to clients when an issue has occured and an action
+has not had the expected effect. Fatal errors *MUST* result in
+close but *MAY* send a warning prior
+
+
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_warning`
 
 
 ## Client to Server Messages
@@ -340,10 +352,10 @@ Revoke trust and disconnect a Connection belonging to the current User.
 | `group_name` | `string` |  |
 
 
-Instruct the server to create a new invite code. The invite code will be used to 
+Instruct the server to create a new invite code. The invite code will be used to
 generate a user assigned to the group from `group_name`. If the current user does not
 have permission to create an invite or has insufficient permission to create an invite
-of that group then an `error` is returned to the client.
+of that group then a `warning` is returned to the client.
 
 
 ### `get_messages`
@@ -734,7 +746,7 @@ Closes all active connections for the user and broadcasts `update_users`.
 
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state`
 
 
 ## Shared Objects
@@ -810,8 +822,8 @@ Describes what permission changes are being made to a group
 | `id` | `string` |  |
 | `type` | `v1_shared_room_type` |  |
 | `name` | `string` |  |
-| `position` | `number` |  |
 | `peers` | `string[]` |  |
+| `position` | `number` |  |
 
 
 Describes a Room
@@ -837,12 +849,12 @@ Describes a trusted/active Connection belonging to the authenticated user.
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
+| `peers` | `string[]` |  |
 | `name` | `string` |  |
 | `suppress` | `boolean` |  |
 | `status` | `boolean` |  |
 | `avatar` | `string \| undefined` |  |
 | `hidden` | `boolean` |  |
-| `peers` | `string[]` |  |
 
 
 Describes a User

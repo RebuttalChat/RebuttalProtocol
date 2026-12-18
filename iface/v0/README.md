@@ -36,21 +36,6 @@ Authentication challenge sent during v0 handshake without closing the socket:
   prompt the user for a 2FA code and reply with `login_two_factor`.
 
 
-### `error`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `message` | `string` |  |
-
-
-Sent by the server whenever it has received an invalid or malformed packet,
-when it encounters an unknown error which this connection cannot recover from or
-when it encounters an unknown error which will cause it to exit or restart.
-
-This packet **MUST** be followed by a disconnect of whichever clients it is sent to by the
-server.
-
-
 ### `refresh_now`
 
 Sent by the server when the client **MUST** log the user out and return them to the login screen.
@@ -59,7 +44,7 @@ In this case the client **SHOULD NOT** automatically log the user in again with 
 
 ### `v0_stc_packet`
 
-**Type:** `v0_stc_connect_packet \| v0_stc_login_challenge \| v0_stc_error \| v0_stc_refresh_now`
+**Type:** `v0_stc_connect_packet \| v0_stc_login_challenge \| v0_stc_refresh_now`
 
 
 ## Client to Server Messages
@@ -79,7 +64,7 @@ In this case the client **SHOULD NOT** automatically log the user in again with 
 Sent by client to create a new account.
 The email and password are used to authenticate the user on login.
 The sign_up token is checked against valid invites to the server, if it does not match
-then the server **MUST** send an error and disconnect. If the server is configured
+then the server **MUST** disconnect. If the server is configured
 for infinite signup the string **MUST** be `sign_up`
 
 
@@ -96,7 +81,7 @@ for infinite signup the string **MUST** be `sign_up`
 
 Sent by client after the Server sends `connect`
 - `protocol` **MUST** be one of the protocols offered in `connect` and **MUST NOT** be `"v0"`.
-- If `email` or `password` is invalid, the server **MUST** send `error` and disconnect.
+- If `email` or `password` is invalid, the server **MUST** disconnect.
 - If `conn_id` belongs to another user or does not match the stored `device` tuple first used for this ConnUUID,
   the server **MUST** send `login_challenge` (`reason: "retry_new_conn_id"`).
 - If 2FA is enabled and `conn_id` is untrusted or expired, the server **MUST** send
@@ -114,9 +99,9 @@ Sent by client after the Server sends `connect`
 
 Sent by client to respond to `v0_stc_login_challenge` (`reason: "two_factor_required"`).
 - **MUST** only be sent after receiving `login_challenge` with `reason: "two_factor_required"`
-  on the same connection; otherwise the server **MUST** send `error` and disconnect.
-- If `code` is invalid, the server **MUST** send `error` and disconnect.
-- On success, the server **MUST** mark `(conn_id, device)` as trusted and switch to the
+  on the same connection; otherwise the server **MUST** disconnect.
+- If `code` is invalid, the server **MUST** disconnect.
+- On success, the server **MUST** switch to the
   requested protocol.
 
 

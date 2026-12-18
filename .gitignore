@@ -1,2 +1,4 @@
+dist/
 node_modules
 *-ti.ts
+gen-rs/target

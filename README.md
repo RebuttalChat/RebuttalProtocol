@@ -2,7 +2,11 @@
 
 A shared data structure for communication between client and server.
 
-use `yarn run build` to create runtime checkers of the interface which are used by both client and server to ensure packets are valid
+The `main` branch and each team PR will auto-generate ${BRANCH}-${LANG} branch commits for language bindings. Currently these are:
+
+- Java
+- Rust
+- Typescript
 
 ## Documentation
 

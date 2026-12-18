@@ -1,0 +1,220 @@
+name: Generate Language Bindings
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+
+env:
+  GIT_AUTHOR_NAME: "github-actions[bot]"
+  GIT_AUTHOR_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
+  GIT_COMMITTER_NAME: "github-actions[bot]"
+  GIT_COMMITTER_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
+
+concurrency:
+  group: generate-bindings-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  generate-java:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine branch names
+        id: vars
+        run: |
+          BASE="${{ github.event_name == 'push' && 'main' || github.head_ref }}"
+          echo "base=$BASE" >> $GITHUB_OUTPUT
+          echo "target=${BASE}-java" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Check if target branch exists
+        id: check_target
+        working-directory: src
+        run: |
+          if git ls-remote --exit-code --heads origin "${{ steps.vars.outputs.target }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout target branch
+        if: steps.check_target.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.vars.outputs.target }}
+          path: target
+
+      - name: Initialize target branch
+        if: steps.check_target.outputs.exists == 'false'
+        working-directory: src
+        run: |
+          mkdir -p ../target
+          cp -r .git ../target/.git
+          cd ../target
+          git checkout --orphan "${{ steps.vars.outputs.target }}"
+          git read-tree --empty
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+          cache-dependency-path: src/yarn.lock
+
+      - name: Generate Java bindings
+        working-directory: src
+        run: |
+          yarn install --frozen-lockfile
+          OUT_DIR="../dist/java" node generate_java.js
+
+      - name: Commit and push Java
+        working-directory: target
+        run: |
+          find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
+          cp -r ../dist/java/. .
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Build java bindings for ${{ steps.vars.outputs.base }} (${{ github.sha }})"
+            git push origin "${{ steps.vars.outputs.target }}"
+          fi
+
+  generate-rs:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine branch names
+        id: vars
+        run: |
+          BASE="${{ github.event_name == 'push' && 'main' || github.head_ref }}"
+          echo "base=$BASE" >> $GITHUB_OUTPUT
+          echo "target=${BASE}-rs" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Check if target branch exists
+        id: check_target
+        working-directory: src
+        run: |
+          if git ls-remote --exit-code --heads origin "${{ steps.vars.outputs.target }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout target branch
+        if: steps.check_target.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.vars.outputs.target }}
+          path: target
+
+      - name: Initialize target branch
+        if: steps.check_target.outputs.exists == 'false'
+        working-directory: src
+        run: |
+          mkdir -p ../target
+          cp -r .git ../target/.git
+          cd ../target
+          git checkout --orphan "${{ steps.vars.outputs.target }}"
+          git read-tree --empty
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src/gen-rs
+
+      - name: Generate & verify Rust bindings
+        working-directory: src/gen-rs
+        run: |
+          cargo run --release -- --iface ../iface --out ../../dist/rs
+          (cd ../../dist/rs && cargo check)
+
+      - name: Commit and push Rust
+        working-directory: target
+        run: |
+          find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
+          cp -r ../dist/rs/. .
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Build rs bindings for ${{ steps.vars.outputs.base }} (${{ github.sha }})"
+            git push origin "${{ steps.vars.outputs.target }}"
+          fi
+
+  generate-node:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine branch names
+        id: vars
+        run: |
+          BASE="${{ github.event_name == 'push' && 'main' || github.head_ref }}"
+          echo "base=$BASE" >> $GITHUB_OUTPUT
+          echo "target=${BASE}-node" >> $GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Check if target branch exists
+        id: check_target
+        working-directory: src
+        run: |
+          if git ls-remote --exit-code --heads origin "${{ steps.vars.outputs.target }}" >/dev/null 2>&1; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout target branch
+        if: steps.check_target.outputs.exists == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.vars.outputs.target }}
+          path: target
+
+      - name: Initialize target branch
+        if: steps.check_target.outputs.exists == 'false'
+        working-directory: src
+        run: |
+          mkdir -p ../target
+          cp -r .git ../target/.git
+          cd ../target
+          git checkout --orphan "${{ steps.vars.outputs.target }}"
+          git read-tree --empty
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "yarn"
+          cache-dependency-path: src/yarn.lock
+
+      - name: Build TypeScript runtime checkers
+        working-directory: src
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+          mkdir -p ../dist/node
+          cp -r iface checker.ts package.json ../dist/node/
+
+      - name: Commit and push Node/TS
+        working-directory: target
+        run: |
+          find . -maxdepth 1 ! -name '.git' ! -name '.' -exec rm -rf {} +
+          cp -r ../dist/node/. .
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Build node bindings for ${{ steps.vars.outputs.base }} (${{ github.sha }})"
+            git push origin "${{ steps.vars.outputs.target }}"
+          fi

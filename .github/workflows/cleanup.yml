@@ -1,0 +1,22 @@
+name: Cleanup PR Binding Branches
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete PR binding branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          for lang in java rs node; do
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${BRANCH}-${lang}" || true
+          done
