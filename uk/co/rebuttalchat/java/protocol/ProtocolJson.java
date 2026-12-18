@@ -1,0 +1,24 @@
+package uk.co.rebuttalchat.java.protocol;
+import org.json.*;
+import java.util.*;
+import java.util.function.*;
+public final class ProtocolJson {
+    private ProtocolJson() {}
+    public static void requireKey(JSONObject obj, String key) { if (!obj.has(key)) throw new ProtocolException("Missing key: " + key); }
+    public static boolean isAbsentOrNull(JSONObject obj, String key) { return !obj.has(key) || obj.isNull(key); }
+    public static String requireString(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof String s)) throw new ProtocolException("Expected string: " + key); return s; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static UUID requireUuid(JSONObject obj, String key) { String raw = requireString(obj, key); try { return UUID.fromString(raw); } catch (IllegalArgumentException e) { throw new ProtocolException("Invalid UUID for " + key + ": " + raw); } }
+    public static boolean requireBoolean(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Boolean b)) throw new ProtocolException("Expected boolean: " + key); return b; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static int requireInt(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Number n)) throw new ProtocolException("Expected number: " + key); return n.intValue(); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static long requireLong(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Number n)) throw new ProtocolException("Expected number: " + key); return n.longValue(); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static double requireDouble(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Number n)) throw new ProtocolException("Expected number: " + key); return n.doubleValue(); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static Object requireAny(JSONObject obj, String key) { requireKey(obj, key); try { return obj.get(key); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static JSONObject requireObject(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof JSONObject o)) throw new ProtocolException("Expected object: " + key); return o; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static String requireArrayString(JSONArray arr, int idx) { try { if (!(arr.get(idx) instanceof String s)) throw new ProtocolException("Expected string at: " + idx); return s; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static UUID requireArrayUuid(JSONArray arr, int idx) { String raw = requireArrayString(arr, idx); try { return UUID.fromString(raw); } catch (IllegalArgumentException e) { throw new ProtocolException("Invalid UUID at " + idx + ": " + raw); } }
+    public static JSONObject requireArrayObject(JSONArray arr, int idx) { try { if (!(arr.get(idx) instanceof JSONObject o)) throw new ProtocolException("Expected object at: " + idx); return o; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static <T> List<T> requireList(JSONObject obj, String key, BiFunction<JSONArray, Integer, T> mapper) { requireKey(obj, key); try { if (!(obj.get(key) instanceof JSONArray arr)) throw new ProtocolException("Expected array: " + key); List<T> out = new ArrayList<>(arr.length()); for (int i = 0; i < arr.length(); i++) out.add(mapper.apply(arr, i)); return Collections.unmodifiableList(out); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }
+    public static <T> Map<String, T> requireMap(JSONObject obj, String key, BiFunction<JSONObject, String, T> mapper) { JSONObject mapObj = requireObject(obj, key); Map<String, T> out = new LinkedHashMap<>(); Iterator<String> keys = mapObj.keys(); while (keys.hasNext()) { String k = keys.next(); out.put(k, mapper.apply(mapObj, k)); } return Collections.unmodifiableMap(out); }
+    public static <T> JSONArray toJsonArray(List<T> list, Function<T, Object> mapper) { JSONArray arr = new JSONArray(); for (T item : list) arr.put(mapper.apply(item)); return arr; }
+    public static <T> JSONObject toJsonObject(Map<String, T> map, Function<T, Object> mapper) { JSONObject obj = new JSONObject(); try { for (Map.Entry<String, T> e : map.entrySet()) obj.put(e.getKey(), mapper.apply(e.getValue())); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } return obj; }
+}
