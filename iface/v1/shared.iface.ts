@@ -58,6 +58,10 @@ export interface v1_shared_message_real {
     user_name: string;
     /* Used for avatar when user_id is null */
     img: string;
+    /* Unix timestamp (ms) when the message was created. Epoch must omit time/timesince from UI */
+    created_at: number;
+    /* Unix timestamp (ms) when the message was last edited, or null if never edited */
+    edited_at: number | null;
 }
 
 /**
@@ -163,12 +167,14 @@ export interface v1_shared_context_menu {
 export interface v1_shared_context_menu_collection {
     /* Items which can be shown on user-based context menus */
     user: v1_shared_context_menu[];
-    /* Items which can be shown on room-based context menus */
-    room: v1_shared_context_menu[];
-    /* Items which can be shown on text-room-based context menus */
+    /* Items which can be shown on public text-room-based context menus */
     text_room: v1_shared_context_menu[];
-    /* Items which can be shown on voice-room-based context menus */
+    /* Items which can be shown on public voice-room-based context menus */
     voice_room: v1_shared_context_menu[];
+    /* Items which can be shown on private text-room-based context menus */
+    private_text_room: v1_shared_context_menu[];
+    /* Items which can be shown on private voice-room-based context menus */
+    private_voice_room: v1_shared_context_menu[];
     /* Items which can be shown on text-message-based context menus */
     message: v1_shared_context_menu[];
 }
@@ -368,7 +374,7 @@ export interface v1_reacts {
 export type v1_shared_room_type = "voice" | "text";
 
 /* Contexts to which context menu items can be affixed */
-export type v1_shared_context_type = "user" | "room" | "voice_room" | "text_room" | "message";
+export type v1_shared_context_type = "user" | "voice_room" | "text_room" | "private_voice_room" | "private_text_room" | "message";
 
 export interface v1_shared_server_config {
     /* Fallback avatar style/URL when user has no custom avatar */
