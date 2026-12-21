@@ -46,7 +46,8 @@ export interface v1_stc_update_users {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
+ * Send by server to all connected v1 clients. Includes all public rooms
+ * as well as private rooms the receiving user has access to.
  */
 export interface v1_stc_update_rooms {
     type: "update_rooms";
@@ -54,7 +55,8 @@ export interface v1_stc_update_rooms {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_join_room {
     type: "join_room";
@@ -63,7 +65,8 @@ export interface v1_stc_join_room {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_leave_room {
     type: "leave_room";
@@ -72,7 +75,8 @@ export interface v1_stc_leave_room {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_update_text {
     type: "update_text";
@@ -115,6 +119,7 @@ export interface v1_stc_update_groups {
 }
 
 /**
+ * An invite code to join this server
  * Sent by server as a successful reply to client generating an `invite`.
  */
 export interface v1_stc_invite {
@@ -124,7 +129,8 @@ export interface v1_stc_invite {
 }
 
 /**
- * Inform client of a new message sent to a text room
+ * Inform client of a new message sent to a text room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_send_message {
     type: "send_message";
@@ -132,7 +138,8 @@ export interface v1_stc_send_message {
 }
 
 /**
- * Inform client that the reacts to a message have changed
+ * Inform client that the reacts to a message have changed.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_message_reacts {
     type: "message_react";
@@ -143,7 +150,13 @@ export interface v1_stc_message_reacts {
 /**
  * Tell a client that a user has seen up to and including
  * `idx` in a room. These should be sent to users on switching to v1
- * and as a broastcast in response to CtS seen
+ * and as a broastcast in response to CtS seen.
+ *
+ * If these are referencing a private room, it should only be sent to other members
+ * of that private room
+ *
+ * These are not broadcast to all users if the user_id has opted out of
+ * `seen`
  */
 export interface v1_stc_seen {
     type: "update_seen";
@@ -321,6 +334,26 @@ export interface v1_stc_warning {
     req_id?: string;
 }
 
+/**
+ * Reply to `create_private_room`. Also called when an existing 1-on-1 DM was returned.
+ */
+export interface v1_stc_private_room_receipt {
+    type: "private_room_receipt";
+    req_id: string;
+    /* Created or existing room ID; undefined if refused by server */
+    room_id?: RoomUUID;
+}
+
+/**
+ * Pushed on v1 login and whenever any private room is created, edited, or deleted.
+ * Sent **ONLY** to connected users with admin permission
+ */
+export interface v1_stc_private_room_overview {
+    type: "private_room_overview";
+    rooms: v1_shared_room[];
+}
+
+
 
 export type v1_stc_packet =
     | v1_stc_welcome
@@ -352,4 +385,6 @@ export type v1_stc_packet =
     | v1_stc_message_receipt
     | v1_stc_message_reacts
     | v1_stc_seen
-    | v1_stc_warning;
+    | v1_stc_warning
+    | v1_stc_private_room_receipt
+    | v1_stc_private_room_overview;
