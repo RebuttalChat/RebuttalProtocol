@@ -1,7 +1,7 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.json.JSONObject;
-public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img) {
+public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) {
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -16,6 +16,8 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
             obj.put("type", type == null ? JSONObject.NULL : type);
             java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", userName);
             java.util.Objects.requireNonNull(img, "img"); obj.put("img", img);
+            java.util.Objects.requireNonNull(createdAt, "created_at"); obj.put("created_at", createdAt);
+            obj.put("edited_at", editedAt == null ? JSONObject.NULL : editedAt);
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
@@ -31,9 +33,11 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         ProtocolJson.requireKey(obj, "type"); String type = obj.isNull("type") ? null : ProtocolJson.requireString(obj, "type");
         String userName = ProtocolJson.requireString(obj, "user_name");
         String img = ProtocolJson.requireString(obj, "img");
-        return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img);
+        Integer createdAt = ProtocolJson.requireInt(obj, "created_at");
+        ProtocolJson.requireKey(obj, "edited_at"); Integer editedAt = obj.isNull("edited_at") ? null : ProtocolJson.requireInt(obj, "edited_at");
+        return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt);
     }
-    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img); }
+    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
     public static final class Builder {
         private V1SharedMessageReference ref;
         private String text;
@@ -46,7 +50,9 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         private String type;
         private String userName;
         private String img;
-        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img) {
+        private Integer createdAt;
+        private Integer editedAt;
+        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) {
             this.ref = java.util.Objects.requireNonNull(ref, "ref");
             this.text = java.util.Objects.requireNonNull(text, "text");
             this.url = java.util.Objects.requireNonNull(url, "url");
@@ -58,8 +64,10 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
             this.type = type;
             this.userName = java.util.Objects.requireNonNull(userName, "user_name");
             this.img = java.util.Objects.requireNonNull(img, "img");
+            this.createdAt = java.util.Objects.requireNonNull(createdAt, "created_at");
+            this.editedAt = editedAt;
         }
 
-        public V1SharedMessageReal build() { return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img); }
+        public V1SharedMessageReal build() { return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
     }
 }
