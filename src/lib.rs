@@ -194,6 +194,10 @@ pub mod v1 {
         pub name: String,
         pub peers: Vec<PeerUUID>,
         pub position: i64,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub owner: Option<UserUUID>,
+        pub members: Vec<UserUUID>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -217,6 +221,7 @@ pub mod v1 {
         #[serde(skip_serializing_if = "Option::is_none")]
         pub avatar: Option<String>,
         pub hidden: bool,
+        pub public_seen: bool,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -887,6 +892,33 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_create_private_room {
+        pub room_type: v1_shared_room_type,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub room_name: Option<String>,
+        pub members: Vec<UserUUID>,
+        pub req_id: String,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_invite_private_room {
+        pub room_id: RoomUUID,
+        pub user_ids: Vec<UserUUID>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_leave_private_room {
+        pub room_id: RoomUUID,
+        pub user_id: UserUUID,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_public_seen {
+        pub value: bool,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     #[serde(tag = "type")]
     pub enum v1_cts_packet {
         #[serde(rename = "invite")]
@@ -971,6 +1003,14 @@ fn deref(&self) -> &Self::Target {
         PeerVideo(v1_cts_peer_video),
         #[serde(rename = "peer_device_state")]
         PeerDeviceState(v1_cts_peer_device_state),
+        #[serde(rename = "create_private_room")]
+        CreatePrivateRoom(v1_cts_create_private_room),
+        #[serde(rename = "invite_private_room")]
+        InvitePrivateRoom(v1_cts_invite_private_room),
+        #[serde(rename = "leave_private_room")]
+        LeavePrivateRoom(v1_cts_leave_private_room),
+        #[serde(rename = "public_seen")]
+        PublicSeen(v1_cts_public_seen),
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1157,6 +1197,19 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_private_room_receipt {
+        pub req_id: String,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub room_id: Option<RoomUUID>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_private_room_overview {
+        pub rooms: Vec<v1_shared_room>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     #[serde(tag = "type")]
     pub enum v1_stc_packet {
         #[serde(rename = "welcome")]
@@ -1219,6 +1272,10 @@ fn deref(&self) -> &Self::Target {
         UpdateSeen(v1_stc_seen),
         #[serde(rename = "warning")]
         Warning(v1_stc_warning),
+        #[serde(rename = "private_room_receipt")]
+        PrivateRoomReceipt(v1_stc_private_room_receipt),
+        #[serde(rename = "private_room_overview")]
+        PrivateRoomOverview(v1_stc_private_room_overview),
     }
 
 }
