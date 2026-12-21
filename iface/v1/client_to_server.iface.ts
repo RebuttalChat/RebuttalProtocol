@@ -141,12 +141,13 @@ export interface v1_cts_create_room {
 }
 
 /**
- * Request to change a room name
+ * Request to change a room
  */
 export interface v1_cts_update_room {
     type: "update_room";
     room_id: RoomUUID;
     room_name: string;
+    position: number;
 }
 
 /** Request to change a user name */
