@@ -153,6 +153,9 @@ pub mod v1 {
         pub r#type: Option<String>,
         pub user_name: String,
         pub img: String,
+        pub created_at: f64,
+        #[serde(default)]
+        pub edited_at: Option<f64>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -245,9 +248,10 @@ pub mod v1 {
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_context_menu_collection {
         pub user: Vec<v1_shared_context_menu>,
-        pub room: Vec<v1_shared_context_menu>,
         pub text_room: Vec<v1_shared_context_menu>,
         pub voice_room: Vec<v1_shared_context_menu>,
+        pub private_text_room: Vec<v1_shared_context_menu>,
+        pub private_voice_room: Vec<v1_shared_context_menu>,
         pub message: Vec<v1_shared_context_menu>,
     }
 
