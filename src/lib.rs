@@ -528,7 +528,7 @@ pub mod v1 {
 
     pub type v1_shared_groups_list = std::collections::HashMap<String, Vec<String>>;
 
-    pub type v1_reacts = std::collections::HashMap<String, String>;
+    pub type v1_reacts = std::collections::HashMap<UserUUID, String>;
 
     pub type v1_shared_room_type = String;
 
