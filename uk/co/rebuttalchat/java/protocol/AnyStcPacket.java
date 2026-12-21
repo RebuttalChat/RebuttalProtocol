@@ -41,6 +41,8 @@ public sealed interface AnyStcPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "message_react" -> uk.co.rebuttalchat.java.protocol.V1StcMessageReacts.fromJson(obj);
             case "update_seen" -> uk.co.rebuttalchat.java.protocol.V1StcSeen.fromJson(obj);
             case "warning" -> uk.co.rebuttalchat.java.protocol.V1StcWarning.fromJson(obj);
+            case "private_room_receipt" -> uk.co.rebuttalchat.java.protocol.V1StcPrivateRoomReceipt.fromJson(obj);
+            case "private_room_overview" -> uk.co.rebuttalchat.java.protocol.V1StcPrivateRoomOverview.fromJson(obj);
             default -> throw new ProtocolException("Unknown packet type: " + type);
         };
     }

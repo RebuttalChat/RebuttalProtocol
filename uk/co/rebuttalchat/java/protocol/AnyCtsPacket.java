@@ -52,6 +52,10 @@ public sealed interface AnyCtsPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "delete_account" -> uk.co.rebuttalchat.java.protocol.V1CtsDeleteAccount.fromJson(obj);
             case "peer_video" -> uk.co.rebuttalchat.java.protocol.V1CtsPeerVideo.fromJson(obj);
             case "peer_device_state" -> uk.co.rebuttalchat.java.protocol.V1CtsPeerDeviceState.fromJson(obj);
+            case "create_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsCreatePrivateRoom.fromJson(obj);
+            case "invite_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsInvitePrivateRoom.fromJson(obj);
+            case "leave_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsLeavePrivateRoom.fromJson(obj);
+            case "public_seen" -> uk.co.rebuttalchat.java.protocol.V1CtsPublicSeen.fromJson(obj);
             default -> throw new ProtocolException("Unknown packet type: " + type);
         };
     }
