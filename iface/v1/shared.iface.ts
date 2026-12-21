@@ -2,50 +2,79 @@ import type { ConnUUID, v0_shared_device } from "../v0/shared.iface.ts";
 export type { ConnUUID, v0_shared_device };
 
 /**
- * A message in the making. Does not contain room or idx because it doesn't exist
- * in the server yet.
+ * A pointer to a message
+ */
+export interface v1_shared_message_reference {
+    room_id: RoomUUID;
+    idx: number;
+}
+
+/**
+ * A viewable attachment for a message
+ */
+export interface v1_shared_message_attachment {
+    /* MIME type hint */
+    type: string;
+    /* Location of resource */
+    url: string;
+}
+
+/**
+ * A message in the making.
  */
 export interface v1_shared_message_ephemeral {
-    /* An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads */
-    url: string | null;
     /* The message contents */
     text: string;
+    /* A collection of URLs this message links to */
+    url: string[];
     /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
     tags: UserUUID[];
+    /* attachments */
+    attachment: v1_shared_message_attachment[];
+    /* other messages this references */
+    reply: v1_shared_message_reference[];
 }
 
 /**
  * A message in-situ.
  */
 export interface v1_shared_message_real {
-    room_id: RoomUUID;
-    idx: number | null;
+    ref: v1_shared_message_reference;
+    /* The message contents */
     text: string;
-    img: string | null;
-    url: string | null;
-    height: number | null;
-    width: number | null;
+    /* A list of URL links */
+    url: string[];
+    /* The user who sent the message */
     user_id: UserUUID | null;
+    /* A list of users who are tagged in this message */
     tags: UserUUID[];
+    /* A list of attachments */
+    attachment: v1_shared_message_attachment[],
+    /* A list of messages this is a reply to */
+    reply: v1_shared_message_reference[],
+    reacts: v1_reacts;
     type: string | null;
+    /* Used for name when user_id is null */
     user_name: string;
+    /* Used for avatar when user_id is null */
+    img: string;
 }
 
 /**
  * A message update. contains new contents to replace previous contents with.
  */
 export interface v1_shared_message_update {
-    room_id: RoomUUID;
-    idx: number;
+    ref: v1_shared_message_reference;
+    /* If not undefined, the new contents of the message */
     text?: string;
-    img?: string;
-    url?: string;
-    width?: number;
-    height?: number;
-    user_id?: UserUUID;
+    /* If not undefined, the new list of URLs */
+    url?: string[];
+    /* If not undefined, the new list of tags */
     tags?: UserUUID[];
-    type?: string;
-    user_name?: string;
+    /* If not undefined, the new list of attachments */
+    attachment?: v1_shared_message_attachment[];
+    /* If not undefined, the new list of messages this is a reply to */
+    reply?: v1_shared_message_reference[];
 }
 
 /**
@@ -318,6 +347,10 @@ export type v1_shared_ui_node =
 /* Key is group name, internal list is collection of permissions allowed to that group */
 export interface v1_shared_groups_list {
     [key: string]: string[];
+}
+
+export interface v1_reacts {
+    [key: UserUUID]: string;
 }
 
 export type v1_shared_room_type = "voice" | "text";

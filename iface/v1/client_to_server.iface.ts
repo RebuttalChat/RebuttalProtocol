@@ -8,6 +8,7 @@ import type {
     v1_shared_message_ephemeral,
     v1_shared_message_update,
     PeerUUID,
+    v1_shared_message_reference,
 } from "./shared.iface.ts";
 
 /**
@@ -65,19 +66,41 @@ export interface v1_cts_get_messages {
 }
 
 /**
- * Send a new message to a text room. If no file attachment is sent both raw_file
- * and file_name **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
- * and the server **MUST** accept any string and take any steps to clean or strip invalid names for
- * its own security. It **MAY** name the file anything else it desires for its own safety.
+ * Mark messages in a room up to and including `idx` as seen
+ */
+export interface v1_cts_seen {
+    type: "seen";
+    ref: v1_shared_message_reference;
+}
+
+/**
+ * Send a new message to a text room.
  */
 export interface v1_cts_message {
     type: "message";
-    file_name: string | null;
-    /* The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted */
-    raw_file: string | null;
-    /* The room this message is to be sent to */
     room_id: RoomUUID;
     message: v1_shared_message_ephemeral;
+    /* Request ID, returned to user in v1_stc_message_receipt */
+    req_id: string;
+}
+
+/**
+ * Send a reaction to a message.
+ */
+export interface v1_cts_message_react {
+    type: "message_react";
+    ref: v1_shared_message_reference;
+    /* reaction *MUST* be a single grapheme cluster or blank to remove previous react.
+       Ideally the reaction should be an emoji */
+    reaction: string;
+}
+
+/**
+ * Request to change contents of a message
+ */
+export interface v1_cts_update_message {
+    type: "update_message";
+    message: v1_shared_message_update;
 }
 
 /**
@@ -147,14 +170,6 @@ export interface v1_cts_remove_user {
     /* if true, all messages and file uploads from this user must also be deleted. */
     with_vengeance: boolean;
     user_id: UserUUID;
-}
-
-/**
- * Request to change contents of a message
- */
-export interface v1_cts_update_message {
-    type: "update_message";
-    message: v1_shared_message_update;
 }
 
 /**
@@ -297,6 +312,8 @@ export interface v1_cts_upload {
     file_name: string;
     /* File contents encoded in base64 */
     raw_file: string;
+    /* Request ID. Is returned to client as a receipt of action in a v1_stc:upload_receipt */
+    req_id: string;
 }
 
 /**
@@ -405,6 +422,8 @@ export interface v1_cts_delete_account {
 export type v1_cts_packet = v1_cts_invite |
     v1_cts_get_messages |
     v1_cts_message |
+    v1_cts_message_react |
+    v1_cts_seen |
     v1_cts_join_room |
     v1_cts_leave_room |
     v1_cts_create_room |

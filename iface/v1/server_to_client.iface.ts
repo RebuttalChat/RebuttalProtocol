@@ -12,6 +12,8 @@ import type {
     v1_shared_context_menu_collection,
     v1_shared_device_metadata,
     PeerUUID,
+    v1_reacts,
+    v1_shared_message_reference,
 } from "./shared.iface.ts";
 
 /**
@@ -126,8 +128,27 @@ export interface v1_stc_invite {
  */
 export interface v1_stc_send_message {
     type: "send_message";
-    room_id: RoomUUID;
     message: v1_shared_message_real;
+}
+
+/**
+ * Inform client that the reacts to a message have changed
+ */
+export interface v1_stc_message_reacts {
+    type: "message_react";
+    ref: v1_shared_message_reference;
+    value: v1_reacts;
+}
+
+/**
+ * Tell a client that a user has seen up to and including
+ * `idx` in a room. These should be sent to users on switching to v1
+ * and as a broastcast in response to CtS seen
+ */
+export interface v1_stc_seen {
+    type: "update_seen";
+    user_id: UserUUID;
+    ref: v1_shared_message_reference;
 }
 
 /**
@@ -234,6 +255,27 @@ export interface v1_stc_update_uploads {
 }
 
 /**
+ * A reply from server to an attempt to upload a file
+ */
+export interface v1_stc_upload_receipt {
+    type: "upload_receipt";
+    /* Which request this is */
+    req_id: string;
+    /* Result. Undefined means failed or refused */
+    upload?: v1_shared_upload;
+}
+
+/**
+ * A reply from server to an attempt to send a message
+ */
+export interface v1_stc_message_receipt {
+    type: "message_receipt";
+    req_id: string;
+    /* Where our new message is. Undefined if refused by server */
+    ref?: v1_shared_message_reference;
+}
+
+/**
  * Peer state relay, sent to all Peers in a voice room in response to a CtS `peer_device_state`.
  * The server **MAY** skip sending it if the contents match the last state of the peer unless
  * it is being sent to a newly joined Peer, who has no cached state
@@ -274,6 +316,9 @@ export interface v1_stc_peer_video {
 export interface v1_stc_warning {
     type: "warning";
     reason: string;
+    /* For packets with receipts, server *MAY* send warnings with the req_id BEFORE the receipt to
+       allow for context */
+    req_id?: string;
 }
 
 
@@ -303,4 +348,8 @@ export type v1_stc_packet =
     | v1_stc_server_config
     | v1_stc_disconnect
     | v1_stc_peer_video
+    | v1_stc_upload_receipt
+    | v1_stc_message_receipt
+    | v1_stc_message_reacts
+    | v1_stc_seen
     | v1_stc_warning;
