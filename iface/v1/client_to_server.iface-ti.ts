@@ -84,6 +84,7 @@ export const v1_cts_update_room = t.iface([], {
   "type": t.lit("update_room"),
   "room_id": "RoomUUID",
   "room_name": "string",
+  "position": "number",
 });
 
 export const v1_cts_update_user = t.iface([], {
