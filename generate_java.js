@@ -470,6 +470,7 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
         continue;
     }
 
+
     const parsedProps = iface.getProperties().map(p => parseFieldType(p, ver, ifaceName));
     const disc = parsedProps.find(p => p.kind === "discriminator");
     const fields = parsedProps.filter(p => p.kind === "field");
