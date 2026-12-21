@@ -34,6 +34,8 @@ export const v1_shared_message_real = t.iface([], {
   "type": t.union("string", "null"),
   "user_name": "string",
   "img": "string",
+  "created_at": "number",
+  "edited_at": t.union("number", "null"),
 });
 
 export const v1_shared_message_update = t.iface([], {
@@ -96,9 +98,10 @@ export const v1_shared_context_menu = t.iface([], {
 
 export const v1_shared_context_menu_collection = t.iface([], {
   "user": t.array("v1_shared_context_menu"),
-  "room": t.array("v1_shared_context_menu"),
   "text_room": t.array("v1_shared_context_menu"),
   "voice_room": t.array("v1_shared_context_menu"),
+  "private_text_room": t.array("v1_shared_context_menu"),
+  "private_voice_room": t.array("v1_shared_context_menu"),
   "message": t.array("v1_shared_context_menu"),
 });
 
@@ -264,7 +267,7 @@ export const v1_reacts = t.iface([], {
 
 export const v1_shared_room_type = t.union(t.lit("voice"), t.lit("text"));
 
-export const v1_shared_context_type = t.union(t.lit("user"), t.lit("room"), t.lit("voice_room"), t.lit("text_room"), t.lit("message"));
+export const v1_shared_context_type = t.union(t.lit("user"), t.lit("voice_room"), t.lit("text_room"), t.lit("private_voice_room"), t.lit("private_text_room"), t.lit("message"));
 
 export const v1_shared_server_config = t.iface([], {
   "gravatar_fallback": t.union("string", "null"),
