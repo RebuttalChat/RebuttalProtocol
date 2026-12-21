@@ -56,6 +56,8 @@ export const v1_shared_room = t.iface([], {
   "name": "string",
   "peers": t.array("PeerUUID"),
   "position": "number",
+  "owner": t.opt("UserUUID"),
+  "members": t.array("UserUUID"),
 });
 
 export const v1_shared_device_metadata = t.iface([], {
@@ -75,6 +77,7 @@ export const v1_shared_user = t.iface([], {
   "status": "boolean",
   "avatar": t.opt("string"),
   "hidden": "boolean",
+  "public_seen": "boolean",
 });
 
 export const v1_shared_upload = t.iface([], {
