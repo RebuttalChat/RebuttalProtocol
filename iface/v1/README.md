@@ -136,11 +136,34 @@ Sent by server as a successful reply to client generating an `invite`.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
 | `message` | `v1_shared_message_real` |  |
 
 
 Inform client of a new message sent to a text room
+
+
+### `message_react`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+| `value` | `v1_reacts` |  |
+
+
+Inform client that the reacts to a message have changed
+
+
+### `update_seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `user_id` | `string` |  |
+| `ref` | `v1_shared_message_reference` |  |
+
+
+Tell a client that a user has seen up to and including
+`idx` in a room. These should be sent to users on switching to v1
+and as a broastcast in response to CtS seen
 
 
 ### `server_mute`
@@ -258,6 +281,28 @@ whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
 Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
 
 
+### `upload_receipt`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `req_id` | `string` | Which request this is |
+| `upload` | `v1_shared_upload \| undefined` | Result. Undefined means failed or refused |
+
+
+A reply from server to an attempt to upload a file
+
+
+### `message_receipt`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `req_id` | `string` |  |
+| `ref` | `v1_shared_message_reference \| undefined` | Where our new message is. Undefined if refused by server |
+
+
+A reply from server to an attempt to send a message
+
+
 ### `peer_device_state`
 
 | Key | Type | Values |
@@ -294,6 +339,7 @@ Only relayed if both Connections are Peers
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `reason` | `string` |  |
+| `req_id` | `string \| undefined` | For packets with receipts, server *MAY* send warnings with the req_id BEFORE the receipt to        allow for context |
 
 
 Sent to clients when an issue has occured and an action
@@ -303,7 +349,7 @@ close but *MAY* send a warning prior
 
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_warning`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_upload_receipt \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning`
 
 
 ## Client to Server Messages
@@ -369,20 +415,47 @@ of that group then a `warning` is returned to the client.
 Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
 
 
+### `seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+
+
+Mark messages in a room up to and including `idx` as seen
+
+
 ### `message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `file_name` | `string \| null` |  |
-| `raw_file` | `string \| null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
-| `room_id` | `string` | The room this message is to be sent to |
+| `room_id` | `string` |  |
 | `message` | `v1_shared_message_ephemeral` |  |
+| `req_id` | `string` | Request ID, returned to user in v1_stc_message_receipt |
 
 
-Send a new message to a text room. If no file attachment is sent both raw_file
-and file_name **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
-and the server **MUST** accept any string and take any steps to clean or strip invalid names for
-its own security. It **MAY** name the file anything else it desires for its own safety.
+Send a new message to a text room.
+
+
+### `message_react`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+| `reaction` | `string` | reaction *MUST* be a single grapheme cluster or blank to remove previous react.        Ideally the reaction should be an emoji |
+
+
+Send a reaction to a message.
+
+
+### `update_message`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `message` | `v1_shared_message_update` |  |
+
+
+Request to change contents of a message
 
 
 ### `join_room`
@@ -465,16 +538,6 @@ Request to delete a room
 
 
 Request to delete a user
-
-
-### `update_message`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `message` | `v1_shared_message_update` |  |
-
-
-Request to change contents of a message
 
 
 ### `remove_message`
@@ -629,6 +692,7 @@ Set or reset the server icon using a valid upload the calling user has permissio
 | :--- | :--- | :--- |
 | `file_name` | `string` | Original filename; server **MUST** sanitize or rename for safety |
 | `raw_file` | `string` | File contents encoded in base64 |
+| `req_id` | `string` | Request ID. Is returned to client as a receipt of action in a v1_stc:upload_receipt |
 
 
 Upload a file directly to the server.
@@ -746,39 +810,62 @@ Closes all active connections for the user and broadcasts `update_users`.
 
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state`
 
 
 ## Shared Objects
+
+### `v1_shared_message_reference`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `idx` | `number` |  |
+
+
+A pointer to a message
+
+
+### `v1_shared_message_attachment`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `string` | MIME type hint |
+| `url` | `string` | Location of resource |
+
+
+A viewable attachment for a message
+
 
 ### `v1_shared_message_ephemeral`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `url` | `string \| null` | An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads |
 | `text` | `string` | The message contents |
+| `url` | `string[]` | A collection of URLs this message links to |
 | `tags` | `string[]` | a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
+| `attachment` | `v1_shared_message_attachment[]` | attachments |
+| `reply` | `v1_shared_message_reference[]` | other messages this references |
 
 
-A message in the making. Does not contain room or idx because it doesn't exist
-in the server yet.
+A message in the making.
 
 
 ### `v1_shared_message_real`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `idx` | `number \| null` |  |
-| `text` | `string` |  |
-| `img` | `string \| null` |  |
-| `url` | `string \| null` |  |
-| `height` | `number \| null` |  |
-| `width` | `number \| null` |  |
-| `user_id` | `string \| null` |  |
-| `tags` | `string[]` |  |
+| `ref` | `v1_shared_message_reference` |  |
+| `text` | `string` | The message contents |
+| `url` | `string[]` | A list of URL links |
+| `user_id` | `string \| null` | The user who sent the message |
+| `tags` | `string[]` | A list of users who are tagged in this message |
+| `attachment` | `v1_shared_message_attachment[]` | A list of attachments |
+| `reply` | `v1_shared_message_reference[]` | A list of messages this is a reply to |
+| `reacts` | `v1_reacts` |  |
 | `type` | `string \| null` |  |
-| `user_name` | `string` |  |
+| `user_name` | `string` | Used for name when user_id is null |
+| `img` | `string` | Used for avatar when user_id is null |
 
 
 A message in-situ.
@@ -788,17 +875,12 @@ A message in-situ.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `idx` | `number` |  |
-| `text` | `string \| undefined` |  |
-| `img` | `string \| undefined` |  |
-| `url` | `string \| undefined` |  |
-| `width` | `number \| undefined` |  |
-| `height` | `number \| undefined` |  |
-| `user_id` | `string \| undefined` |  |
-| `tags` | `string[] \| undefined` |  |
-| `type` | `string \| undefined` |  |
-| `user_name` | `string \| undefined` |  |
+| `ref` | `v1_shared_message_reference` |  |
+| `text` | `string \| undefined` | If not undefined, the new contents of the message |
+| `url` | `string[] \| undefined` | If not undefined, the new list of URLs |
+| `tags` | `string[] \| undefined` | If not undefined, the new list of tags |
+| `attachment` | `v1_shared_message_attachment[] \| undefined` | If not undefined, the new list of attachments |
+| `reply` | `v1_shared_message_reference[] \| undefined` | If not undefined, the new list of messages this is a reply to |
 
 
 A message update. contains new contents to replace previous contents with.
@@ -1145,6 +1227,14 @@ Client is expected to maintain the contents of this select
 
 
 Key is group name, internal list is collection of permissions allowed to that group
+
+
+### `v1_reacts`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `[key: string]` | `string` |  |
+
 
 
 ### `v1_shared_server_config`
