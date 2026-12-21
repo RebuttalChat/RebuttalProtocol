@@ -716,6 +716,7 @@ fn deref(&self) -> &Self::Target {
     pub struct v1_cts_update_room {
         pub room_id: RoomUUID,
         pub room_name: String,
+        pub position: i64,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
