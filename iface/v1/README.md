@@ -44,7 +44,8 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 | `room_list` | `v1_shared_room[]` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
+Send by server to all connected v1 clients. Includes all public rooms
+as well as private rooms the receiving user has access to.
 
 
 ### `join_room`
@@ -55,7 +56,8 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 | `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+Sent by server to connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+Only sent to users who have permission to see this room
 
 
 ### `leave_room`
@@ -66,7 +68,8 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joi
 | `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+Sent by server to connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+Only sent to users who have permission to see this room
 
 
 ### `update_text`
@@ -78,7 +81,8 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer lea
 | `messages` | `v1_shared_message_real[]` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+Sent by server to connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+Only sent to users who have permission to see this room
 
 
 ### `voice_session_started`
@@ -129,6 +133,7 @@ Sent by server to all connected v1 clients whenever the list of groups is change
 | `invite_code` | `string` | A string which can be used in `sign_up` to create a new account |
 
 
+An invite code to join this server
 Sent by server as a successful reply to client generating an `invite`.
 
 
@@ -139,7 +144,8 @@ Sent by server as a successful reply to client generating an `invite`.
 | `message` | `v1_shared_message_real` |  |
 
 
-Inform client of a new message sent to a text room
+Inform client of a new message sent to a text room.
+Only sent to users who have permission to see this room
 
 
 ### `message_react`
@@ -150,7 +156,8 @@ Inform client of a new message sent to a text room
 | `value` | `v1_reacts` |  |
 
 
-Inform client that the reacts to a message have changed
+Inform client that the reacts to a message have changed.
+Only sent to users who have permission to see this room
 
 
 ### `update_seen`
@@ -163,7 +170,13 @@ Inform client that the reacts to a message have changed
 
 Tell a client that a user has seen up to and including
 `idx` in a room. These should be sent to users on switching to v1
-and as a broastcast in response to CtS seen
+and as a broastcast in response to CtS seen.
+
+If these are referencing a private room, it should only be sent to other members
+of that private room
+
+These are not broadcast to all users if the user_id has opted out of
+`seen`
 
 
 ### `server_mute`
@@ -347,9 +360,31 @@ has not had the expected effect. Fatal errors *MUST* result in
 close but *MAY* send a warning prior
 
 
+### `private_room_receipt`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `req_id` | `string` |  |
+| `room_id` | `string \| undefined` | Created or existing room ID; undefined if refused by server |
+
+
+Reply to `create_private_room`. Also called when an existing 1-on-1 DM was returned.
+
+
+### `private_room_overview`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `rooms` | `v1_shared_room[]` |  |
+
+
+Pushed on v1 login and whenever any private room is created, edited, or deleted.
+Sent **ONLY** to connected users with admin permission
+
+
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_upload_receipt \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_upload_receipt \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
 
 
 ## Client to Server Messages
@@ -413,6 +448,8 @@ of that group then a `warning` is returned to the client.
 
 
 Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
+If the room_id references a private room and the calling user is not a member,
+the server **MUST** act in the same way it would for a get_messages to a non-existant room
 
 
 ### `seen`
@@ -503,9 +540,10 @@ Request to create a new room.
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
 | `room_name` | `string` |  |
+| `position` | `number` |  |
 
 
-Request to change a room name
+Request to change a room
 
 
 ### `update_user`
@@ -808,9 +846,61 @@ Requires the account password, and a valid TOTP code if 2FA is enabled on the ac
 Closes all active connections for the user and broadcasts `update_users`.
 
 
+### `create_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_type` | `v1_shared_room_type` |  |
+| `room_name` | `string \| undefined` | Optional custom title; if blank, clients *SHOULD* infer a name from participants other than self |
+| `members` | `string[]` | Initial participants, if calling user isn't included it must be implicity included by server |
+| `req_id` | `string` | Request ID, returned to user in v1_stc_private_room_receipt |
+
+
+Create a private room or 1-on-1 DM. Requires private room permission.
+If `members` contains a single target user and `room_name` is omitted, the server
+**MAY** return an existing 1-on-1 private room between the two users instead of creating a duplicate.
+
+
+### `invite_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `user_ids` | `string[]` |  |
+
+
+Add one or more users to an existing private room.
+Only available to users who are a member already or
+by admin self-inviting. Existing members **MUST**
+be alerted of the new member by a message from the server
+added to the room
+
+
+### `leave_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `user_id` | `string` | Target user to remove |
+
+
+Remove a user from a private room (owner kick), or remove oneself (leave).
+If no members remain, the server **MUST** delete the room.
+
+
+### `public_seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `value` | `boolean` |  |
+
+
+Change if this user wants their 'seen' state to be public
+
+
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen`
 
 
 ## Shared Objects
@@ -866,6 +956,8 @@ A message in the making.
 | `type` | `string \| null` |  |
 | `user_name` | `string` | Used for name when user_id is null |
 | `img` | `string` | Used for avatar when user_id is null |
+| `created_at` | `number` | Unix timestamp (ms) when the message was created. Epoch must omit time/timesince from UI |
+| `edited_at` | `number \| null` | Unix timestamp (ms) when the message was last edited, or null if never edited |
 
 
 A message in-situ.
@@ -904,8 +996,10 @@ Describes what permission changes are being made to a group
 | `id` | `string` |  |
 | `type` | `v1_shared_room_type` |  |
 | `name` | `string` |  |
-| `peers` | `string[]` |  |
+| `peers` | `string[]` | List of Peer connections in this room. |
 | `position` | `number` |  |
+| `owner` | `string \| undefined` | Undefined means public room |
+| `members` | `string[]` | List of Users that have permission to be in this room. If owner is Undefined, this is unused |
 
 
 Describes a Room
@@ -931,12 +1025,13 @@ Describes a trusted/active Connection belonging to the authenticated user.
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `peers` | `string[]` |  |
+| `peers` | `string[]` | Which Peer connections are this user |
 | `name` | `string` |  |
-| `suppress` | `boolean` |  |
-| `status` | `boolean` |  |
-| `avatar` | `string \| undefined` |  |
-| `hidden` | `boolean` |  |
+| `suppress` | `boolean` | This user is currently barred from sending message or media |
+| `status` | `boolean` | true: online, false: offline |
+| `avatar` | `string \| undefined` | URL to users avatar |
+| `hidden` | `boolean` | This user is omitted from user list |
+| `public_seen` | `boolean` | If this user has their 'seen' status visible |
 
 
 Describes a User
@@ -971,9 +1066,10 @@ Describes a Context Menu item
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `user` | `v1_shared_context_menu[]` | Items which can be shown on user-based context menus |
-| `room` | `v1_shared_context_menu[]` | Items which can be shown on room-based context menus |
-| `text_room` | `v1_shared_context_menu[]` | Items which can be shown on text-room-based context menus |
-| `voice_room` | `v1_shared_context_menu[]` | Items which can be shown on voice-room-based context menus |
+| `text_room` | `v1_shared_context_menu[]` | Items which can be shown on public text-room-based context menus |
+| `voice_room` | `v1_shared_context_menu[]` | Items which can be shown on public voice-room-based context menus |
+| `private_text_room` | `v1_shared_context_menu[]` | Items which can be shown on private text-room-based context menus |
+| `private_voice_room` | `v1_shared_context_menu[]` | Items which can be shown on private voice-room-based context menus |
 | `message` | `v1_shared_context_menu[]` | Items which can be shown on text-message-based context menus |
 
 
@@ -1288,7 +1384,7 @@ All the elements that can be children UI elements
 
 ### `v1_shared_context_type`
 
-**Type:** `"user" \| "room" \| "voice_room" \| "text_room" \| "message"`
+**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "message"`
 
 Contexts to which context menu items can be affixed
 
