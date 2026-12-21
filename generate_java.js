@@ -149,6 +149,23 @@ const ALLOWED_UNKNOWN_FIELDS = new Set([
     "v1_stc_peer_video.payload",
 ]);
 
+function mapIndexKeyType(idxSig) {
+    const keyText = idxSig.getKeyTypeNode()?.getText().trim() ?? "string";
+    if (UUID_ALIASES.has(keyText)) {
+        const javaType = keyText.replace("UUID", "Id");
+        return {
+            javaType,
+            writeKey: "k -> k.toString()",
+            readKey: `k -> ${javaType}.of(ProtocolJson.parseUuid(k))`
+        };
+    }
+    return {
+        javaType: "String",
+        writeKey: "k -> k",
+        readKey: "k -> k"
+    };
+}
+
 function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (!node) {
         throw new Error(`Missing type annotation on ${currentName}.${wireName}`);
@@ -208,7 +225,7 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     }
 
     if (k === SyntaxKind.UnionType) {
-        throw new Error(`Inline union on ${currentName}.${wireName} (${node.getText()}) must be extracted to a named type alias`);
+        throw new Error(`Inline union on ${fieldKey} (${node.getText()}) must be extracted to a named type alias`);
     }
 
     const symName = node.getType?.().getSymbol?.()?.getName?.();
@@ -468,6 +485,7 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
         ].join("\n"));
         continue;
     }
+
 
     const parsedProps = iface.getProperties().map(p => parseFieldType(p, ver, ifaceName));
     const disc = parsedProps.find(p => p.kind === "discriminator");
