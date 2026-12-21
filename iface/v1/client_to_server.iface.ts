@@ -58,6 +58,8 @@ export interface v1_cts_invite {
 
 /**
  * Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
+ * If the room_id references a private room and the calling user is not a member,
+ * the server **MUST** act in the same way it would for a get_messages to a non-existant room
  */
 export interface v1_cts_get_messages {
     type: "get_messages";
@@ -418,6 +420,53 @@ export interface v1_cts_delete_account {
     code?: string;
 }
 
+/**
+ * Create a private room or 1-on-1 DM. Requires private room permission.
+ * If `members` contains a single target user and `room_name` is omitted, the server
+ * **MAY** return an existing 1-on-1 private room between the two users instead of creating a duplicate.
+ */
+export interface v1_cts_create_private_room {
+    type: "create_private_room";
+    room_type: v1_shared_room_type;
+    /* Optional custom title; if blank, clients *SHOULD* infer a name from participants other than self */
+    room_name?: string;
+    /* Initial participants, if calling user isn't included it must be implicity included by server */
+    members: UserUUID[];
+    /* Request ID, returned to user in v1_stc_private_room_receipt */
+    req_id: string;
+}
+
+/**
+ * Add one or more users to an existing private room.
+ * Only available to users who are a member already or
+ * by admin self-inviting. Existing members **MUST**
+ * be alerted of the new member by a message from the server
+ * added to the room
+ */
+export interface v1_cts_invite_private_room {
+    type: "invite_private_room";
+    room_id: RoomUUID;
+    user_ids: UserUUID[];
+}
+
+/**
+ * Remove a user from a private room (owner kick), or remove oneself (leave).
+ * If no members remain, the server **MUST** delete the room.
+ */
+export interface v1_cts_leave_private_room {
+    type: "leave_private_room";
+    room_id: RoomUUID;
+    /* Target user to remove */
+    user_id: UserUUID;
+}
+
+/**
+ * Change if this user wants their 'seen' state to be public
+ */
+export interface v1_cts_public_seen {
+    type: "public_seen";
+    value: boolean;
+}
 
 export type v1_cts_packet = v1_cts_invite |
     v1_cts_get_messages |
@@ -459,4 +508,8 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_change_password |
     v1_cts_delete_account |
     v1_cts_peer_video |
-    v1_cts_peer_device_state;
+    v1_cts_peer_device_state |
+    v1_cts_create_private_room |
+    v1_cts_invite_private_room |
+    v1_cts_leave_private_room |
+    v1_cts_public_seen;

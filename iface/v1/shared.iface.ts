@@ -49,9 +49,9 @@ export interface v1_shared_message_real {
     /* A list of users who are tagged in this message */
     tags: UserUUID[];
     /* A list of attachments */
-    attachment: v1_shared_message_attachment[],
+    attachment: v1_shared_message_attachment[];
     /* A list of messages this is a reply to */
-    reply: v1_shared_message_reference[],
+    reply: v1_shared_message_reference[];
     reacts: v1_reacts;
     type: string | null;
     /* Used for name when user_id is null */
@@ -92,8 +92,13 @@ export interface v1_shared_room {
     id: RoomUUID;
     type: v1_shared_room_type;
     name: string;
+    /* List of Peer connections in this room. */
     peers: PeerUUID[];
     position: number;
+    /* Undefined means public room */
+    owner?: UserUUID;
+    /* List of Users that have permission to be in this room. If owner is Undefined, this is unused */
+    members: UserUUID[];
 }
 
 /**
@@ -113,12 +118,19 @@ export interface v1_shared_device_metadata {
  */
 export interface v1_shared_user {
     id: UserUUID;
+    /* Which Peer connections are this user */
     peers: PeerUUID[];
     name: string;
+    /* This user is currently barred from sending message or media */
     suppress: boolean;
+    /* true: online, false: offline */
     status: boolean;
+    /* URL to users avatar */
     avatar?: string;
+    /* This user is omitted from user list */
     hidden: boolean;
+    /* If this user has their 'seen' status visible */
+    public_seen: boolean;
 }
 
 export interface v1_shared_upload {
