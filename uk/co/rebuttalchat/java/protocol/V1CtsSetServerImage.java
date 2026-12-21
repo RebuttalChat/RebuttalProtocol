@@ -1,0 +1,26 @@
+package uk.co.rebuttalchat.java.protocol;
+import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.json.JSONObject;
+public record V1CtsSetServerImage(String path) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public JSONObject toJson() {
+        JSONObject obj = new JSONObject();
+        try {
+            obj.put("type", "set_server_image");
+            obj.put("path", path == null ? JSONObject.NULL : path);
+        } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
+        return obj;
+    }
+    public static V1CtsSetServerImage fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "path"); String path = obj.isNull("path") ? null : ProtocolJson.requireString(obj, "path");
+        return new V1CtsSetServerImage(path);
+    }
+    public static Builder builder(String path) { return new Builder(path); }
+    public static final class Builder {
+        private String path;
+        private Builder(String path) {
+            this.path = path;
+        }
+
+        public V1CtsSetServerImage build() { return new V1CtsSetServerImage(path); }
+    }
+}
