@@ -369,6 +369,7 @@ fn wrap_optional(base: String, is_opt: bool, can_omit: bool) -> (String, bool, b
 fn sanitize_ident(name: &str) -> String {
     match name {
         "type" => "r#type".to_string(),
+        "ref" => "r#ref".to_string(),
         other => other.to_string(),
     }
 }
