@@ -1,7 +1,7 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.json.JSONObject;
-public record V1StcUpdateText(RoomId roomId, Integer segment, java.util.List<V1SharedMessageReal> messages) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcUpdateText(RoomId roomId, Long segment, java.util.List<V1SharedMessageReal> messages) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -14,16 +14,16 @@ public record V1StcUpdateText(RoomId roomId, Integer segment, java.util.List<V1S
     }
     public static V1StcUpdateText fromJson(JSONObject obj) {
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
-        Integer segment = ProtocolJson.requireInt(obj, "segment");
+        Long segment = ProtocolJson.requireLong(obj, "segment");
         java.util.List<V1SharedMessageReal> messages = ProtocolJson.requireList(obj, "messages", (arr, i) -> V1SharedMessageReal.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1StcUpdateText(roomId, segment, messages);
     }
-    public static Builder builder(RoomId roomId, Integer segment, java.util.List<V1SharedMessageReal> messages) { return new Builder(roomId, segment, messages); }
+    public static Builder builder(RoomId roomId, Long segment, java.util.List<V1SharedMessageReal> messages) { return new Builder(roomId, segment, messages); }
     public static final class Builder {
         private RoomId roomId;
-        private Integer segment;
+        private Long segment;
         private java.util.List<V1SharedMessageReal> messages;
-        private Builder(RoomId roomId, Integer segment, java.util.List<V1SharedMessageReal> messages) {
+        private Builder(RoomId roomId, Long segment, java.util.List<V1SharedMessageReal> messages) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
             this.segment = java.util.Objects.requireNonNull(segment, "segment");
             this.messages = java.util.Objects.requireNonNull(messages, "messages");
