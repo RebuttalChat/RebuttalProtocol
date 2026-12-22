@@ -742,8 +742,8 @@ fn deref(&self) -> &Self::Target {
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_cts_remove_message {
-        pub room_id: RoomUUID,
-        pub message_id: i64,
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
