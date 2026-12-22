@@ -156,13 +156,15 @@ function mapIndexKeyType(idxSig) {
         return {
             javaType,
             writeKey: "k -> k.toString()",
-            readKey: `k -> ${javaType}.of(ProtocolJson.parseUuid(k))`
+            readKey: `k -> ${javaType}.of(ProtocolJson.parseUuid(k))`,
+            readExpr: (v) => `${javaType}.of(ProtocolJson.parseUuid(${v}))`
         };
     }
     return {
         javaType: "String",
         writeKey: "k -> k",
-        readKey: "k -> k"
+        readKey: "k -> k",
+        readExpr: (v) => v
     };
 }
 
@@ -485,7 +487,6 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
         ].join("\n"));
         continue;
     }
-
 
     const parsedProps = iface.getProperties().map(p => parseFieldType(p, ver, ifaceName));
     const disc = parsedProps.find(p => p.kind === "discriminator");
