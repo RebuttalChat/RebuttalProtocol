@@ -1,7 +1,7 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.json.JSONObject;
-public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) {
+public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -33,11 +33,11 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         ProtocolJson.requireKey(obj, "type"); String type = obj.isNull("type") ? null : ProtocolJson.requireString(obj, "type");
         String userName = ProtocolJson.requireString(obj, "user_name");
         String img = ProtocolJson.requireString(obj, "img");
-        Integer createdAt = ProtocolJson.requireInt(obj, "created_at");
-        ProtocolJson.requireKey(obj, "edited_at"); Integer editedAt = obj.isNull("edited_at") ? null : ProtocolJson.requireInt(obj, "edited_at");
+        Long createdAt = ProtocolJson.requireLong(obj, "created_at");
+        ProtocolJson.requireKey(obj, "edited_at"); Long editedAt = obj.isNull("edited_at") ? null : ProtocolJson.requireLong(obj, "edited_at");
         return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt);
     }
-    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
+    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
     public static final class Builder {
         private V1SharedMessageReference ref;
         private String text;
@@ -50,9 +50,9 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         private String type;
         private String userName;
         private String img;
-        private Integer createdAt;
-        private Integer editedAt;
-        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Integer createdAt, Integer editedAt) {
+        private Long createdAt;
+        private Long editedAt;
+        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
             this.ref = java.util.Objects.requireNonNull(ref, "ref");
             this.text = java.util.Objects.requireNonNull(text, "text");
             this.url = java.util.Objects.requireNonNull(url, "url");
