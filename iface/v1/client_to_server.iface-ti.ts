@@ -106,8 +106,7 @@ export const v1_cts_remove_user = t.iface([], {
 
 export const v1_cts_remove_message = t.iface([], {
   "type": t.lit("remove_message"),
-  "room_id": "RoomUUID",
-  "message_id": "number",
+  "ref": "v1_shared_message_reference",
 });
 
 export const v1_cts_create_group = t.iface([], {
