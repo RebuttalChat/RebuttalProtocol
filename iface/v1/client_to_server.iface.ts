@@ -181,8 +181,7 @@ export interface v1_cts_remove_user {
  */
 export interface v1_cts_remove_message {
     type: "remove_message";
-    room_id: RoomUUID;
-    message_id: number;
+    ref: v1_shared_message_reference;
 }
 
 /**
