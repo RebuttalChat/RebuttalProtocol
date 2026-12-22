@@ -6,7 +6,7 @@ public record V1SharedGroupsList(Map<String, java.util.List<String>> entries) {
     public static V1SharedGroupsList fromJson(JSONObject obj) {
         Map<String, java.util.List<String>> map = new LinkedHashMap<>();
         Iterator<String> keys = obj.keys();
-        while (keys.hasNext()) { String rawKey = keys.next(); map.put((k -> k).apply(rawKey), ProtocolJson.requireList(obj, rawKey, (arr, i) -> ProtocolJson.requireArrayString(arr, i))); }
+        while (keys.hasNext()) { String rawKey = keys.next(); map.put(rawKey, ProtocolJson.requireList(obj, rawKey, (arr, i) -> ProtocolJson.requireArrayString(arr, i))); }
         return new V1SharedGroupsList(Collections.unmodifiableMap(map));
     }
 }

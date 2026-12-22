@@ -6,7 +6,7 @@ public record V1Reacts(Map<UserId, String> entries) {
     public static V1Reacts fromJson(JSONObject obj) {
         Map<UserId, String> map = new LinkedHashMap<>();
         Iterator<String> keys = obj.keys();
-        while (keys.hasNext()) { String rawKey = keys.next(); map.put((k -> UserId.of(ProtocolJson.parseUuid(k))).apply(rawKey), ProtocolJson.requireString(obj, rawKey)); }
+        while (keys.hasNext()) { String rawKey = keys.next(); map.put(UserId.of(ProtocolJson.parseUuid(rawKey)), ProtocolJson.requireString(obj, rawKey)); }
         return new V1Reacts(Collections.unmodifiableMap(map));
     }
 }
