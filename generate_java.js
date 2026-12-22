@@ -146,7 +146,7 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (k === SyntaxKind.UnknownKeyword || k === SyntaxKind.AnyKeyword) return { javaType: "Object", cat: "unknown" };
     if (k === SyntaxKind.NumberKeyword) {
         if (["spacing", "step"].includes(wireName)) return { javaType: "Double", cat: "double" };
-        if (["trusted_at", "last_seen", "uploaded_at", "size", "created_at", "edited_at", "idx"].includes(wireName)) {
+        if (["trusted_at", "last_seen", "uploaded_at", "size", "created_at", "edited_at", "idx", "segment"].includes(wireName)) {
             return { javaType: "Long", cat: "long" };
         }
         return { javaType: "Integer", cat: "int" };
