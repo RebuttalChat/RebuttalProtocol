@@ -256,8 +256,12 @@ export interface v1_stc_server_config {
     /* Current editable server configuration snapshot */
     config: v1_shared_server_config;
 }
+
 /**
- * Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
+ * Sent in response to `list_uploads`, `delete_uploads`
+ * and also when a users uploaded files list changes. To upload files to the server 
+ * the user should POST to `/upload` with headers:
+ * X-User-Id, X-Conn-Id, X-Password (Base64 encoded), Content-Length
  */
 export interface v1_stc_update_uploads {
     type: "update_uploads";
@@ -265,17 +269,6 @@ export interface v1_stc_update_uploads {
     user_id: UserUUID;
     /* List of uploaded items belonging to `user_id` */
     uploads: v1_shared_upload[];
-}
-
-/**
- * A reply from server to an attempt to upload a file
- */
-export interface v1_stc_upload_receipt {
-    type: "upload_receipt";
-    /* Which request this is */
-    req_id: string;
-    /* Result. Undefined means failed or refused */
-    upload?: v1_shared_upload;
 }
 
 /**
@@ -381,7 +374,6 @@ export type v1_stc_packet =
     | v1_stc_server_config
     | v1_stc_disconnect
     | v1_stc_peer_video
-    | v1_stc_upload_receipt
     | v1_stc_message_receipt
     | v1_stc_message_reacts
     | v1_stc_seen
