@@ -137,9 +137,17 @@ export interface v1_shared_user {
     public_seen: boolean;
 }
 
+/**
+ * This is used in v1_stc_update_uploads
+ * It is also the response body of calls to `/upload` if successful
+ */
 export interface v1_shared_upload {
     /* Server-relative path to the uploaded asset */
     path: string;
+    /* Server-relative path to a generated preview thumbnail, if available (typically for images and videos) */
+    thumbnail?: string;
+    /* Server-sniffed MIME type of the asset (e.g. "image/webp", "video/mp4", "audio/mpeg") */
+    mime_type: string;
     /* Original filename */
     file_name: string;
     /* Owner of the upload */
@@ -148,6 +156,8 @@ export interface v1_shared_upload {
     uploaded_at: number;
     /* File size in bytes, if tracked */
     size?: number;
+    /* Duration of media, in seconds */
+    duration?: number;
 }
 
 /**

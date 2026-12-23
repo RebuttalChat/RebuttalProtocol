@@ -84,10 +84,13 @@ export const v1_shared_user = t.iface([], {
 
 export const v1_shared_upload = t.iface([], {
   "path": "string",
+  "thumbnail": t.opt("string"),
+  "mime_type": "string",
   "file_name": "string",
   "user_id": "UserUUID",
   "uploaded_at": "number",
   "size": t.opt("number"),
+  "duration": t.opt("number"),
 });
 
 export const v1_shared_context_menu = t.iface([], {

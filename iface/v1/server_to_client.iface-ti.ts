@@ -143,12 +143,6 @@ export const v1_stc_update_uploads = t.iface([], {
   "uploads": t.array("v1_shared_upload"),
 });
 
-export const v1_stc_upload_receipt = t.iface([], {
-  "type": t.lit("upload_receipt"),
-  "req_id": "string",
-  "upload": t.opt("v1_shared_upload"),
-});
-
 export const v1_stc_message_receipt = t.iface([], {
   "type": t.lit("message_receipt"),
   "req_id": "string",
@@ -188,7 +182,7 @@ export const v1_stc_private_room_overview = t.iface([], {
   "rooms": t.array("v1_shared_room"),
 });
 
-export const v1_stc_packet = t.union("v1_stc_welcome", "v1_stc_login", "v1_stc_update_rooms", "v1_stc_update_users", "v1_stc_peer_device_state", "v1_stc_join_room", "v1_stc_update_text", "v1_stc_leave_room", "v1_stc_voice_session_started", "v1_stc_voice_session_ended", "v1_stc_update_perms", "v1_stc_update_groups", "v1_stc_invite", "v1_stc_send_message", "v1_stc_server_mute", "v1_stc_present_custom_window", "v1_stc_close_custom_window", "v1_stc_update_devices", "v1_stc_two_factor_setup_challenge", "v1_stc_two_factor_status", "v1_stc_update_uploads", "v1_stc_update_server", "v1_stc_server_config", "v1_stc_disconnect", "v1_stc_peer_video", "v1_stc_upload_receipt", "v1_stc_message_receipt", "v1_stc_message_reacts", "v1_stc_seen", "v1_stc_warning", "v1_stc_private_room_receipt", "v1_stc_private_room_overview");
+export const v1_stc_packet = t.union("v1_stc_welcome", "v1_stc_login", "v1_stc_update_rooms", "v1_stc_update_users", "v1_stc_peer_device_state", "v1_stc_join_room", "v1_stc_update_text", "v1_stc_leave_room", "v1_stc_voice_session_started", "v1_stc_voice_session_ended", "v1_stc_update_perms", "v1_stc_update_groups", "v1_stc_invite", "v1_stc_send_message", "v1_stc_server_mute", "v1_stc_present_custom_window", "v1_stc_close_custom_window", "v1_stc_update_devices", "v1_stc_two_factor_setup_challenge", "v1_stc_two_factor_status", "v1_stc_update_uploads", "v1_stc_update_server", "v1_stc_server_config", "v1_stc_disconnect", "v1_stc_peer_video", "v1_stc_message_receipt", "v1_stc_message_reacts", "v1_stc_seen", "v1_stc_warning", "v1_stc_private_room_receipt", "v1_stc_private_room_overview");
 
 const exportedTypeSuite: t.ITypeSuite = {
   v1_stc_welcome,
@@ -216,7 +210,6 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_stc_disconnect,
   v1_stc_server_config,
   v1_stc_update_uploads,
-  v1_stc_upload_receipt,
   v1_stc_message_receipt,
   v1_stc_peer_device_state,
   v1_stc_peer_video,
