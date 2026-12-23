@@ -582,8 +582,7 @@ Request to delete a user
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `message_id` | `number` |  |
+| `ref` | `v1_shared_message_reference` |  |
 
 
 Request to remove a message. The server **MAY** choose to instead update the message
