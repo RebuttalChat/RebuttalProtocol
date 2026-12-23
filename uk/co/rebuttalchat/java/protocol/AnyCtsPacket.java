@@ -36,7 +36,6 @@ public sealed interface AnyCtsPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "delete_upload" -> uk.co.rebuttalchat.java.protocol.V1CtsDeleteUpload.fromJson(obj);
             case "set_avatar" -> uk.co.rebuttalchat.java.protocol.V1CtsSetAvatar.fromJson(obj);
             case "set_server_name" -> uk.co.rebuttalchat.java.protocol.V1CtsSetServerName.fromJson(obj);
-            case "upload" -> uk.co.rebuttalchat.java.protocol.V1CtsUpload.fromJson(obj);
             case "begin_two_factor_setup" -> uk.co.rebuttalchat.java.protocol.V1CtsBeginTwoFactorSetup.fromJson(obj);
             case "confirm_two_factor_setup" -> uk.co.rebuttalchat.java.protocol.V1CtsConfirmTwoFactorSetup.fromJson(obj);
             case "set_gravatar_fallback" -> uk.co.rebuttalchat.java.protocol.V1CtsSetGravatarFallback.fromJson(obj);

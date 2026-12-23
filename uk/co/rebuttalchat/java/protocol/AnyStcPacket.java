@@ -36,7 +36,6 @@ public sealed interface AnyStcPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "server_config" -> uk.co.rebuttalchat.java.protocol.V1StcServerConfig.fromJson(obj);
             case "disconnect" -> uk.co.rebuttalchat.java.protocol.V1StcDisconnect.fromJson(obj);
             case "peer_video" -> uk.co.rebuttalchat.java.protocol.V1StcPeerVideo.fromJson(obj);
-            case "upload_receipt" -> uk.co.rebuttalchat.java.protocol.V1StcUploadReceipt.fromJson(obj);
             case "message_receipt" -> uk.co.rebuttalchat.java.protocol.V1StcMessageReceipt.fromJson(obj);
             case "message_react" -> uk.co.rebuttalchat.java.protocol.V1StcMessageReacts.fromJson(obj);
             case "update_seen" -> uk.co.rebuttalchat.java.protocol.V1StcSeen.fromJson(obj);
