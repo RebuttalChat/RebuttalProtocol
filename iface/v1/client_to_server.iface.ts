@@ -289,7 +289,7 @@ export interface v1_cts_delete_upload {
  */
 export interface v1_cts_set_avatar {
     type: "set_avatar";
-    /* Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload */
+    /* Valid upload path owned by the calling user, or `null` to revert to the server fallback*/
     path: string | null;
 }
 
@@ -300,22 +300,6 @@ export interface v1_cts_set_server_image {
     type: "set_server_image";
     /* Valid upload path accessible to the calling user, or `null` to revert to the default server image */
     path: string | null;
-}
-
-/**
- * Upload a file directly to the server.
- * `file_name` be the name of the file, and the server **MUST** sanitize or rename it
- * for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
- * incorrectly formatted uploads.
- */
-export interface v1_cts_upload {
-    type: "upload";
-    /* Original filename; server **MUST** sanitize or rename for safety */
-    file_name: string;
-    /* File contents encoded in base64 */
-    raw_file: string;
-    /* Request ID. Is returned to client as a receipt of action in a v1_stc:upload_receipt */
-    req_id: string;
 }
 
 /**
@@ -493,7 +477,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_delete_upload |
     v1_cts_set_avatar |
     v1_cts_set_server_name |
-    v1_cts_upload |
     v1_cts_begin_two_factor_setup |
     v1_cts_confirm_two_factor_setup |
     v1_cts_set_gravatar_fallback |
