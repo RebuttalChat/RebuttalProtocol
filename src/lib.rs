@@ -230,12 +230,19 @@ pub mod v1 {
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_upload {
         pub path: String,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub thumbnail: Option<String>,
+        pub mime_type: String,
         pub file_name: String,
         pub user_id: UserUUID,
         pub uploaded_at: i64,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub size: Option<i64>,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub duration: Option<f64>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -833,13 +840,6 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct v1_cts_upload {
-        pub file_name: String,
-        pub raw_file: String,
-        pub req_id: String,
-    }
-
-    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_cts_set_server_name {
         pub name: String,
     }
@@ -976,8 +976,6 @@ fn deref(&self) -> &Self::Target {
         SetAvatar(v1_cts_set_avatar),
         #[serde(rename = "set_server_name")]
         SetServerName(v1_cts_set_server_name),
-        #[serde(rename = "upload")]
-        Upload(v1_cts_upload),
         #[serde(rename = "begin_two_factor_setup")]
         BeginTwoFactorSetup(v1_cts_begin_two_factor_setup),
         #[serde(rename = "confirm_two_factor_setup")]
@@ -1160,14 +1158,6 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct v1_stc_upload_receipt {
-        pub req_id: String,
-        #[serde(default)]
-        #[serde(skip_serializing_if = "Option::is_none")]
-        pub upload: Option<v1_shared_upload>,
-    }
-
-    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_stc_message_receipt {
         pub req_id: String,
         #[serde(rename = "ref")]
@@ -1267,8 +1257,6 @@ fn deref(&self) -> &Self::Target {
         Disconnect(v1_stc_disconnect),
         #[serde(rename = "peer_video")]
         PeerVideo(v1_stc_peer_video),
-        #[serde(rename = "upload_receipt")]
-        UploadReceipt(v1_stc_upload_receipt),
         #[serde(rename = "message_receipt")]
         MessageReceipt(v1_stc_message_receipt),
         #[serde(rename = "message_react")]
