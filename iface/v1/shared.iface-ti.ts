@@ -28,7 +28,7 @@ export const v1_shared_message_real = t.iface([], {
   "url": t.array("string"),
   "user_id": t.union("UserUUID", "null"),
   "tags": t.array("UserUUID"),
-  "attachment": t.array("v1_shared_message_attachment"),
+  "attachment": t.array("v1_shared_upload"),
   "reply": t.array("v1_shared_message_reference"),
   "reacts": "v1_reacts",
   "type": t.union("string", "null"),
