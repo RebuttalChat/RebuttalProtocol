@@ -90,6 +90,7 @@ Only sent to users who have permission to see this room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
+| `routing` | `"sfu" \| "p2p"` |  |
 
 
 Sent to the Connection that joined `room_id`.
@@ -333,10 +334,11 @@ it is being sent to a newly joined Peer, who has no cached state
 | `from` | `string` | Sending peer in the same voice room |
 
 
-Voice-room WebRTC signaling relay.
-payloads may also be `renegotiate` `stream_on` and `stream_off`
-Sent to `to` in response to a `peer_video` packet.
-Only relayed if both Connections are Peers
+WebRTC signaling message as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed from `from` Peer to `to` Peer in the same room.
+  Only relayed if both Connections are Peers.
+- In `routing: "sfu"` sessions: Emitted by the server on behalf of `from` Peer (or the
+  local `to` Peer for upstream tracks) to negotiate SFU-routed media streams.
 
 
 ### `warning`
@@ -510,8 +512,11 @@ Request to leave the active voice-chat room on the current Connection.
 | `payload` | `unknown` |  |
 
 
-Send a WebRTC signaling payload via server directly to another Peer.
-**MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
+Send a WebRTC signaling payload as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed directly to the target `to` Peer in the same room.
+  **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers.
+- In `routing: "sfu"` sessions: Intercepted by the server's media router on behalf of `to`
+  or using the sender's own `PeerUUID` for upstream media negotiation.
 
 
 ### `create_room`
@@ -874,9 +879,36 @@ If no members remain, the server **MUST** delete the room.
 Change if this user wants their 'seen' state to be public
 
 
+### `stage_raise`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `value` | `boolean` | True if the user is requesting to speak |
+
+
+In a stage room, a user signals if they want to speak
+
+
+### `stage_speaker`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `peer_id` | `string` |  |
+| `value` | `boolean` |  |
+
+
+In a stage room, admin promotes a user to speaker, or
+returns them from speaker. If successful the server should
+clear their `raise` state and emit another update_rooms
+
+Users who are promoted to speaker may send a `value: false`
+referencing one of their own peers to step down from speaker
+without admin interaction
+
+
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen \| v1_cts_stage_raise \| v1_cts_stage_speaker`
 
 
 ## Shared Objects
@@ -965,6 +997,8 @@ Describes what permission changes are being made to a group
 | `position` | `number` |  |
 | `owner` | `string \| undefined` | Undefined means public room |
 | `members` | `string[]` | List of Users that have permission to be in this room. If owner is Undefined, this is unused |
+| `focused` | `string[]` | In 'stage' a list of peers who are focused |
+| `raised` | `string[]` | In 'stage' a list of peers who wish to be focused |
 
 
 Describes a Room
@@ -1350,7 +1384,7 @@ All the elements that can be children UI elements
 
 ### `v1_shared_room_type`
 
-**Type:** `"voice" \| "text"`
+**Type:** `"voice" \| "text" \| "stage" \| "announcement"`
 
 
 ### `v1_shared_room_filter`
@@ -1362,7 +1396,7 @@ Used in UI room drop down
 
 ### `v1_shared_context_type`
 
-**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "message"`
+**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "stage_room" \| "announcement_room" \| "message"`
 
 Contexts to which context menu items can be affixed
 
