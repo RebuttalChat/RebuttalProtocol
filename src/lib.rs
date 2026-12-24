@@ -145,7 +145,7 @@ pub mod v1 {
         #[serde(default)]
         pub user_id: Option<UserUUID>,
         pub tags: Vec<UserUUID>,
-        pub attachment: Vec<v1_shared_message_attachment>,
+        pub attachment: Vec<v1_shared_upload>,
         pub reply: Vec<v1_shared_message_reference>,
         pub reacts: v1_reacts,
         #[serde(rename = "type")]
