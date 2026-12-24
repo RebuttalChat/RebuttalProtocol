@@ -9,16 +9,11 @@ export const v1_shared_message_reference = t.iface([], {
   "idx": "number",
 });
 
-export const v1_shared_message_attachment = t.iface([], {
-  "type": "string",
-  "url": "string",
-});
-
 export const v1_shared_message_ephemeral = t.iface([], {
   "text": "string",
   "url": t.array("string"),
   "tags": t.array("UserUUID"),
-  "attachment": t.array("v1_shared_message_attachment"),
+  "attachment": t.array("string"),
   "reply": t.array("v1_shared_message_reference"),
 });
 
@@ -292,7 +287,6 @@ export const PeerUUID = t.name("string");
 
 const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_message_reference,
-  v1_shared_message_attachment,
   v1_shared_message_ephemeral,
   v1_shared_message_real,
   v1_shared_message_update,
