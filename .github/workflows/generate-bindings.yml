@@ -207,6 +207,7 @@ jobs:
           yarn build
           mkdir -p ../dist/node
           cp -r iface checker.ts package.json ../dist/node/
+          printf "node_modules/\ndist/\n*.log\n" > ../dist/node/.gitignore
 
       - name: Commit and push Node/TS
         working-directory: target
