@@ -12,6 +12,8 @@ import type {
     v1_shared_context_menu_collection,
     v1_shared_device_metadata,
     PeerUUID,
+    v1_reacts,
+    v1_shared_message_reference,
 } from "./shared.iface.ts";
 
 /**
@@ -44,7 +46,8 @@ export interface v1_stc_update_users {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
+ * Send by server to all connected v1 clients. Includes all public rooms
+ * as well as private rooms the receiving user has access to.
  */
 export interface v1_stc_update_rooms {
     type: "update_rooms";
@@ -52,7 +55,8 @@ export interface v1_stc_update_rooms {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_join_room {
     type: "join_room";
@@ -61,7 +65,8 @@ export interface v1_stc_join_room {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_leave_room {
     type: "leave_room";
@@ -70,7 +75,8 @@ export interface v1_stc_leave_room {
 }
 
 /**
- * Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+ * Sent by server to connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_update_text {
     type: "update_text";
@@ -86,6 +92,7 @@ export interface v1_stc_update_text {
 export interface v1_stc_voice_session_started {
     type: "voice_session_started";
     room_id: RoomUUID;
+    routing: "sfu" | "p2p";
 }
 
 /**
@@ -113,6 +120,7 @@ export interface v1_stc_update_groups {
 }
 
 /**
+ * An invite code to join this server
  * Sent by server as a successful reply to client generating an `invite`.
  */
 export interface v1_stc_invite {
@@ -122,12 +130,39 @@ export interface v1_stc_invite {
 }
 
 /**
- * Inform client of a new message sent to a text room
+ * Inform client of a new message sent to a text room.
+ * Only sent to users who have permission to see this room
  */
 export interface v1_stc_send_message {
     type: "send_message";
-    room_id: RoomUUID;
     message: v1_shared_message_real;
+}
+
+/**
+ * Inform client that the reacts to a message have changed.
+ * Only sent to users who have permission to see this room
+ */
+export interface v1_stc_message_reacts {
+    type: "message_react";
+    ref: v1_shared_message_reference;
+    value: v1_reacts;
+}
+
+/**
+ * Tell a client that a user has seen up to and including
+ * `idx` in a room. These should be sent to users on switching to v1
+ * and as a broastcast in response to CtS seen.
+ *
+ * If these are referencing a private room, it should only be sent to other members
+ * of that private room
+ *
+ * These are not broadcast to all users if the user_id has opted out of
+ * `seen`
+ */
+export interface v1_stc_seen {
+    type: "update_seen";
+    user_id: UserUUID;
+    ref: v1_shared_message_reference;
 }
 
 /**
@@ -222,8 +257,12 @@ export interface v1_stc_server_config {
     /* Current editable server configuration snapshot */
     config: v1_shared_server_config;
 }
+
 /**
- * Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
+ * Sent in response to `list_uploads`, `delete_uploads`
+ * and also when a users uploaded files list changes. To upload files to the server 
+ * the user should POST to `/upload` with headers:
+ * X-User-Id, X-Conn-Id, X-Password (Base64 encoded), Content-Length
  */
 export interface v1_stc_update_uploads {
     type: "update_uploads";
@@ -231,6 +270,16 @@ export interface v1_stc_update_uploads {
     user_id: UserUUID;
     /* List of uploaded items belonging to `user_id` */
     uploads: v1_shared_upload[];
+}
+
+/**
+ * A reply from server to an attempt to send a message
+ */
+export interface v1_stc_message_receipt {
+    type: "message_receipt";
+    req_id: string;
+    /* Where our new message is. Undefined if refused by server */
+    ref?: v1_shared_message_reference;
 }
 
 /**
@@ -251,10 +300,11 @@ export interface v1_stc_peer_device_state {
 }
 
 /**
- * Voice-room WebRTC signaling relay.
- * payloads may also be `renegotiate` `stream_on` and `stream_off`
- * Sent to `to` in response to a `peer_video` packet.
- * Only relayed if both Connections are Peers
+ * WebRTC signaling message as per `CLIENT.md`.
+ * - In `routing: "p2p"` sessions: Relayed from `from` Peer to `to` Peer in the same room.
+ *   Only relayed if both Connections are Peers.
+ * - In `routing: "sfu"` sessions: Emitted by the server on behalf of `from` Peer (or the
+ *   local `to` Peer for upstream tracks) to negotiate SFU-routed media streams.
  */
 export interface v1_stc_peer_video {
     type: "peer_video";
@@ -274,7 +324,30 @@ export interface v1_stc_peer_video {
 export interface v1_stc_warning {
     type: "warning";
     reason: string;
+    /* For packets with receipts, server *MAY* send warnings with the req_id BEFORE the receipt to
+       allow for context */
+    req_id?: string;
 }
+
+/**
+ * Reply to `create_private_room`. Also called when an existing 1-on-1 DM was returned.
+ */
+export interface v1_stc_private_room_receipt {
+    type: "private_room_receipt";
+    req_id: string;
+    /* Created or existing room ID; undefined if refused by server */
+    room_id?: RoomUUID;
+}
+
+/**
+ * Pushed on v1 login and whenever any private room is created, edited, or deleted.
+ * Sent **ONLY** to connected users with admin permission
+ */
+export interface v1_stc_private_room_overview {
+    type: "private_room_overview";
+    rooms: v1_shared_room[];
+}
+
 
 
 export type v1_stc_packet =
@@ -303,4 +376,9 @@ export type v1_stc_packet =
     | v1_stc_server_config
     | v1_stc_disconnect
     | v1_stc_peer_video
-    | v1_stc_warning;
+    | v1_stc_message_receipt
+    | v1_stc_message_reacts
+    | v1_stc_seen
+    | v1_stc_warning
+    | v1_stc_private_room_receipt
+    | v1_stc_private_room_overview;

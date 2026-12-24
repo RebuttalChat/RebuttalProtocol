@@ -117,6 +117,26 @@ function parseFieldType(propSig, currentVer, currentName) {
         ...mapped
     };
 }
+
+function mapIndexKeyType(idxSig) {
+    const keyText = idxSig.getKeyTypeNode()?.getText().trim() ?? "string";
+    if (UUID_ALIASES.has(keyText)) {
+        const javaType = keyText.replace("UUID", "Id");
+        return {
+            javaType,
+            writeKey: "k -> k.toString()",
+            readKey: `k -> ${javaType}.of(ProtocolJson.parseUuid(k))`,
+            readExpr: (v) => `${javaType}.of(ProtocolJson.parseUuid(${v}))`
+        };
+    }
+    return {
+        javaType: "String",
+        writeKey: "k -> k",
+        readKey: "k -> k",
+        readExpr: (v) => v
+    };
+}
+
 function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (!node) return { javaType: "Object", cat: "unknown" };
     const k = node.getKind();
@@ -126,7 +146,9 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (k === SyntaxKind.UnknownKeyword || k === SyntaxKind.AnyKeyword) return { javaType: "Object", cat: "unknown" };
     if (k === SyntaxKind.NumberKeyword) {
         if (["spacing", "step"].includes(wireName)) return { javaType: "Double", cat: "double" };
-        if (["trusted_at", "last_seen", "uploaded_at", "size"].includes(wireName)) return { javaType: "Long", cat: "long" };
+        if (["trusted_at", "last_seen", "uploaded_at", "size", "created_at", "edited_at", "idx", "segment"].includes(wireName)) {
+            return { javaType: "Long", cat: "long" };
+        }
         return { javaType: "Integer", cat: "int" };
     }
     if (k === SyntaxKind.ArrayType) {
@@ -136,10 +158,17 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (k === SyntaxKind.TypeLiteral) {
         const idx = node.getIndexSignatures()[0];
         if (idx) {
+            const keyMapped = mapIndexKeyType(idx);
             const valMapped = mapCoreTypeNode(idx.getReturnTypeNode(), currentVer, currentName, wireName);
-            return { javaType: `java.util.Map<String, ${valMapped.javaType}>`, cat: "map", val: valMapped };
+            return {
+                javaType: `java.util.Map<${keyMapped.javaType}, ${valMapped.javaType}>`,
+                cat: "map",
+                key: keyMapped,
+                val: valMapped
+            };
         }
     }
+
 
     const symName = node.getType?.().getSymbol?.()?.getName?.();
     const rawRef = (k === SyntaxKind.TypeReference ? node.getTypeName().getText() : node.getText()).trim();
@@ -174,7 +203,7 @@ function genJsonWriteExpr(field, expr) {
         case "object":
         case "union": return `${expr}.toJson()`;
         case "list": return `ProtocolJson.toJsonArray(${expr}, item -> ${genJsonWriteExpr(field.elem, "item")})`;
-        case "map": return `ProtocolJson.toJsonObject(${expr}, val -> ${genJsonWriteExpr(field.val, "val")})`;
+        case "map": return `ProtocolJson.toJsonObject(${expr}, ${field.key.writeKey}, val -> ${genJsonWriteExpr(field.val, "val")})`;
     }
 }
 
@@ -200,7 +229,7 @@ function genJsonReadExpr(field, objExpr, keyExpr) {
         }
         case "map": {
             const valRead = genJsonReadExpr(field.val, "mapObj", "k");
-            return `ProtocolJson.requireMap(${objExpr}, ${keyExpr}, (mapObj, k) -> ${valRead})`;
+            return `ProtocolJson.requireMap(${objExpr}, ${keyExpr}, ${field.key.readKey}, (mapObj, k) -> ${valRead})`;
         }
     }
 }
@@ -222,6 +251,7 @@ writeJavaFile(BASE_PKG, "ProtocolJson", [
     "    public static void requireKey(JSONObject obj, String key) { if (!obj.has(key)) throw new ProtocolException(\"Missing key: \" + key); }",
     "    public static boolean isAbsentOrNull(JSONObject obj, String key) { return !obj.has(key) || obj.isNull(key); }",
     "    public static String requireString(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof String s)) throw new ProtocolException(\"Expected string: \" + key); return s; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
+    "    public static UUID parseUuid(String raw) { try { return UUID.fromString(raw); } catch (IllegalArgumentException e) { throw new ProtocolException(\"Invalid UUID: \" + raw); } }",
     "    public static UUID requireUuid(JSONObject obj, String key) { String raw = requireString(obj, key); try { return UUID.fromString(raw); } catch (IllegalArgumentException e) { throw new ProtocolException(\"Invalid UUID for \" + key + \": \" + raw); } }",
     "    public static boolean requireBoolean(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Boolean b)) throw new ProtocolException(\"Expected boolean: \" + key); return b; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
     "    public static int requireInt(JSONObject obj, String key) { requireKey(obj, key); try { if (!(obj.get(key) instanceof Number n)) throw new ProtocolException(\"Expected number: \" + key); return n.intValue(); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
@@ -233,9 +263,9 @@ writeJavaFile(BASE_PKG, "ProtocolJson", [
     "    public static UUID requireArrayUuid(JSONArray arr, int idx) { String raw = requireArrayString(arr, idx); try { return UUID.fromString(raw); } catch (IllegalArgumentException e) { throw new ProtocolException(\"Invalid UUID at \" + idx + \": \" + raw); } }",
     "    public static JSONObject requireArrayObject(JSONArray arr, int idx) { try { if (!(arr.get(idx) instanceof JSONObject o)) throw new ProtocolException(\"Expected object at: \" + idx); return o; } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
     "    public static <T> List<T> requireList(JSONObject obj, String key, BiFunction<JSONArray, Integer, T> mapper) { requireKey(obj, key); try { if (!(obj.get(key) instanceof JSONArray arr)) throw new ProtocolException(\"Expected array: \" + key); List<T> out = new ArrayList<>(arr.length()); for (int i = 0; i < arr.length(); i++) out.add(mapper.apply(arr, i)); return Collections.unmodifiableList(out); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
-    "    public static <T> Map<String, T> requireMap(JSONObject obj, String key, BiFunction<JSONObject, String, T> mapper) { JSONObject mapObj = requireObject(obj, key); Map<String, T> out = new LinkedHashMap<>(); Iterator<String> keys = mapObj.keys(); while (keys.hasNext()) { String k = keys.next(); out.put(k, mapper.apply(mapObj, k)); } return Collections.unmodifiableMap(out); }",
+    "    public static <K, V> Map<K, V> requireMap(JSONObject obj, String key, Function<String, K> keyMapper, BiFunction<JSONObject, String, V> valMapper) { JSONObject mapObj = requireObject(obj, key); Map<K, V> out = new LinkedHashMap<>(); Iterator<String> keys = mapObj.keys(); while (keys.hasNext()) { String k = keys.next(); out.put(keyMapper.apply(k), valMapper.apply(mapObj, k)); } return Collections.unmodifiableMap(out); }",
     "    public static <T> JSONArray toJsonArray(List<T> list, Function<T, Object> mapper) { JSONArray arr = new JSONArray(); for (T item : list) arr.put(mapper.apply(item)); return arr; }",
-    "    public static <T> JSONObject toJsonObject(Map<String, T> map, Function<T, Object> mapper) { JSONObject obj = new JSONObject(); try { for (Map.Entry<String, T> e : map.entrySet()) obj.put(e.getKey(), mapper.apply(e.getValue())); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } return obj; }",
+    "    public static <K, V> JSONObject toJsonObject(Map<K, V> map, Function<K, String> keyMapper, Function<V, Object> valMapper) { JSONObject obj = new JSONObject(); try { for (Map.Entry<K, V> e : map.entrySet()) obj.put(keyMapper.apply(e.getKey()), valMapper.apply(e.getValue())); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } return obj; }",
     "}"
 ].join("\n"));
 
@@ -335,18 +365,18 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
 
     const idxSigs = iface.getIndexSignatures();
     if (idxSigs.length > 0 && iface.getProperties().length === 0) {
+        const keyMapped = mapIndexKeyType(idxSigs[0]);
         const valMapped = mapCoreTypeNode(idxSigs[0].getReturnTypeNode(), ver, ifaceName, ifaceName);
         writeJavaFile(BASE_PKG, className, [
             `package ${BASE_PKG};`,
-            `import ${BASE_PKG}.ProtocolJson;`,
             "import org.json.JSONObject;",
             "import java.util.*;",
-            `public record ${className}(Map<String, ${valMapped.javaType}> entries) {`,
-            `    public JSONObject toJson() { return ProtocolJson.toJsonObject(entries, val -> ${genJsonWriteExpr(valMapped, "val")}); }`,
+            `public record ${className}(Map<${keyMapped.javaType}, ${valMapped.javaType}> entries) {`,
+            `    public JSONObject toJson() { return ProtocolJson.toJsonObject(entries, ${keyMapped.writeKey}, val -> ${genJsonWriteExpr(valMapped, "val")}); }`,
             `    public static ${className} fromJson(JSONObject obj) {`,
-            `        Map<String, ${valMapped.javaType}> map = new LinkedHashMap<>();`,
+            `        Map<${keyMapped.javaType}, ${valMapped.javaType}> map = new LinkedHashMap<>();`,
             "        Iterator<String> keys = obj.keys();",
-            `        while (keys.hasNext()) { String k = keys.next(); map.put(k, ${genJsonReadExpr(valMapped, "obj", "k")}); }`,
+            `        while (keys.hasNext()) { String rawKey = keys.next(); map.put(${keyMapped.readExpr("rawKey")}, ${genJsonReadExpr(valMapped, "obj", "rawKey")}); }`,
             `        return new ${className}(Collections.unmodifiableMap(map));`,
             "    }",
             "}"

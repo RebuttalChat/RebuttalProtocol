@@ -44,7 +44,8 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 | `room_list` | `v1_shared_room[]` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be remade and resent every time the room list changes
+Send by server to all connected v1 clients. Includes all public rooms
+as well as private rooms the receiving user has access to.
 
 
 ### `join_room`
@@ -55,7 +56,8 @@ Sent by server to all connected v1 clients. **MUST** be remade and resent every 
 | `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+Sent by server to connected v1 clients. **MUST** be sent whenever a Peer joins a voice room.
+Only sent to users who have permission to see this room
 
 
 ### `leave_room`
@@ -66,7 +68,8 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer joi
 | `room_id` | `string` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+Sent by server to connected v1 clients. **MUST** be sent whenever a Peer leaves a voice room.
+Only sent to users who have permission to see this room
 
 
 ### `update_text`
@@ -78,7 +81,8 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a Peer lea
 | `messages` | `v1_shared_message_real[]` |  |
 
 
-Sent by server to all connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+Sent by server to connected v1 clients. **MUST** be sent whenever a text message contents have changed.
+Only sent to users who have permission to see this room
 
 
 ### `voice_session_started`
@@ -86,6 +90,7 @@ Sent by server to all connected v1 clients. **MUST** be sent whenever a text mes
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
+| `routing` | `"sfu" \| "p2p"` |  |
 
 
 Sent to the Connection that joined `room_id`.
@@ -129,6 +134,7 @@ Sent by server to all connected v1 clients whenever the list of groups is change
 | `invite_code` | `string` | A string which can be used in `sign_up` to create a new account |
 
 
+An invite code to join this server
 Sent by server as a successful reply to client generating an `invite`.
 
 
@@ -136,11 +142,42 @@ Sent by server as a successful reply to client generating an `invite`.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
 | `message` | `v1_shared_message_real` |  |
 
 
-Inform client of a new message sent to a text room
+Inform client of a new message sent to a text room.
+Only sent to users who have permission to see this room
+
+
+### `message_react`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+| `value` | `v1_reacts` |  |
+
+
+Inform client that the reacts to a message have changed.
+Only sent to users who have permission to see this room
+
+
+### `update_seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `user_id` | `string` |  |
+| `ref` | `v1_shared_message_reference` |  |
+
+
+Tell a client that a user has seen up to and including
+`idx` in a room. These should be sent to users on switching to v1
+and as a broastcast in response to CtS seen.
+
+If these are referencing a private room, it should only be sent to other members
+of that private room
+
+These are not broadcast to all users if the user_id has opted out of
+`seen`
 
 
 ### `server_mute`
@@ -255,7 +292,21 @@ whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
 | `uploads` | `v1_shared_upload[]` | List of uploaded items belonging to `user_id` |
 
 
-Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
+Sent in response to `list_uploads`, `delete_uploads`
+and also when a users uploaded files list changes. To upload files to the server 
+the user should POST to `/upload` with headers:
+X-User-Id, X-Conn-Id, X-Password (Base64 encoded), Content-Length
+
+
+### `message_receipt`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `req_id` | `string` |  |
+| `ref` | `v1_shared_message_reference \| undefined` | Where our new message is. Undefined if refused by server |
+
+
+A reply from server to an attempt to send a message
 
 
 ### `peer_device_state`
@@ -283,10 +334,11 @@ it is being sent to a newly joined Peer, who has no cached state
 | `from` | `string` | Sending peer in the same voice room |
 
 
-Voice-room WebRTC signaling relay.
-payloads may also be `renegotiate` `stream_on` and `stream_off`
-Sent to `to` in response to a `peer_video` packet.
-Only relayed if both Connections are Peers
+WebRTC signaling message as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed from `from` Peer to `to` Peer in the same room.
+  Only relayed if both Connections are Peers.
+- In `routing: "sfu"` sessions: Emitted by the server on behalf of `from` Peer (or the
+  local `to` Peer for upstream tracks) to negotiate SFU-routed media streams.
 
 
 ### `warning`
@@ -294,6 +346,7 @@ Only relayed if both Connections are Peers
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `reason` | `string` |  |
+| `req_id` | `string \| undefined` | For packets with receipts, server *MAY* send warnings with the req_id BEFORE the receipt to        allow for context |
 
 
 Sent to clients when an issue has occured and an action
@@ -301,9 +354,31 @@ has not had the expected effect. Fatal errors *MUST* result in
 close but *MAY* send a warning prior
 
 
+### `private_room_receipt`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `req_id` | `string` |  |
+| `room_id` | `string \| undefined` | Created or existing room ID; undefined if refused by server |
+
+
+Reply to `create_private_room`. Also called when an existing 1-on-1 DM was returned.
+
+
+### `private_room_overview`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `rooms` | `v1_shared_room[]` |  |
+
+
+Pushed on v1 login and whenever any private room is created, edited, or deleted.
+Sent **ONLY** to connected users with admin permission
+
+
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_warning`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
 
 
 ## Client to Server Messages
@@ -367,22 +442,51 @@ of that group then a `warning` is returned to the client.
 
 
 Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
+If the room_id references a private room and the calling user is not a member,
+the server **MUST** act in the same way it would for a get_messages to a non-existant room
+
+
+### `seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+
+
+Mark messages in a room up to and including `idx` as seen
 
 
 ### `message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `file_name` | `string \| null` |  |
-| `raw_file` | `string \| null` | The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted |
-| `room_id` | `string` | The room this message is to be sent to |
+| `room_id` | `string` |  |
 | `message` | `v1_shared_message_ephemeral` |  |
+| `req_id` | `string` | Request ID, returned to user in v1_stc_message_receipt |
 
 
-Send a new message to a text room. If no file attachment is sent both raw_file
-and file_name **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
-and the server **MUST** accept any string and take any steps to clean or strip invalid names for
-its own security. It **MAY** name the file anything else it desires for its own safety.
+Send a new message to a text room.
+
+
+### `message_react`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `ref` | `v1_shared_message_reference` |  |
+| `reaction` | `string` | reaction *MUST* be a single grapheme cluster or blank to remove previous react.        Ideally the reaction should be an emoji |
+
+
+Send a reaction to a message.
+
+
+### `update_message`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `message` | `v1_shared_message_update` |  |
+
+
+Request to change contents of a message
 
 
 ### `join_room`
@@ -408,8 +512,11 @@ Request to leave the active voice-chat room on the current Connection.
 | `payload` | `unknown` |  |
 
 
-Send a WebRTC signaling payload via server directly to another Peer.
-**MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
+Send a WebRTC signaling payload as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed directly to the target `to` Peer in the same room.
+  **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers.
+- In `routing: "sfu"` sessions: Intercepted by the server's media router on behalf of `to`
+  or using the sender's own `PeerUUID` for upstream media negotiation.
 
 
 ### `create_room`
@@ -430,9 +537,10 @@ Request to create a new room.
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
 | `room_name` | `string` |  |
+| `position` | `number` |  |
 
 
-Request to change a room name
+Request to change a room
 
 
 ### `update_user`
@@ -467,22 +575,11 @@ Request to delete a room
 Request to delete a user
 
 
-### `update_message`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `message` | `v1_shared_message_update` |  |
-
-
-Request to change contents of a message
-
-
 ### `remove_message`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `message_id` | `number` |  |
+| `ref` | `v1_shared_message_reference` |  |
 
 
 Request to remove a message. The server **MAY** choose to instead update the message
@@ -607,7 +704,7 @@ Delete a previously uploaded file belonging to the calling user, or to `user_id`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload |
+| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback |
 
 
 Set or reset the calling user's avatar using an existing upload owned by that user.
@@ -621,20 +718,6 @@ Set or reset the calling user's avatar using an existing upload owned by that us
 
 
 Set or reset the server icon using a valid upload the calling user has permission to use.
-
-
-### `upload`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `file_name` | `string` | Original filename; server **MUST** sanitize or rename for safety |
-| `raw_file` | `string` | File contents encoded in base64 |
-
-
-Upload a file directly to the server.
-`file_name` be the name of the file, and the server **MUST** sanitize or rename it
-for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
-incorrectly formatted uploads.
 
 
 ### `set_server_name`
@@ -744,41 +827,145 @@ Requires the account password, and a valid TOTP code if 2FA is enabled on the ac
 Closes all active connections for the user and broadcasts `update_users`.
 
 
+### `create_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_type` | `v1_shared_room_type` |  |
+| `room_name` | `string \| undefined` | Optional custom title; if blank, clients *SHOULD* infer a name from participants other than self |
+| `members` | `string[]` | Initial participants, if calling user isn't included it must be implicity included by server |
+| `req_id` | `string` | Request ID, returned to user in v1_stc_private_room_receipt |
+
+
+Create a private room or 1-on-1 DM. Requires private room permission.
+If `members` contains a single target user and `room_name` is omitted, the server
+**MAY** return an existing 1-on-1 private room between the two users instead of creating a duplicate.
+
+
+### `invite_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `user_ids` | `string[]` |  |
+
+
+Add one or more users to an existing private room.
+Only available to users who are a member already or
+by admin self-inviting. Existing members **MUST**
+be alerted of the new member by a message from the server
+added to the room
+
+
+### `leave_private_room`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `user_id` | `string` | Target user to remove |
+
+
+Remove a user from a private room (owner kick), or remove oneself (leave).
+If no members remain, the server **MUST** delete the room.
+
+
+### `public_seen`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `value` | `boolean` |  |
+
+
+Change if this user wants their 'seen' state to be public
+
+
+### `stage_raise`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `value` | `boolean` | True if the user is requesting to speak |
+
+
+In a stage room, a user signals if they want to speak
+
+
+### `stage_speaker`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `peer_id` | `string` |  |
+| `value` | `boolean` |  |
+
+
+In a stage room, admin promotes a user to speaker, or
+returns them from speaker. If successful the server should
+clear their `raise` state and emit another update_rooms
+
+Users who are promoted to speaker may send a `value: false`
+referencing one of their own peers to step down from speaker
+without admin interaction
+
+
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen \| v1_cts_stage_raise \| v1_cts_stage_speaker`
 
 
 ## Shared Objects
+
+### `v1_shared_message_reference`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `room_id` | `string` |  |
+| `idx` | `number` |  |
+
+
+A pointer to a message
+
+
+### `v1_shared_message_attachment`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `type` | `string` | MIME type hint |
+| `url` | `string` | Location of resource |
+
+
+A viewable attachment for a message
+
 
 ### `v1_shared_message_ephemeral`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `url` | `string \| null` | An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads |
 | `text` | `string` | The message contents |
+| `url` | `string[]` | A collection of URLs this message links to |
 | `tags` | `string[]` | a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
+| `attachment` | `v1_shared_message_attachment[]` | attachments |
+| `reply` | `v1_shared_message_reference[]` | other messages this references |
 
 
-A message in the making. Does not contain room or idx because it doesn't exist
-in the server yet.
+A message in the making.
 
 
 ### `v1_shared_message_real`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `idx` | `number \| null` |  |
-| `text` | `string` |  |
-| `img` | `string \| null` |  |
-| `url` | `string \| null` |  |
-| `height` | `number \| null` |  |
-| `width` | `number \| null` |  |
-| `user_id` | `string \| null` |  |
-| `tags` | `string[]` |  |
+| `ref` | `v1_shared_message_reference` |  |
+| `text` | `string` | The message contents |
+| `url` | `string[]` | A list of URL links |
+| `user_id` | `string \| null` | The user who sent the message |
+| `tags` | `string[]` | A list of users who are tagged in this message |
+| `attachment` | `v1_shared_message_attachment[]` | A list of attachments |
+| `reply` | `v1_shared_message_reference[]` | A list of messages this is a reply to |
+| `reacts` | `v1_reacts` |  |
 | `type` | `string \| null` |  |
-| `user_name` | `string` |  |
+| `user_name` | `string` | Used for name when user_id is null |
+| `img` | `string` | Used for avatar when user_id is null |
+| `created_at` | `number` | Unix timestamp (ms) when the message was created. Epoch must omit time/timesince from UI |
+| `edited_at` | `number \| null` | Unix timestamp (ms) when the message was last edited, or null if never edited |
 
 
 A message in-situ.
@@ -788,17 +975,12 @@ A message in-situ.
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `room_id` | `string` |  |
-| `idx` | `number` |  |
-| `text` | `string \| undefined` |  |
-| `img` | `string \| undefined` |  |
-| `url` | `string \| undefined` |  |
-| `width` | `number \| undefined` |  |
-| `height` | `number \| undefined` |  |
-| `user_id` | `string \| undefined` |  |
-| `tags` | `string[] \| undefined` |  |
-| `type` | `string \| undefined` |  |
-| `user_name` | `string \| undefined` |  |
+| `ref` | `v1_shared_message_reference` |  |
+| `text` | `string \| undefined` | If not undefined, the new contents of the message |
+| `url` | `string[] \| undefined` | If not undefined, the new list of URLs |
+| `tags` | `string[] \| undefined` | If not undefined, the new list of tags |
+| `attachment` | `v1_shared_message_attachment[] \| undefined` | If not undefined, the new list of attachments |
+| `reply` | `v1_shared_message_reference[] \| undefined` | If not undefined, the new list of messages this is a reply to |
 
 
 A message update. contains new contents to replace previous contents with.
@@ -822,8 +1004,12 @@ Describes what permission changes are being made to a group
 | `id` | `string` |  |
 | `type` | `v1_shared_room_type` |  |
 | `name` | `string` |  |
-| `peers` | `string[]` |  |
+| `peers` | `string[]` | List of Peer connections in this room. |
 | `position` | `number` |  |
+| `owner` | `string \| undefined` | Undefined means public room |
+| `members` | `string[]` | List of Users that have permission to be in this room. If owner is Undefined, this is unused |
+| `focused` | `string[]` | In 'stage' a list of peers who are focused |
+| `raised` | `string[]` | In 'stage' a list of peers who wish to be focused |
 
 
 Describes a Room
@@ -849,12 +1035,13 @@ Describes a trusted/active Connection belonging to the authenticated user.
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `id` | `string` |  |
-| `peers` | `string[]` |  |
+| `peers` | `string[]` | Which Peer connections are this user |
 | `name` | `string` |  |
-| `suppress` | `boolean` |  |
-| `status` | `boolean` |  |
-| `avatar` | `string \| undefined` |  |
-| `hidden` | `boolean` |  |
+| `suppress` | `boolean` | This user is currently barred from sending message or media |
+| `status` | `boolean` | true: online, false: offline |
+| `avatar` | `string \| undefined` | URL to users avatar |
+| `hidden` | `boolean` | This user is omitted from user list |
+| `public_seen` | `boolean` | If this user has their 'seen' status visible |
 
 
 Describes a User
@@ -865,11 +1052,17 @@ Describes a User
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `path` | `string` | Server-relative path to the uploaded asset |
+| `thumbnail` | `string \| undefined` | Server-relative path to a generated preview thumbnail, if available (typically for images and videos) |
+| `mime_type` | `string` | Server-sniffed MIME type of the asset (e.g. "image/webp", "video/mp4", "audio/mpeg") |
 | `file_name` | `string` | Original filename |
 | `user_id` | `string` | Owner of the upload |
 | `uploaded_at` | `number` | Unix timestamp (ms) when uploaded |
 | `size` | `number \| undefined` | File size in bytes, if tracked |
+| `duration` | `number \| undefined` | Duration of media, in seconds |
 
+
+This is used in v1_stc_update_uploads
+It is also the response body of calls to `/upload` if successful
 
 
 ### `v1_shared_context_menu`
@@ -889,9 +1082,10 @@ Describes a Context Menu item
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `user` | `v1_shared_context_menu[]` | Items which can be shown on user-based context menus |
-| `room` | `v1_shared_context_menu[]` | Items which can be shown on room-based context menus |
-| `text_room` | `v1_shared_context_menu[]` | Items which can be shown on text-room-based context menus |
-| `voice_room` | `v1_shared_context_menu[]` | Items which can be shown on voice-room-based context menus |
+| `text_room` | `v1_shared_context_menu[]` | Items which can be shown on public text-room-based context menus |
+| `voice_room` | `v1_shared_context_menu[]` | Items which can be shown on public voice-room-based context menus |
+| `private_text_room` | `v1_shared_context_menu[]` | Items which can be shown on private text-room-based context menus |
+| `private_voice_room` | `v1_shared_context_menu[]` | Items which can be shown on private voice-room-based context menus |
 | `message` | `v1_shared_context_menu[]` | Items which can be shown on text-message-based context menus |
 
 
@@ -1147,6 +1341,14 @@ Client is expected to maintain the contents of this select
 Key is group name, internal list is collection of permissions allowed to that group
 
 
+### `v1_reacts`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `[key: string]` | `string` |  |
+
+
+
 ### `v1_shared_server_config`
 
 | Key | Type | Values |
@@ -1193,12 +1395,12 @@ All the elements that can be children UI elements
 
 ### `v1_shared_room_type`
 
-**Type:** `"voice" \| "text"`
+**Type:** `"voice" \| "text" \| "stage" \| "announcement"`
 
 
 ### `v1_shared_context_type`
 
-**Type:** `"user" \| "room" \| "voice_room" \| "text_room" \| "message"`
+**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "stage_room" \| "announcement_room" \| "message"`
 
 Contexts to which context menu items can be affixed
 
