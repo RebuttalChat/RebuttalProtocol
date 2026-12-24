@@ -103,6 +103,10 @@ export interface v1_shared_room {
     owner?: UserUUID;
     /* List of Users that have permission to be in this room. If owner is Undefined, this is unused */
     members: UserUUID[];
+    /* In 'stage' a list of peers who are focused */
+    focused: PeerUUID[];
+    /* In 'stage' a list of peers who wish to be focused */
+    raised: PeerUUID[];
 }
 
 /**
@@ -381,10 +385,18 @@ export interface v1_reacts {
     [key: UserUUID]: string;
 }
 
-export type v1_shared_room_type = "voice" | "text";
+export type v1_shared_room_type = "voice" | "text" | "stage" | "announcement";
 
 /* Contexts to which context menu items can be affixed */
-export type v1_shared_context_type = "user" | "voice_room" | "text_room" | "private_voice_room" | "private_text_room" | "message";
+export type v1_shared_context_type =
+    "user" |
+    "voice_room" |
+    "text_room" |
+    "private_voice_room" |
+    "private_text_room" |
+    "stage_room" |
+    "announcement_room" |
+    "message";
 
 export interface v1_shared_server_config {
     /* Fallback avatar style/URL when user has no custom avatar */

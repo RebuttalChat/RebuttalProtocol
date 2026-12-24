@@ -92,6 +92,7 @@ export interface v1_stc_update_text {
 export interface v1_stc_voice_session_started {
     type: "voice_session_started";
     room_id: RoomUUID;
+    routing: "sfu" | "p2p";
 }
 
 /**
@@ -299,10 +300,11 @@ export interface v1_stc_peer_device_state {
 }
 
 /**
- * Voice-room WebRTC signaling relay.
- * payloads may also be `renegotiate` `stream_on` and `stream_off`
- * Sent to `to` in response to a `peer_video` packet.
- * Only relayed if both Connections are Peers
+ * WebRTC signaling message as per `CLIENT.md`.
+ * - In `routing: "p2p"` sessions: Relayed from `from` Peer to `to` Peer in the same room.
+ *   Only relayed if both Connections are Peers.
+ * - In `routing: "sfu"` sessions: Emitted by the server on behalf of `from` Peer (or the
+ *   local `to` Peer for upstream tracks) to negotiate SFU-routed media streams.
  */
 export interface v1_stc_peer_video {
     type: "peer_video";

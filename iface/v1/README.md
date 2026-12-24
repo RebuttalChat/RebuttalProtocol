@@ -90,6 +90,7 @@ Only sent to users who have permission to see this room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
+| `routing` | `"sfu" \| "p2p"` |  |
 
 
 Sent to the Connection that joined `room_id`.
@@ -291,18 +292,10 @@ whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
 | `uploads` | `v1_shared_upload[]` | List of uploaded items belonging to `user_id` |
 
 
-Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
-
-
-### `upload_receipt`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `req_id` | `string` | Which request this is |
-| `upload` | `v1_shared_upload \| undefined` | Result. Undefined means failed or refused |
-
-
-A reply from server to an attempt to upload a file
+Sent in response to `list_uploads`, `delete_uploads`
+and also when a users uploaded files list changes. To upload files to the server 
+the user should POST to `/upload` with headers:
+X-User-Id, X-Conn-Id, X-Password (Base64 encoded), Content-Length
 
 
 ### `message_receipt`
@@ -341,10 +334,11 @@ it is being sent to a newly joined Peer, who has no cached state
 | `from` | `string` | Sending peer in the same voice room |
 
 
-Voice-room WebRTC signaling relay.
-payloads may also be `renegotiate` `stream_on` and `stream_off`
-Sent to `to` in response to a `peer_video` packet.
-Only relayed if both Connections are Peers
+WebRTC signaling message as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed from `from` Peer to `to` Peer in the same room.
+  Only relayed if both Connections are Peers.
+- In `routing: "sfu"` sessions: Emitted by the server on behalf of `from` Peer (or the
+  local `to` Peer for upstream tracks) to negotiate SFU-routed media streams.
 
 
 ### `warning`
@@ -384,7 +378,7 @@ Sent **ONLY** to connected users with admin permission
 
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_upload_receipt \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
 
 
 ## Client to Server Messages
@@ -518,8 +512,11 @@ Request to leave the active voice-chat room on the current Connection.
 | `payload` | `unknown` |  |
 
 
-Send a WebRTC signaling payload via server directly to another Peer.
-**MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
+Send a WebRTC signaling payload as per `CLIENT.md`.
+- In `routing: "p2p"` sessions: Relayed directly to the target `to` Peer in the same room.
+  **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers.
+- In `routing: "sfu"` sessions: Intercepted by the server's media router on behalf of `to`
+  or using the sender's own `PeerUUID` for upstream media negotiation.
 
 
 ### `create_room`
@@ -707,7 +704,7 @@ Delete a previously uploaded file belonging to the calling user, or to `user_id`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload |
+| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback |
 
 
 Set or reset the calling user's avatar using an existing upload owned by that user.
@@ -721,21 +718,6 @@ Set or reset the calling user's avatar using an existing upload owned by that us
 
 
 Set or reset the server icon using a valid upload the calling user has permission to use.
-
-
-### `upload`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `file_name` | `string` | Original filename; server **MUST** sanitize or rename for safety |
-| `raw_file` | `string` | File contents encoded in base64 |
-| `req_id` | `string` | Request ID. Is returned to client as a receipt of action in a v1_stc:upload_receipt |
-
-
-Upload a file directly to the server.
-`file_name` be the name of the file, and the server **MUST** sanitize or rename it
-for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
-incorrectly formatted uploads.
 
 
 ### `set_server_name`
@@ -897,9 +879,36 @@ If no members remain, the server **MUST** delete the room.
 Change if this user wants their 'seen' state to be public
 
 
+### `stage_raise`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `value` | `boolean` | True if the user is requesting to speak |
+
+
+In a stage room, a user signals if they want to speak
+
+
+### `stage_speaker`
+
+| Key | Type | Values |
+| :--- | :--- | :--- |
+| `peer_id` | `string` |  |
+| `value` | `boolean` |  |
+
+
+In a stage room, admin promotes a user to speaker, or
+returns them from speaker. If successful the server should
+clear their `raise` state and emit another update_rooms
+
+Users who are promoted to speaker may send a `value: false`
+referencing one of their own peers to step down from speaker
+without admin interaction
+
+
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen \| v1_cts_stage_raise \| v1_cts_stage_speaker`
 
 
 ## Shared Objects
@@ -999,6 +1008,8 @@ Describes what permission changes are being made to a group
 | `position` | `number` |  |
 | `owner` | `string \| undefined` | Undefined means public room |
 | `members` | `string[]` | List of Users that have permission to be in this room. If owner is Undefined, this is unused |
+| `focused` | `string[]` | In 'stage' a list of peers who are focused |
+| `raised` | `string[]` | In 'stage' a list of peers who wish to be focused |
 
 
 Describes a Room
@@ -1041,11 +1052,17 @@ Describes a User
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `path` | `string` | Server-relative path to the uploaded asset |
+| `thumbnail` | `string \| undefined` | Server-relative path to a generated preview thumbnail, if available (typically for images and videos) |
+| `mime_type` | `string` | Server-sniffed MIME type of the asset (e.g. "image/webp", "video/mp4", "audio/mpeg") |
 | `file_name` | `string` | Original filename |
 | `user_id` | `string` | Owner of the upload |
 | `uploaded_at` | `number` | Unix timestamp (ms) when uploaded |
 | `size` | `number \| undefined` | File size in bytes, if tracked |
+| `duration` | `number \| undefined` | Duration of media, in seconds |
 
+
+This is used in v1_stc_update_uploads
+It is also the response body of calls to `/upload` if successful
 
 
 ### `v1_shared_context_menu`
@@ -1378,12 +1395,12 @@ All the elements that can be children UI elements
 
 ### `v1_shared_room_type`
 
-**Type:** `"voice" \| "text"`
+**Type:** `"voice" \| "text" \| "stage" \| "announcement"`
 
 
 ### `v1_shared_context_type`
 
-**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "message"`
+**Type:** `"user" \| "voice_room" \| "text_room" \| "private_voice_room" \| "private_text_room" \| "stage_room" \| "announcement_room" \| "message"`
 
 Contexts to which context menu items can be affixed
 

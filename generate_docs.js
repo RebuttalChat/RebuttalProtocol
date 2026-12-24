@@ -134,6 +134,14 @@ versions.forEach(version => {
 
     if (fileFound) {
         const outputFilename = path.join(process.cwd(), 'iface', version, 'README.md');
-        fs.writeFileSync(outputFilename, markdownOutput, 'utf8');
+        const currentContent = fs.existsSync(outputFilename)
+            ? fs.readFileSync(outputFilename, 'utf8')
+            : null;
+
+        if (currentContent !== markdownOutput) {
+            fs.writeFileSync(outputFilename, markdownOutput, 'utf8');
+            console.log(`Updated ${outputFilename}`);
+        }
     }
+
 });
