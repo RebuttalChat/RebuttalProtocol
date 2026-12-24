@@ -49,7 +49,7 @@ export interface v1_shared_message_real {
     /* A list of users who are tagged in this message */
     tags: UserUUID[];
     /* A list of attachments */
-    attachment: v1_shared_message_attachment[];
+    attachment: v1_shared_upload[];
     /* A list of messages this is a reply to */
     reply: v1_shared_message_reference[];
     reacts: v1_reacts;
