@@ -9,18 +9,9 @@ export interface v1_shared_message_reference {
     idx: number;
 }
 
-/**
- * A viewable attachment for a message
- */
-export interface v1_shared_message_attachment {
-    /* MIME type hint */
-    type: string;
-    /* Location of resource */
-    url: string;
-}
 
 /**
- * A message in the making.
+ * A message in the making. If the user has invalid permissions for attachments they should be removed by server
  */
 export interface v1_shared_message_ephemeral {
     /* The message contents */
@@ -29,8 +20,8 @@ export interface v1_shared_message_ephemeral {
     url: string[];
     /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
     tags: UserUUID[];
-    /* attachments */
-    attachment: v1_shared_message_attachment[];
+    /* attachments, as a list of server relative paths. */
+    attachment: string[];
     /* other messages this references */
     reply: v1_shared_message_reference[];
 }
