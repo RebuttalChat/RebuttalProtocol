@@ -291,18 +291,10 @@ whenever editable server configuration (`gravatar_fallback`, `infinite_signup`,
 | `uploads` | `v1_shared_upload[]` | List of uploaded items belonging to `user_id` |
 
 
-Sent in response to `list_uploads` (or after `delete_upload`) with the target user's uploads.
-
-
-### `upload_receipt`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `req_id` | `string` | Which request this is |
-| `upload` | `v1_shared_upload \| undefined` | Result. Undefined means failed or refused |
-
-
-A reply from server to an attempt to upload a file
+Sent in response to `list_uploads`, `delete_uploads`
+and also when a users uploaded files list changes. To upload files to the server 
+the user should POST to `/upload` with headers:
+X-User-Id, X-Conn-Id, X-Password (Base64 encoded), Content-Length
 
 
 ### `message_receipt`
@@ -384,7 +376,7 @@ Sent **ONLY** to connected users with admin permission
 
 ### `v1_stc_packet`
 
-**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_upload_receipt \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
+**Type:** `v1_stc_welcome \| v1_stc_login \| v1_stc_update_rooms \| v1_stc_update_users \| v1_stc_peer_device_state \| v1_stc_join_room \| v1_stc_update_text \| v1_stc_leave_room \| v1_stc_voice_session_started \| v1_stc_voice_session_ended \| v1_stc_update_perms \| v1_stc_update_groups \| v1_stc_invite \| v1_stc_send_message \| v1_stc_server_mute \| v1_stc_present_custom_window \| v1_stc_close_custom_window \| v1_stc_update_devices \| v1_stc_two_factor_setup_challenge \| v1_stc_two_factor_status \| v1_stc_update_uploads \| v1_stc_update_server \| v1_stc_server_config \| v1_stc_disconnect \| v1_stc_peer_video \| v1_stc_message_receipt \| v1_stc_message_reacts \| v1_stc_seen \| v1_stc_warning \| v1_stc_private_room_receipt \| v1_stc_private_room_overview`
 
 
 ## Client to Server Messages
@@ -707,7 +699,7 @@ Delete a previously uploaded file belonging to the calling user, or to `user_id`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
-| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload |
+| `path` | `string \| null` | Valid upload path owned by the calling user, or `null` to revert to the server fallback |
 
 
 Set or reset the calling user's avatar using an existing upload owned by that user.
@@ -721,21 +713,6 @@ Set or reset the calling user's avatar using an existing upload owned by that us
 
 
 Set or reset the server icon using a valid upload the calling user has permission to use.
-
-
-### `upload`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `file_name` | `string` | Original filename; server **MUST** sanitize or rename for safety |
-| `raw_file` | `string` | File contents encoded in base64 |
-| `req_id` | `string` | Request ID. Is returned to client as a receipt of action in a v1_stc:upload_receipt |
-
-
-Upload a file directly to the server.
-`file_name` be the name of the file, and the server **MUST** sanitize or rename it
-for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
-incorrectly formatted uploads.
 
 
 ### `set_server_name`
@@ -899,7 +876,7 @@ Change if this user wants their 'seen' state to be public
 
 ### `v1_cts_packet`
 
-**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_upload \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen`
+**Type:** `v1_cts_invite \| v1_cts_get_messages \| v1_cts_message \| v1_cts_message_react \| v1_cts_seen \| v1_cts_join_room \| v1_cts_leave_room \| v1_cts_create_room \| v1_cts_update_room \| v1_cts_update_user \| v1_cts_remove_room \| v1_cts_remove_user \| v1_cts_update_message \| v1_cts_remove_message \| v1_cts_create_group \| v1_cts_update_group \| v1_cts_remove_group \| v1_cts_set_user_group \| v1_cts_server_mute \| v1_cts_context_option \| v1_cts_window_input \| v1_cts_list_uploads \| v1_cts_delete_upload \| v1_cts_set_avatar \| v1_cts_set_server_name \| v1_cts_begin_two_factor_setup \| v1_cts_confirm_two_factor_setup \| v1_cts_set_gravatar_fallback \| v1_cts_set_infinite_signup \| v1_cts_set_external_address \| v1_cts_set_plugin_enabled \| v1_cts_set_storage \| v1_cts_set_server_motd \| v1_cts_disable_two_factor \| v1_cts_revoke_device \| v1_cts_set_server_image \| v1_cts_change_password \| v1_cts_delete_account \| v1_cts_peer_video \| v1_cts_peer_device_state \| v1_cts_create_private_room \| v1_cts_invite_private_room \| v1_cts_leave_private_room \| v1_cts_public_seen`
 
 
 ## Shared Objects
@@ -949,7 +926,7 @@ A message in the making.
 | `url` | `string[]` | A list of URL links |
 | `user_id` | `string \| null` | The user who sent the message |
 | `tags` | `string[]` | A list of users who are tagged in this message |
-| `attachment` | `v1_shared_message_attachment[]` | A list of attachments |
+| `attachment` | `v1_shared_upload[]` | A list of attachments |
 | `reply` | `v1_shared_message_reference[]` | A list of messages this is a reply to |
 | `reacts` | `v1_reacts` |  |
 | `type` | `string \| null` |  |
@@ -1041,11 +1018,17 @@ Describes a User
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `path` | `string` | Server-relative path to the uploaded asset |
+| `thumbnail` | `string \| undefined` | Server-relative path to a generated preview thumbnail, if available (typically for images and videos) |
+| `mime_type` | `string` | Server-sniffed MIME type of the asset (e.g. "image/webp", "video/mp4", "audio/mpeg") |
 | `file_name` | `string` | Original filename |
 | `user_id` | `string` | Owner of the upload |
 | `uploaded_at` | `number` | Unix timestamp (ms) when uploaded |
 | `size` | `number \| undefined` | File size in bytes, if tracked |
+| `duration` | `number \| undefined` | Duration of media, in seconds |
 
+
+This is used in v1_stc_update_uploads
+It is also the response body of calls to `/upload` if successful
 
 
 ### `v1_shared_context_menu`
