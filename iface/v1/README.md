@@ -892,17 +892,6 @@ Change if this user wants their 'seen' state to be public
 A pointer to a message
 
 
-### `v1_shared_message_attachment`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `type` | `string` | MIME type hint |
-| `url` | `string` | Location of resource |
-
-
-A viewable attachment for a message
-
-
 ### `v1_shared_message_ephemeral`
 
 | Key | Type | Values |
@@ -910,11 +899,11 @@ A viewable attachment for a message
 | `text` | `string` | The message contents |
 | `url` | `string[]` | A collection of URLs this message links to |
 | `tags` | `string[]` | a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
-| `attachment` | `v1_shared_message_attachment[]` | attachments |
+| `attachment` | `string[]` | attachments, as a list of server relative paths. |
 | `reply` | `v1_shared_message_reference[]` | other messages this references |
 
 
-A message in the making.
+A message in the making. If the user has invalid permissions for attachments they should be removed by server
 
 
 ### `v1_shared_message_real`
