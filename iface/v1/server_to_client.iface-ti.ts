@@ -79,7 +79,7 @@ export const v1_stc_send_message = t.iface([], {
 export const v1_stc_message_reacts = t.iface([], {
   "type": t.lit("message_react"),
   "ref": "v1_shared_message_reference",
-  "value": "v1_reacts",
+  "value": "v1_shared_reacts",
 });
 
 export const v1_stc_seen = t.iface([], {
