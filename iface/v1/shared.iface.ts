@@ -43,7 +43,7 @@ export interface v1_shared_message_real {
     attachment: v1_shared_upload[];
     /* A list of messages this is a reply to */
     reply: v1_shared_message_reference[];
-    reacts: v1_reacts;
+    reacts: v1_shared_reacts;
     type: string | null;
     /* Used for name when user_id is null */
     user_name: string;

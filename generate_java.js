@@ -149,25 +149,6 @@ const ALLOWED_UNKNOWN_FIELDS = new Set([
     "v1_stc_peer_video.payload",
 ]);
 
-function mapIndexKeyType(idxSig) {
-    const keyText = idxSig.getKeyTypeNode()?.getText().trim() ?? "string";
-    if (UUID_ALIASES.has(keyText)) {
-        const javaType = keyText.replace("UUID", "Id");
-        return {
-            javaType,
-            writeKey: "k -> k.toString()",
-            readKey: `k -> ${javaType}.of(ProtocolJson.parseUuid(k))`,
-            readExpr: (v) => `${javaType}.of(ProtocolJson.parseUuid(${v}))`
-        };
-    }
-    return {
-        javaType: "String",
-        writeKey: "k -> k",
-        readKey: "k -> k",
-        readExpr: (v) => v
-    };
-}
-
 function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (!node) {
         throw new Error(`Missing type annotation on ${currentName}.${wireName}`);

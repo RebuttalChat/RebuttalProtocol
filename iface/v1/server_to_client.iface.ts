@@ -12,7 +12,7 @@ import type {
     v1_shared_context_menu_collection,
     v1_shared_device_metadata,
     PeerUUID,
-    v1_reacts,
+    v1_shared_reacts,
     v1_shared_message_reference,
 } from "./shared.iface.ts";
 
@@ -144,7 +144,7 @@ export interface v1_stc_send_message {
 export interface v1_stc_message_reacts {
     type: "message_react";
     ref: v1_shared_message_reference;
-    value: v1_reacts;
+    value: v1_shared_reacts;
 }
 
 /**

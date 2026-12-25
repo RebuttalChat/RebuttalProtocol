@@ -153,7 +153,7 @@ Only sent to users who have permission to see this room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `ref` | `v1_shared_message_reference` |  |
-| `value` | `v1_reacts` |  |
+| `value` | `v1_shared_reacts` |  |
 
 
 Inform client that the reacts to a message have changed.
@@ -917,7 +917,7 @@ A message in the making. If the user has invalid permissions for attachments the
 | `tags` | `string[]` | A list of users who are tagged in this message |
 | `attachment` | `v1_shared_upload[]` | A list of attachments |
 | `reply` | `v1_shared_message_reference[]` | A list of messages this is a reply to |
-| `reacts` | `v1_reacts` |  |
+| `reacts` | `v1_shared_reacts` |  |
 | `type` | `string \| null` |  |
 | `user_name` | `string` | Used for name when user_id is null |
 | `img` | `string` | Used for avatar when user_id is null |
