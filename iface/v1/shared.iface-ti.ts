@@ -259,7 +259,7 @@ export const v1_shared_groups_list = t.iface([], {
   [t.indexKey]: t.array("string"),
 });
 
-export const v1_reacts = t.iface([], {
+export const v1_shared_reacts = t.iface([], {
   [t.indexKey]: "string",
 });
 
@@ -320,7 +320,7 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_ui_button_node,
   v1_shared_ui_node,
   v1_shared_groups_list,
-  v1_reacts,
+  v1_shared_reacts,
   v1_shared_room_type,
   v1_shared_context_type,
   v1_shared_server_config,

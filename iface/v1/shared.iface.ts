@@ -368,7 +368,7 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
-export interface v1_reacts {
+export interface v1_shared_reacts {
     [key: UserUUID]: string;
 }
 
