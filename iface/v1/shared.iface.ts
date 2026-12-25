@@ -67,7 +67,7 @@ export interface v1_shared_message_update {
     /* If not undefined, the new list of tags */
     tags?: UserUUID[];
     /* If not undefined, the new list of attachments */
-    attachment?: v1_shared_message_attachment[];
+    attachment?: string[];
     /* If not undefined, the new list of messages this is a reply to */
     reply?: v1_shared_message_reference[];
 }

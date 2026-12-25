@@ -936,7 +936,7 @@ A message in-situ.
 | `text` | `string \| undefined` | If not undefined, the new contents of the message |
 | `url` | `string[] \| undefined` | If not undefined, the new list of URLs |
 | `tags` | `string[] \| undefined` | If not undefined, the new list of tags |
-| `attachment` | `v1_shared_message_attachment[] \| undefined` | If not undefined, the new list of attachments |
+| `attachment` | `string[] \| undefined` | If not undefined, the new list of attachments |
 | `reply` | `v1_shared_message_reference[] \| undefined` | If not undefined, the new list of messages this is a reply to |
 
 
