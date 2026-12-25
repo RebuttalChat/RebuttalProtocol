@@ -38,7 +38,7 @@ export const v1_shared_message_update = t.iface([], {
   "text": t.opt("string"),
   "url": t.opt(t.array("string")),
   "tags": t.opt(t.array("UserUUID")),
-  "attachment": t.opt(t.array("v1_shared_message_attachment")),
+  "attachment": t.opt(t.array("string")),
   "reply": t.opt(t.array("v1_shared_message_reference")),
 });
 
