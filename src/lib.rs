@@ -140,7 +140,7 @@ pub mod v1 {
         pub tags: Vec<UserUUID>,
         pub attachment: Vec<v1_shared_upload>,
         pub reply: Vec<v1_shared_message_reference>,
-        pub reacts: v1_reacts,
+        pub reacts: v1_shared_reacts,
         #[serde(rename = "type")]
         #[serde(default)]
         pub r#type: Option<String>,
@@ -537,7 +537,7 @@ pub mod v1 {
 
     pub type v1_shared_groups_list = std::collections::HashMap<String, Vec<String>>;
 
-    pub type v1_reacts = std::collections::HashMap<UserUUID, String>;
+    pub type v1_shared_reacts = std::collections::HashMap<UserUUID, String>;
 
     pub type v1_shared_room_type = String;
 
@@ -1085,7 +1085,7 @@ fn deref(&self) -> &Self::Target {
     pub struct v1_stc_message_reacts {
         #[serde(rename = "ref")]
         pub r#ref: v1_shared_message_reference,
-        pub value: v1_reacts,
+        pub value: v1_shared_reacts,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
