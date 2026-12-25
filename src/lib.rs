@@ -121,18 +121,11 @@ pub mod v1 {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct v1_shared_message_attachment {
-        #[serde(rename = "type")]
-        pub r#type: String,
-        pub url: String,
-    }
-
-    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_message_ephemeral {
         pub text: String,
         pub url: Vec<String>,
         pub tags: Vec<UserUUID>,
-        pub attachment: Vec<v1_shared_message_attachment>,
+        pub attachment: Vec<String>,
         pub reply: Vec<v1_shared_message_reference>,
     }
 
@@ -173,7 +166,7 @@ pub mod v1 {
         pub tags: Option<Vec<UserUUID>>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub attachment: Option<Vec<v1_shared_message_attachment>>,
+        pub attachment: Option<Vec<String>>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub reply: Option<Vec<v1_shared_message_reference>>,
