@@ -1296,7 +1296,7 @@ Client is expected to maintain the contents of this select
 Key is group name, internal list is collection of permissions allowed to that group
 
 
-### `v1_reacts`
+### `v1_shared_reacts`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |
