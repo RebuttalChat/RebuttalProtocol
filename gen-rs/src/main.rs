@@ -192,13 +192,22 @@ fn emit_interface(iface: &TsInterfaceDecl, tag_map: &mut HashMap<String, String>
     let name = iface.id.sym.to_string();
     if iface.body.body.len() == 1 {
         if let TsTypeElement::TsIndexSignature(idx_sig) = &iface.body.body[0] {
+            let key_ty = idx_sig
+                .params
+                .first()
+                .and_then(|param| match param {
+                    TsFnParam::Ident(ident) => ident.type_ann.as_ref(),
+                    _ => None,
+                })
+                .map(|ann| map_ts_type(&name, &ann.type_ann, false).0)
+                .unwrap_or_else(|| "String".to_string());
             let val_ty = idx_sig
                 .type_ann
                 .as_ref()
                 .map(|ann| map_ts_type(&name, &ann.type_ann, false).0)
                 .unwrap_or_else(|| "Value".to_string());
             return format!(
-                "    pub type {name} = std::collections::HashMap<String, {val_ty}>;\n\n"
+                "    pub type {name} = std::collections::HashMap<{key_ty}, {val_ty}>;\n\n"
             );
         }
     }
@@ -369,6 +378,7 @@ fn wrap_optional(base: String, is_opt: bool, can_omit: bool) -> (String, bool, b
 fn sanitize_ident(name: &str) -> String {
     match name {
         "type" => "r#type".to_string(),
+        "ref" => "r#ref".to_string(),
         other => other.to_string(),
     }
 }

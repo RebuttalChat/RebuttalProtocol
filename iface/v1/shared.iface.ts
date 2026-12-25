@@ -2,50 +2,74 @@ import type { ConnUUID, v0_shared_device } from "../v0/shared.iface.ts";
 export type { ConnUUID, v0_shared_device };
 
 /**
- * A message in the making. Does not contain room or idx because it doesn't exist
- * in the server yet.
+ * A pointer to a message
+ */
+export interface v1_shared_message_reference {
+    room_id: RoomUUID;
+    idx: number;
+}
+
+
+/**
+ * A message in the making. If the user has invalid permissions for attachments they should be removed by server
  */
 export interface v1_shared_message_ephemeral {
-    /* An optional link to supply. Clients **MAY** ignore this, or **MAY** show a page preview, thumbnail or other indication of where it leads */
-    url: string | null;
     /* The message contents */
     text: string;
+    /* A collection of URLs this message links to */
+    url: string[];
     /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
     tags: UserUUID[];
+    /* attachments, as a list of server relative paths. */
+    attachment: string[];
+    /* other messages this references */
+    reply: v1_shared_message_reference[];
 }
 
 /**
  * A message in-situ.
  */
 export interface v1_shared_message_real {
-    room_id: RoomUUID;
-    idx: number | null;
+    ref: v1_shared_message_reference;
+    /* The message contents */
     text: string;
-    img: string | null;
-    url: string | null;
-    height: number | null;
-    width: number | null;
+    /* A list of URL links */
+    url: string[];
+    /* The user who sent the message */
     user_id: UserUUID | null;
+    /* A list of users who are tagged in this message */
     tags: UserUUID[];
+    /* A list of attachments */
+    attachment: v1_shared_upload[];
+    /* A list of messages this is a reply to */
+    reply: v1_shared_message_reference[];
+    reacts: v1_shared_reacts;
     type: string | null;
+    /* Used for name when user_id is null */
     user_name: string;
+    /* Used for avatar when user_id is null */
+    img: string;
+    /* Unix timestamp (ms) when the message was created. Epoch must omit time/timesince from UI */
+    created_at: number;
+    /* Unix timestamp (ms) when the message was last edited, or null if never edited */
+    edited_at: number | null;
 }
 
 /**
  * A message update. contains new contents to replace previous contents with.
  */
 export interface v1_shared_message_update {
-    room_id: RoomUUID;
-    idx: number;
+    ref: v1_shared_message_reference;
+    /* If not undefined, the new contents of the message */
     text?: string;
-    img?: string;
-    url?: string;
-    width?: number;
-    height?: number;
-    user_id?: UserUUID;
+    /* If not undefined, the new list of URLs */
+    url?: string[];
+    /* If not undefined, the new list of tags */
     tags?: UserUUID[];
-    type?: string;
-    user_name?: string;
+    /* If not undefined, the new list of attachments */
+    attachment?: string[];
+    /* If not undefined, the new list of messages this is a reply to */
+    reply?: v1_shared_message_reference[];
 }
 
 /**
@@ -63,8 +87,13 @@ export interface v1_shared_room {
     id: RoomUUID;
     type: v1_shared_room_type;
     name: string;
+    /* List of Peer connections in this room. */
     peers: PeerUUID[];
     position: number;
+    /* Undefined means public room */
+    owner?: UserUUID;
+    /* List of Users that have permission to be in this room. If owner is Undefined, this is unused */
+    members: UserUUID[];
 }
 
 /**
@@ -84,17 +113,32 @@ export interface v1_shared_device_metadata {
  */
 export interface v1_shared_user {
     id: UserUUID;
+    /* Which Peer connections are this user */
     peers: PeerUUID[];
     name: string;
+    /* This user is currently barred from sending message or media */
     suppress: boolean;
+    /* true: online, false: offline */
     status: boolean;
+    /* URL to users avatar */
     avatar?: string;
+    /* This user is omitted from user list */
     hidden: boolean;
+    /* If this user has their 'seen' status visible */
+    public_seen: boolean;
 }
 
+/**
+ * This is used in v1_stc_update_uploads
+ * It is also the response body of calls to `/upload` if successful
+ */
 export interface v1_shared_upload {
     /* Server-relative path to the uploaded asset */
     path: string;
+    /* Server-relative path to a generated preview thumbnail, if available (typically for images and videos) */
+    thumbnail?: string;
+    /* Server-sniffed MIME type of the asset (e.g. "image/webp", "video/mp4", "audio/mpeg") */
+    mime_type: string;
     /* Original filename */
     file_name: string;
     /* Owner of the upload */
@@ -103,6 +147,8 @@ export interface v1_shared_upload {
     uploaded_at: number;
     /* File size in bytes, if tracked */
     size?: number;
+    /* Duration of media, in seconds */
+    duration?: number;
 }
 
 /**
@@ -122,12 +168,14 @@ export interface v1_shared_context_menu {
 export interface v1_shared_context_menu_collection {
     /* Items which can be shown on user-based context menus */
     user: v1_shared_context_menu[];
-    /* Items which can be shown on room-based context menus */
-    room: v1_shared_context_menu[];
-    /* Items which can be shown on text-room-based context menus */
+    /* Items which can be shown on public text-room-based context menus */
     text_room: v1_shared_context_menu[];
-    /* Items which can be shown on voice-room-based context menus */
+    /* Items which can be shown on public voice-room-based context menus */
     voice_room: v1_shared_context_menu[];
+    /* Items which can be shown on private text-room-based context menus */
+    private_text_room: v1_shared_context_menu[];
+    /* Items which can be shown on private voice-room-based context menus */
+    private_voice_room: v1_shared_context_menu[];
     /* Items which can be shown on text-message-based context menus */
     message: v1_shared_context_menu[];
 }
@@ -320,10 +368,14 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
+export interface v1_shared_reacts {
+    [key: UserUUID]: string;
+}
+
 export type v1_shared_room_type = "voice" | "text";
 
 /* Contexts to which context menu items can be affixed */
-export type v1_shared_context_type = "user" | "room" | "voice_room" | "text_room" | "message";
+export type v1_shared_context_type = "user" | "voice_room" | "text_room" | "private_voice_room" | "private_text_room" | "message";
 
 export interface v1_shared_server_config {
     /* Fallback avatar style/URL when user has no custom avatar */

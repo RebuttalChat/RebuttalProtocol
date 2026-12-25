@@ -8,6 +8,7 @@ import type {
     v1_shared_message_ephemeral,
     v1_shared_message_update,
     PeerUUID,
+    v1_shared_message_reference,
 } from "./shared.iface.ts";
 
 /**
@@ -57,6 +58,8 @@ export interface v1_cts_invite {
 
 /**
  * Get a segment of text messages. If segment is undefined the most recent segment **MUST** be returned.
+ * If the room_id references a private room and the calling user is not a member,
+ * the server **MUST** act in the same way it would for a get_messages to a non-existant room
  */
 export interface v1_cts_get_messages {
     type: "get_messages";
@@ -65,19 +68,41 @@ export interface v1_cts_get_messages {
 }
 
 /**
- * Send a new message to a text room. If no file attachment is sent both raw_file
- * and file_name **MUST** be null. If an attachment is sent, filename **MUST** be the name of the file,
- * and the server **MUST** accept any string and take any steps to clean or strip invalid names for
- * its own security. It **MAY** name the file anything else it desires for its own safety.
+ * Mark messages in a room up to and including `idx` as seen
+ */
+export interface v1_cts_seen {
+    type: "seen";
+    ref: v1_shared_message_reference;
+}
+
+/**
+ * Send a new message to a text room.
  */
 export interface v1_cts_message {
     type: "message";
-    file_name: string | null;
-    /* The file contents, in base64. The server **MUST** discard file uploads that are incorrectly formatted */
-    raw_file: string | null;
-    /* The room this message is to be sent to */
     room_id: RoomUUID;
     message: v1_shared_message_ephemeral;
+    /* Request ID, returned to user in v1_stc_message_receipt */
+    req_id: string;
+}
+
+/**
+ * Send a reaction to a message.
+ */
+export interface v1_cts_message_react {
+    type: "message_react";
+    ref: v1_shared_message_reference;
+    /* reaction *MUST* be a single grapheme cluster or blank to remove previous react.
+       Ideally the reaction should be an emoji */
+    reaction: string;
+}
+
+/**
+ * Request to change contents of a message
+ */
+export interface v1_cts_update_message {
+    type: "update_message";
+    message: v1_shared_message_update;
 }
 
 /**
@@ -116,12 +141,13 @@ export interface v1_cts_create_room {
 }
 
 /**
- * Request to change a room name
+ * Request to change a room
  */
 export interface v1_cts_update_room {
     type: "update_room";
     room_id: RoomUUID;
     room_name: string;
+    position: number;
 }
 
 /** Request to change a user name */
@@ -150,21 +176,12 @@ export interface v1_cts_remove_user {
 }
 
 /**
- * Request to change contents of a message
- */
-export interface v1_cts_update_message {
-    type: "update_message";
-    message: v1_shared_message_update;
-}
-
-/**
  * Request to remove a message. The server **MAY** choose to instead update the message
  * to have a "deleted" or similar message.
  */
 export interface v1_cts_remove_message {
     type: "remove_message";
-    room_id: RoomUUID;
-    message_id: number;
+    ref: v1_shared_message_reference;
 }
 
 /**
@@ -272,7 +289,7 @@ export interface v1_cts_delete_upload {
  */
 export interface v1_cts_set_avatar {
     type: "set_avatar";
-    /* Valid upload path owned by the calling user, or `null` to revert to the server fallback without deleting the upload */
+    /* Valid upload path owned by the calling user, or `null` to revert to the server fallback*/
     path: string | null;
 }
 
@@ -283,20 +300,6 @@ export interface v1_cts_set_server_image {
     type: "set_server_image";
     /* Valid upload path accessible to the calling user, or `null` to revert to the default server image */
     path: string | null;
-}
-
-/**
- * Upload a file directly to the server.
- * `file_name` be the name of the file, and the server **MUST** sanitize or rename it
- * for its own security. `raw_file` is the file contents in base64; the server **MUST** discard
- * incorrectly formatted uploads.
- */
-export interface v1_cts_upload {
-    type: "upload";
-    /* Original filename; server **MUST** sanitize or rename for safety */
-    file_name: string;
-    /* File contents encoded in base64 */
-    raw_file: string;
 }
 
 /**
@@ -401,10 +404,59 @@ export interface v1_cts_delete_account {
     code?: string;
 }
 
+/**
+ * Create a private room or 1-on-1 DM. Requires private room permission.
+ * If `members` contains a single target user and `room_name` is omitted, the server
+ * **MAY** return an existing 1-on-1 private room between the two users instead of creating a duplicate.
+ */
+export interface v1_cts_create_private_room {
+    type: "create_private_room";
+    room_type: v1_shared_room_type;
+    /* Optional custom title; if blank, clients *SHOULD* infer a name from participants other than self */
+    room_name?: string;
+    /* Initial participants, if calling user isn't included it must be implicity included by server */
+    members: UserUUID[];
+    /* Request ID, returned to user in v1_stc_private_room_receipt */
+    req_id: string;
+}
+
+/**
+ * Add one or more users to an existing private room.
+ * Only available to users who are a member already or
+ * by admin self-inviting. Existing members **MUST**
+ * be alerted of the new member by a message from the server
+ * added to the room
+ */
+export interface v1_cts_invite_private_room {
+    type: "invite_private_room";
+    room_id: RoomUUID;
+    user_ids: UserUUID[];
+}
+
+/**
+ * Remove a user from a private room (owner kick), or remove oneself (leave).
+ * If no members remain, the server **MUST** delete the room.
+ */
+export interface v1_cts_leave_private_room {
+    type: "leave_private_room";
+    room_id: RoomUUID;
+    /* Target user to remove */
+    user_id: UserUUID;
+}
+
+/**
+ * Change if this user wants their 'seen' state to be public
+ */
+export interface v1_cts_public_seen {
+    type: "public_seen";
+    value: boolean;
+}
 
 export type v1_cts_packet = v1_cts_invite |
     v1_cts_get_messages |
     v1_cts_message |
+    v1_cts_message_react |
+    v1_cts_seen |
     v1_cts_join_room |
     v1_cts_leave_room |
     v1_cts_create_room |
@@ -425,7 +477,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_delete_upload |
     v1_cts_set_avatar |
     v1_cts_set_server_name |
-    v1_cts_upload |
     v1_cts_begin_two_factor_setup |
     v1_cts_confirm_two_factor_setup |
     v1_cts_set_gravatar_fallback |
@@ -440,4 +491,8 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_change_password |
     v1_cts_delete_account |
     v1_cts_peer_video |
-    v1_cts_peer_device_state;
+    v1_cts_peer_device_state |
+    v1_cts_create_private_room |
+    v1_cts_invite_private_room |
+    v1_cts_leave_private_room |
+    v1_cts_public_seen;
