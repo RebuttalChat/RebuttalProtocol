@@ -9,18 +9,9 @@ export interface v1_shared_message_reference {
     idx: number;
 }
 
-/**
- * A viewable attachment for a message
- */
-export interface v1_shared_message_attachment {
-    /* MIME type hint */
-    type: string;
-    /* Location of resource */
-    url: string;
-}
 
 /**
- * A message in the making.
+ * A message in the making. If the user has invalid permissions for attachments they should be removed by server
  */
 export interface v1_shared_message_ephemeral {
     /* The message contents */
@@ -29,8 +20,8 @@ export interface v1_shared_message_ephemeral {
     url: string[];
     /* a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically */
     tags: UserUUID[];
-    /* attachments */
-    attachment: v1_shared_message_attachment[];
+    /* attachments, as a list of server relative paths. */
+    attachment: string[];
     /* other messages this references */
     reply: v1_shared_message_reference[];
 }
@@ -49,10 +40,10 @@ export interface v1_shared_message_real {
     /* A list of users who are tagged in this message */
     tags: UserUUID[];
     /* A list of attachments */
-    attachment: v1_shared_message_attachment[];
+    attachment: v1_shared_upload[];
     /* A list of messages this is a reply to */
     reply: v1_shared_message_reference[];
-    reacts: v1_reacts;
+    reacts: v1_shared_reacts;
     type: string | null;
     /* Used for name when user_id is null */
     user_name: string;
@@ -76,7 +67,7 @@ export interface v1_shared_message_update {
     /* If not undefined, the new list of tags */
     tags?: UserUUID[];
     /* If not undefined, the new list of attachments */
-    attachment?: v1_shared_message_attachment[];
+    attachment?: string[];
     /* If not undefined, the new list of messages this is a reply to */
     reply?: v1_shared_message_reference[];
 }
@@ -381,7 +372,7 @@ export interface v1_shared_groups_list {
     [key: string]: string[];
 }
 
-export interface v1_reacts {
+export interface v1_shared_reacts {
     [key: UserUUID]: string;
 }
 

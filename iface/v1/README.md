@@ -154,7 +154,7 @@ Only sent to users who have permission to see this room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `ref` | `v1_shared_message_reference` |  |
-| `value` | `v1_reacts` |  |
+| `value` | `v1_shared_reacts` |  |
 
 
 Inform client that the reacts to a message have changed.
@@ -924,17 +924,6 @@ without admin interaction
 A pointer to a message
 
 
-### `v1_shared_message_attachment`
-
-| Key | Type | Values |
-| :--- | :--- | :--- |
-| `type` | `string` | MIME type hint |
-| `url` | `string` | Location of resource |
-
-
-A viewable attachment for a message
-
-
 ### `v1_shared_message_ephemeral`
 
 | Key | Type | Values |
@@ -942,11 +931,11 @@ A viewable attachment for a message
 | `text` | `string` | The message contents |
 | `url` | `string[]` | A collection of URLs this message links to |
 | `tags` | `string[]` | a list of User UUIDs who are mentioned in this message. **MAY** contain users whos name are not directly listed in the message but the user has chosen to notify specifically |
-| `attachment` | `v1_shared_message_attachment[]` | attachments |
+| `attachment` | `string[]` | attachments, as a list of server relative paths. |
 | `reply` | `v1_shared_message_reference[]` | other messages this references |
 
 
-A message in the making.
+A message in the making. If the user has invalid permissions for attachments they should be removed by server
 
 
 ### `v1_shared_message_real`
@@ -958,9 +947,9 @@ A message in the making.
 | `url` | `string[]` | A list of URL links |
 | `user_id` | `string \| null` | The user who sent the message |
 | `tags` | `string[]` | A list of users who are tagged in this message |
-| `attachment` | `v1_shared_message_attachment[]` | A list of attachments |
+| `attachment` | `v1_shared_upload[]` | A list of attachments |
 | `reply` | `v1_shared_message_reference[]` | A list of messages this is a reply to |
-| `reacts` | `v1_reacts` |  |
+| `reacts` | `v1_shared_reacts` |  |
 | `type` | `string \| null` |  |
 | `user_name` | `string` | Used for name when user_id is null |
 | `img` | `string` | Used for avatar when user_id is null |
@@ -979,7 +968,7 @@ A message in-situ.
 | `text` | `string \| undefined` | If not undefined, the new contents of the message |
 | `url` | `string[] \| undefined` | If not undefined, the new list of URLs |
 | `tags` | `string[] \| undefined` | If not undefined, the new list of tags |
-| `attachment` | `v1_shared_message_attachment[] \| undefined` | If not undefined, the new list of attachments |
+| `attachment` | `string[] \| undefined` | If not undefined, the new list of attachments |
 | `reply` | `v1_shared_message_reference[] \| undefined` | If not undefined, the new list of messages this is a reply to |
 
 
@@ -1341,7 +1330,7 @@ Client is expected to maintain the contents of this select
 Key is group name, internal list is collection of permissions allowed to that group
 
 
-### `v1_reacts`
+### `v1_shared_reacts`
 
 | Key | Type | Values |
 | :--- | :--- | :--- |

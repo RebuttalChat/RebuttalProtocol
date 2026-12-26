@@ -9,16 +9,11 @@ export const v1_shared_message_reference = t.iface([], {
   "idx": "number",
 });
 
-export const v1_shared_message_attachment = t.iface([], {
-  "type": "string",
-  "url": "string",
-});
-
 export const v1_shared_message_ephemeral = t.iface([], {
   "text": "string",
   "url": t.array("string"),
   "tags": t.array("UserUUID"),
-  "attachment": t.array("v1_shared_message_attachment"),
+  "attachment": t.array("string"),
   "reply": t.array("v1_shared_message_reference"),
 });
 
@@ -28,9 +23,9 @@ export const v1_shared_message_real = t.iface([], {
   "url": t.array("string"),
   "user_id": t.union("UserUUID", "null"),
   "tags": t.array("UserUUID"),
-  "attachment": t.array("v1_shared_message_attachment"),
+  "attachment": t.array("v1_shared_upload"),
   "reply": t.array("v1_shared_message_reference"),
-  "reacts": "v1_reacts",
+  "reacts": "v1_shared_reacts",
   "type": t.union("string", "null"),
   "user_name": "string",
   "img": "string",
@@ -43,7 +38,7 @@ export const v1_shared_message_update = t.iface([], {
   "text": t.opt("string"),
   "url": t.opt(t.array("string")),
   "tags": t.opt(t.array("UserUUID")),
-  "attachment": t.opt(t.array("v1_shared_message_attachment")),
+  "attachment": t.opt(t.array("string")),
   "reply": t.opt(t.array("v1_shared_message_reference")),
 });
 
@@ -266,7 +261,7 @@ export const v1_shared_groups_list = t.iface([], {
   [t.indexKey]: t.array("string"),
 });
 
-export const v1_reacts = t.iface([], {
+export const v1_shared_reacts = t.iface([], {
   [t.indexKey]: "string",
 });
 
@@ -294,7 +289,6 @@ export const PeerUUID = t.name("string");
 
 const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_message_reference,
-  v1_shared_message_attachment,
   v1_shared_message_ephemeral,
   v1_shared_message_real,
   v1_shared_message_update,
@@ -328,7 +322,7 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_ui_button_node,
   v1_shared_ui_node,
   v1_shared_groups_list,
-  v1_reacts,
+  v1_shared_reacts,
   v1_shared_room_type,
   v1_shared_context_type,
   v1_shared_server_config,
