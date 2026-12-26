@@ -1,7 +1,7 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.json.JSONObject;
-public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
+public record V1SharedMessageReal(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedUpload> attachment, java.util.List<V1SharedMessageReference> reply, V1SharedReacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -27,9 +27,9 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         java.util.List<String> url = ProtocolJson.requireList(obj, "url", (arr, i) -> ProtocolJson.requireArrayString(arr, i));
         ProtocolJson.requireKey(obj, "user_id"); UserId userId = obj.isNull("user_id") ? null : UserId.of(ProtocolJson.requireUuid(obj, "user_id"));
         java.util.List<UserId> tags = ProtocolJson.requireList(obj, "tags", (arr, i) -> UserId.of(ProtocolJson.requireArrayUuid(arr, i)));
-        java.util.List<V1SharedMessageAttachment> attachment = ProtocolJson.requireList(obj, "attachment", (arr, i) -> V1SharedMessageAttachment.fromJson(ProtocolJson.requireArrayObject(arr, i)));
+        java.util.List<V1SharedUpload> attachment = ProtocolJson.requireList(obj, "attachment", (arr, i) -> V1SharedUpload.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         java.util.List<V1SharedMessageReference> reply = ProtocolJson.requireList(obj, "reply", (arr, i) -> V1SharedMessageReference.fromJson(ProtocolJson.requireArrayObject(arr, i)));
-        V1Reacts reacts = V1Reacts.fromJson(ProtocolJson.requireObject(obj, "reacts"));
+        V1SharedReacts reacts = V1SharedReacts.fromJson(ProtocolJson.requireObject(obj, "reacts"));
         ProtocolJson.requireKey(obj, "type"); String type = obj.isNull("type") ? null : ProtocolJson.requireString(obj, "type");
         String userName = ProtocolJson.requireString(obj, "user_name");
         String img = ProtocolJson.requireString(obj, "img");
@@ -37,22 +37,22 @@ public record V1SharedMessageReal(V1SharedMessageReference ref, String text, jav
         ProtocolJson.requireKey(obj, "edited_at"); Long editedAt = obj.isNull("edited_at") ? null : ProtocolJson.requireLong(obj, "edited_at");
         return new V1SharedMessageReal(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt);
     }
-    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
+    public static Builder builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedUpload> attachment, java.util.List<V1SharedMessageReference> reply, V1SharedReacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) { return new Builder(ref, text, url, userId, tags, attachment, reply, reacts, type, userName, img, createdAt, editedAt); }
     public static final class Builder {
         private V1SharedMessageReference ref;
         private String text;
         private java.util.List<String> url;
         private UserId userId;
         private java.util.List<UserId> tags;
-        private java.util.List<V1SharedMessageAttachment> attachment;
+        private java.util.List<V1SharedUpload> attachment;
         private java.util.List<V1SharedMessageReference> reply;
-        private V1Reacts reacts;
+        private V1SharedReacts reacts;
         private String type;
         private String userName;
         private String img;
         private Long createdAt;
         private Long editedAt;
-        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedMessageAttachment> attachment, java.util.List<V1SharedMessageReference> reply, V1Reacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
+        private Builder(V1SharedMessageReference ref, String text, java.util.List<String> url, UserId userId, java.util.List<UserId> tags, java.util.List<V1SharedUpload> attachment, java.util.List<V1SharedMessageReference> reply, V1SharedReacts reacts, String type, String userName, String img, Long createdAt, Long editedAt) {
             this.ref = java.util.Objects.requireNonNull(ref, "ref");
             this.text = java.util.Objects.requireNonNull(text, "text");
             this.url = java.util.Objects.requireNonNull(url, "url");
