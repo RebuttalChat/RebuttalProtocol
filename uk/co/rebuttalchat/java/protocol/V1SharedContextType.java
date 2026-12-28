@@ -2,9 +2,10 @@ package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolException;
 public enum V1SharedContextType {
     USER("user"),
-    ROOM("room"),
     VOICE_ROOM("voice_room"),
     TEXT_ROOM("text_room"),
+    PRIVATE_VOICE_ROOM("private_voice_room"),
+    PRIVATE_TEXT_ROOM("private_text_room"),
     MESSAGE("message");
     private final String wire;
     V1SharedContextType(String wire) { this.wire = wire; }

@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Presence<@NonNull String> avatar, @NonNull Boolean hidden) {
+public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Presence<@NonNull String> avatar, @NonNull Boolean hidden, @NonNull Boolean publicSeen) {
     public V1SharedUser {
         java.util.Objects.requireNonNull(id, "id");
         java.util.Objects.requireNonNull(peers, "peers");
@@ -13,6 +13,7 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
         java.util.Objects.requireNonNull(avatar, "avatar");
         if (avatar.isNull()) throw new IllegalArgumentException("avatar cannot be null");
         java.util.Objects.requireNonNull(hidden, "hidden");
+        java.util.Objects.requireNonNull(publicSeen, "public_seen");
     }
     public @Nullable String avatarOrNull() { return avatar.orNull(); }
     public @NonNull String requireAvatar() { return avatar.requireValue(); }
@@ -27,6 +28,7 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
             if (avatar.isValue()) obj.put("avatar", avatar.value());
             else if (avatar.isNull()) throw new ProtocolException("Unexpected null: avatar");
             java.util.Objects.requireNonNull(hidden, "hidden"); obj.put("hidden", hidden);
+            java.util.Objects.requireNonNull(publicSeen, "public_seen"); obj.put("public_seen", publicSeen);
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
@@ -57,9 +59,12 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
         ProtocolJson.requireKey(obj, "hidden");
         if (obj.isNull("hidden")) throw new ProtocolException("Unexpected null: hidden");
         Boolean hidden = ProtocolJson.requireBoolean(obj, "hidden");
-        return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden);
+        ProtocolJson.requireKey(obj, "public_seen");
+        if (obj.isNull("public_seen")) throw new ProtocolException("Unexpected null: public_seen");
+        Boolean publicSeen = ProtocolJson.requireBoolean(obj, "public_seen");
+        return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden, publicSeen);
     }
-    public static Builder builder(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden) { return new Builder(id, peers, name, suppress, status, hidden); }
+    public static Builder builder(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden, @NonNull Boolean publicSeen) { return new Builder(id, peers, name, suppress, status, hidden, publicSeen); }
     public static final class Builder {
         private @NonNull UserId id;
         private java.util.@NonNull List<@NonNull PeerId> peers;
@@ -68,13 +73,15 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
         private @NonNull Boolean status;
         private @NonNull Presence<@NonNull String> avatar = Presence.absent();
         private @NonNull Boolean hidden;
-        private Builder(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden) {
+        private @NonNull Boolean publicSeen;
+        private Builder(@NonNull UserId id, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden, @NonNull Boolean publicSeen) {
             this.id = java.util.Objects.requireNonNull(id, "id");
             this.peers = java.util.Objects.requireNonNull(peers, "peers");
             this.name = java.util.Objects.requireNonNull(name, "name");
             this.suppress = java.util.Objects.requireNonNull(suppress, "suppress");
             this.status = java.util.Objects.requireNonNull(status, "status");
             this.hidden = java.util.Objects.requireNonNull(hidden, "hidden");
+            this.publicSeen = java.util.Objects.requireNonNull(publicSeen, "public_seen");
         }
         public Builder avatar(@NonNull Presence<@NonNull String> avatar) {
             java.util.Objects.requireNonNull(avatar, "avatar");
@@ -86,6 +93,6 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
             this.avatar = avatar == null ? Presence.absent() : Presence.of(avatar);
             return this;
         }
-        public V1SharedUser build() { return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden); }
+        public V1SharedUser build() { return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden, publicSeen); }
     }
 }

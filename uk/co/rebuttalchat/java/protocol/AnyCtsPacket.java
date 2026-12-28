@@ -14,6 +14,8 @@ public sealed interface AnyCtsPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "invite" -> uk.co.rebuttalchat.java.protocol.V1CtsInvite.fromJson(obj);
             case "get_messages" -> uk.co.rebuttalchat.java.protocol.V1CtsGetMessages.fromJson(obj);
             case "message" -> uk.co.rebuttalchat.java.protocol.V1CtsMessage.fromJson(obj);
+            case "message_react" -> uk.co.rebuttalchat.java.protocol.V1CtsMessageReact.fromJson(obj);
+            case "seen" -> uk.co.rebuttalchat.java.protocol.V1CtsSeen.fromJson(obj);
             case "join_room" -> uk.co.rebuttalchat.java.protocol.V1CtsJoinRoom.fromJson(obj);
             case "leave_room" -> uk.co.rebuttalchat.java.protocol.V1CtsLeaveRoom.fromJson(obj);
             case "create_room" -> uk.co.rebuttalchat.java.protocol.V1CtsCreateRoom.fromJson(obj);
@@ -34,7 +36,6 @@ public sealed interface AnyCtsPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "delete_upload" -> uk.co.rebuttalchat.java.protocol.V1CtsDeleteUpload.fromJson(obj);
             case "set_avatar" -> uk.co.rebuttalchat.java.protocol.V1CtsSetAvatar.fromJson(obj);
             case "set_server_name" -> uk.co.rebuttalchat.java.protocol.V1CtsSetServerName.fromJson(obj);
-            case "upload" -> uk.co.rebuttalchat.java.protocol.V1CtsUpload.fromJson(obj);
             case "begin_two_factor_setup" -> uk.co.rebuttalchat.java.protocol.V1CtsBeginTwoFactorSetup.fromJson(obj);
             case "confirm_two_factor_setup" -> uk.co.rebuttalchat.java.protocol.V1CtsConfirmTwoFactorSetup.fromJson(obj);
             case "set_gravatar_fallback" -> uk.co.rebuttalchat.java.protocol.V1CtsSetGravatarFallback.fromJson(obj);
@@ -50,6 +51,10 @@ public sealed interface AnyCtsPacket permits uk.co.rebuttalchat.java.protocol.V0
             case "delete_account" -> uk.co.rebuttalchat.java.protocol.V1CtsDeleteAccount.fromJson(obj);
             case "peer_video" -> uk.co.rebuttalchat.java.protocol.V1CtsPeerVideo.fromJson(obj);
             case "peer_device_state" -> uk.co.rebuttalchat.java.protocol.V1CtsPeerDeviceState.fromJson(obj);
+            case "create_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsCreatePrivateRoom.fromJson(obj);
+            case "invite_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsInvitePrivateRoom.fromJson(obj);
+            case "leave_private_room" -> uk.co.rebuttalchat.java.protocol.V1CtsLeavePrivateRoom.fromJson(obj);
+            case "public_seen" -> uk.co.rebuttalchat.java.protocol.V1CtsPublicSeen.fromJson(obj);
             default -> throw new ProtocolException("Unknown packet type: " + type);
         };
     }
