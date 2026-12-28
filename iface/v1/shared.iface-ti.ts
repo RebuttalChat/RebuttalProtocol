@@ -4,38 +4,42 @@
 import * as t from "ts-interface-checker";
 // tslint:disable:object-literal-key-quotes
 
+export const v1_shared_message_reference = t.iface([], {
+  "room_id": "RoomUUID",
+  "idx": "number",
+});
+
 export const v1_shared_message_ephemeral = t.iface([], {
-  "url": t.union("string", "null"),
   "text": "string",
+  "url": t.array("string"),
   "tags": t.array("UserUUID"),
+  "attachment": t.array("string"),
+  "reply": t.array("v1_shared_message_reference"),
 });
 
 export const v1_shared_message_real = t.iface([], {
-  "room_id": "RoomUUID",
-  "idx": t.union("number", "null"),
+  "ref": "v1_shared_message_reference",
   "text": "string",
-  "img": t.union("string", "null"),
-  "url": t.union("string", "null"),
-  "height": t.union("number", "null"),
-  "width": t.union("number", "null"),
+  "url": t.array("string"),
   "user_id": t.union("UserUUID", "null"),
   "tags": t.array("UserUUID"),
+  "attachment": t.array("v1_shared_upload"),
+  "reply": t.array("v1_shared_message_reference"),
+  "reacts": "v1_shared_reacts",
   "type": t.union("string", "null"),
   "user_name": "string",
+  "img": "string",
+  "created_at": "number",
+  "edited_at": t.union("number", "null"),
 });
 
 export const v1_shared_message_update = t.iface([], {
-  "room_id": "RoomUUID",
-  "idx": "number",
+  "ref": "v1_shared_message_reference",
   "text": t.opt("string"),
-  "img": t.opt("string"),
-  "url": t.opt("string"),
-  "width": t.opt("number"),
-  "height": t.opt("number"),
-  "user_id": t.opt("UserUUID"),
+  "url": t.opt(t.array("string")),
   "tags": t.opt(t.array("UserUUID")),
-  "type": t.opt("string"),
-  "user_name": t.opt("string"),
+  "attachment": t.opt(t.array("string")),
+  "reply": t.opt(t.array("v1_shared_message_reference")),
 });
 
 export const v1_shared_group_change = t.iface([], {
@@ -49,6 +53,8 @@ export const v1_shared_room = t.iface([], {
   "name": "string",
   "peers": t.array("PeerUUID"),
   "position": "number",
+  "owner": t.opt("UserUUID"),
+  "members": t.array("UserUUID"),
 });
 
 export const v1_shared_device_metadata = t.iface([], {
@@ -68,14 +74,18 @@ export const v1_shared_user = t.iface([], {
   "status": "boolean",
   "avatar": t.opt("string"),
   "hidden": "boolean",
+  "public_seen": "boolean",
 });
 
 export const v1_shared_upload = t.iface([], {
   "path": "string",
+  "thumbnail": t.opt("string"),
+  "mime_type": "string",
   "file_name": "string",
   "user_id": "UserUUID",
   "uploaded_at": "number",
   "size": t.opt("number"),
+  "duration": t.opt("number"),
 });
 
 export const v1_shared_context_menu = t.iface([], {
@@ -86,9 +96,10 @@ export const v1_shared_context_menu = t.iface([], {
 
 export const v1_shared_context_menu_collection = t.iface([], {
   "user": t.array("v1_shared_context_menu"),
-  "room": t.array("v1_shared_context_menu"),
   "text_room": t.array("v1_shared_context_menu"),
   "voice_room": t.array("v1_shared_context_menu"),
+  "private_text_room": t.array("v1_shared_context_menu"),
+  "private_voice_room": t.array("v1_shared_context_menu"),
   "message": t.array("v1_shared_context_menu"),
 });
 
@@ -248,11 +259,15 @@ export const v1_shared_groups_list = t.iface([], {
   [t.indexKey]: t.array("string"),
 });
 
+export const v1_shared_reacts = t.iface([], {
+  [t.indexKey]: "string",
+});
+
 export const v1_shared_room_type = t.union(t.lit("voice"), t.lit("text"));
 
 export const v1_shared_room_filter = t.union(t.lit("voice"), t.lit("text"), t.lit("any"));
 
-export const v1_shared_context_type = t.union(t.lit("user"), t.lit("room"), t.lit("voice_room"), t.lit("text_room"), t.lit("message"));
+export const v1_shared_context_type = t.union(t.lit("user"), t.lit("voice_room"), t.lit("text_room"), t.lit("private_voice_room"), t.lit("private_text_room"), t.lit("message"));
 
 export const v1_shared_server_config = t.iface([], {
   "gravatar_fallback": t.union("string", "null"),
@@ -273,6 +288,7 @@ export const RoomUUID = t.name("string");
 export const PeerUUID = t.name("string");
 
 const exportedTypeSuite: t.ITypeSuite = {
+  v1_shared_message_reference,
   v1_shared_message_ephemeral,
   v1_shared_message_real,
   v1_shared_message_update,
@@ -306,6 +322,7 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_ui_button_node,
   v1_shared_ui_node,
   v1_shared_groups_list,
+  v1_shared_reacts,
   v1_shared_room_type,
   v1_shared_room_filter,
   v1_shared_context_type,

@@ -35,12 +35,27 @@ export const v1_cts_get_messages = t.iface([], {
   "room_id": "RoomUUID",
 });
 
+export const v1_cts_seen = t.iface([], {
+  "type": t.lit("seen"),
+  "ref": "v1_shared_message_reference",
+});
+
 export const v1_cts_message = t.iface([], {
   "type": t.lit("message"),
-  "file_name": t.union("string", "null"),
-  "raw_file": t.union("string", "null"),
   "room_id": "RoomUUID",
   "message": "v1_shared_message_ephemeral",
+  "req_id": "string",
+});
+
+export const v1_cts_message_react = t.iface([], {
+  "type": t.lit("message_react"),
+  "ref": "v1_shared_message_reference",
+  "reaction": "string",
+});
+
+export const v1_cts_update_message = t.iface([], {
+  "type": t.lit("update_message"),
+  "message": "v1_shared_message_update",
 });
 
 export const v1_cts_join_room = t.iface([], {
@@ -69,6 +84,7 @@ export const v1_cts_update_room = t.iface([], {
   "type": t.lit("update_room"),
   "room_id": "RoomUUID",
   "room_name": "string",
+  "position": "number",
 });
 
 export const v1_cts_update_user = t.iface([], {
@@ -88,15 +104,9 @@ export const v1_cts_remove_user = t.iface([], {
   "user_id": "UserUUID",
 });
 
-export const v1_cts_update_message = t.iface([], {
-  "type": t.lit("update_message"),
-  "message": "v1_shared_message_update",
-});
-
 export const v1_cts_remove_message = t.iface([], {
   "type": t.lit("remove_message"),
-  "room_id": "RoomUUID",
-  "message_id": "number",
+  "ref": "v1_shared_message_reference",
 });
 
 export const v1_cts_create_group = t.iface([], {
@@ -173,12 +183,6 @@ export const v1_cts_set_server_image = t.iface([], {
   "path": t.union("string", "null"),
 });
 
-export const v1_cts_upload = t.iface([], {
-  "type": t.lit("upload"),
-  "file_name": "string",
-  "raw_file": "string",
-});
-
 export const v1_cts_set_server_name = t.iface([], {
   "type": t.lit("set_server_name"),
   "name": "string",
@@ -229,7 +233,32 @@ export const v1_cts_delete_account = t.iface([], {
   "code": t.opt("string"),
 });
 
-export const v1_cts_packet = t.union("v1_cts_invite", "v1_cts_get_messages", "v1_cts_message", "v1_cts_join_room", "v1_cts_leave_room", "v1_cts_create_room", "v1_cts_update_room", "v1_cts_update_user", "v1_cts_remove_room", "v1_cts_remove_user", "v1_cts_update_message", "v1_cts_remove_message", "v1_cts_create_group", "v1_cts_update_group", "v1_cts_remove_group", "v1_cts_set_user_group", "v1_cts_server_mute", "v1_cts_context_option", "v1_cts_window_input", "v1_cts_list_uploads", "v1_cts_delete_upload", "v1_cts_set_avatar", "v1_cts_set_server_name", "v1_cts_upload", "v1_cts_begin_two_factor_setup", "v1_cts_confirm_two_factor_setup", "v1_cts_set_gravatar_fallback", "v1_cts_set_infinite_signup", "v1_cts_set_external_address", "v1_cts_set_plugin_enabled", "v1_cts_set_storage", "v1_cts_set_server_motd", "v1_cts_disable_two_factor", "v1_cts_revoke_device", "v1_cts_set_server_image", "v1_cts_change_password", "v1_cts_delete_account", "v1_cts_peer_video", "v1_cts_peer_device_state");
+export const v1_cts_create_private_room = t.iface([], {
+  "type": t.lit("create_private_room"),
+  "room_type": "v1_shared_room_type",
+  "room_name": t.opt("string"),
+  "members": t.array("UserUUID"),
+  "req_id": "string",
+});
+
+export const v1_cts_invite_private_room = t.iface([], {
+  "type": t.lit("invite_private_room"),
+  "room_id": "RoomUUID",
+  "user_ids": t.array("UserUUID"),
+});
+
+export const v1_cts_leave_private_room = t.iface([], {
+  "type": t.lit("leave_private_room"),
+  "room_id": "RoomUUID",
+  "user_id": "UserUUID",
+});
+
+export const v1_cts_public_seen = t.iface([], {
+  "type": t.lit("public_seen"),
+  "value": "boolean",
+});
+
+export const v1_cts_packet = t.union("v1_cts_invite", "v1_cts_get_messages", "v1_cts_message", "v1_cts_message_react", "v1_cts_seen", "v1_cts_join_room", "v1_cts_leave_room", "v1_cts_create_room", "v1_cts_update_room", "v1_cts_update_user", "v1_cts_remove_room", "v1_cts_remove_user", "v1_cts_update_message", "v1_cts_remove_message", "v1_cts_create_group", "v1_cts_update_group", "v1_cts_remove_group", "v1_cts_set_user_group", "v1_cts_server_mute", "v1_cts_context_option", "v1_cts_window_input", "v1_cts_list_uploads", "v1_cts_delete_upload", "v1_cts_set_avatar", "v1_cts_set_server_name", "v1_cts_begin_two_factor_setup", "v1_cts_confirm_two_factor_setup", "v1_cts_set_gravatar_fallback", "v1_cts_set_infinite_signup", "v1_cts_set_external_address", "v1_cts_set_plugin_enabled", "v1_cts_set_storage", "v1_cts_set_server_motd", "v1_cts_disable_two_factor", "v1_cts_revoke_device", "v1_cts_set_server_image", "v1_cts_change_password", "v1_cts_delete_account", "v1_cts_peer_video", "v1_cts_peer_device_state", "v1_cts_create_private_room", "v1_cts_invite_private_room", "v1_cts_leave_private_room", "v1_cts_public_seen");
 
 const exportedTypeSuite: t.ITypeSuite = {
   v1_cts_begin_two_factor_setup,
@@ -238,7 +267,10 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_cts_revoke_device,
   v1_cts_invite,
   v1_cts_get_messages,
+  v1_cts_seen,
   v1_cts_message,
+  v1_cts_message_react,
+  v1_cts_update_message,
   v1_cts_join_room,
   v1_cts_leave_room,
   v1_cts_peer_video,
@@ -247,7 +279,6 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_cts_update_user,
   v1_cts_remove_room,
   v1_cts_remove_user,
-  v1_cts_update_message,
   v1_cts_remove_message,
   v1_cts_create_group,
   v1_cts_update_group,
@@ -261,7 +292,6 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_cts_delete_upload,
   v1_cts_set_avatar,
   v1_cts_set_server_image,
-  v1_cts_upload,
   v1_cts_set_server_name,
   v1_cts_set_gravatar_fallback,
   v1_cts_set_infinite_signup,
@@ -271,6 +301,10 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_cts_set_server_motd,
   v1_cts_change_password,
   v1_cts_delete_account,
+  v1_cts_create_private_room,
+  v1_cts_invite_private_room,
+  v1_cts_leave_private_room,
+  v1_cts_public_seen,
   v1_cts_packet,
 };
 export default exportedTypeSuite;
