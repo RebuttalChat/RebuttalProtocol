@@ -74,6 +74,22 @@ jobs:
           yarn install --frozen-lockfile
           OUT_DIR="../dist/java" node generate_java.js
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Verify generated Java compiles
+        run: |
+          mkdir -p /tmp/java-check/libs /tmp/java-check/classes
+          mvn -q dependency:copy -Dartifact=org.jspecify:jspecify:1.0.0 -DoutputDirectory=/tmp/java-check/libs
+          mvn -q dependency:copy -Dartifact=org.json:json:20240303 -DoutputDirectory=/tmp/java-check/libs
+          find dist/java -name "*.java" > /tmp/java-check/sources.txt
+          javac --release 17 \
+            -cp "/tmp/java-check/libs/*" \
+            -d /tmp/java-check/classes \
+            @/tmp/java-check/sources.txt
+
       - name: Commit and push Java
         working-directory: target
         run: |
