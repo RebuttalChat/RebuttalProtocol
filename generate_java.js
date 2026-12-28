@@ -101,44 +101,95 @@ function parseFieldType(propSig, currentVer, currentName) {
         for (const p of typeNode.getTypeNodes()) {
             const txt = p.getText();
             if (txt === "null" || p.getKind() === SyntaxKind.NullKeyword) nullable = true;
-            else if (txt === "undefined" || p.getKind() === SyntaxKind.UndefinedKeyword) optional = true;
-            else nonNullUndefined.push(p);
+            else if (txt === "undefined" || p.getKind() === SyntaxKind.UndefinedKeyword) {
+                if (isQuestion) {
+                    throw new Error(
+                        `Redundant '| undefined' on optional property '${currentName}.${rawName}'; use either '${rawName}?: ...' or '${rawName}: ... | undefined'`
+                    );
+                }
+                optional = true;
+            } else nonNullUndefined.push(p);
         }
         if (nonNullUndefined.length === 1) coreNode = nonNullUndefined[0];
     }
 
     const mapped = mapCoreTypeNode(coreNode, currentVer, currentName, rawName);
+    const valueAnnotatedType =
+        `${nullable ? "@Nullable " : "@NonNull "}${mapped.javaType}`;
+
+    const annotatedType = optional
+        ? `@NonNull Presence<${valueAnnotatedType}>`
+        : valueAnnotatedType;
+
     return {
         kind: "field",
         wireName: rawName,
         javaName: safeJavaIdent(toCamel(rawName)),
         nullable,
         optional,
+        annotatedType,
+        valueAnnotatedType,
         ...mapped
     };
 }
+const ALLOWED_UNKNOWN_FIELDS = new Set([
+    "v1_cts_peer_video.payload",
+    "v1_stc_peer_video.payload",
+]);
+
 function mapCoreTypeNode(node, currentVer, currentName, wireName) {
-    if (!node) return { javaType: "Object", cat: "unknown" };
+    if (!node) {
+        throw new Error(`Missing type annotation on ${currentName}.${wireName}`);
+    }
     const k = node.getKind();
 
     if (k === SyntaxKind.StringKeyword) return { javaType: "String", cat: "string" };
     if (k === SyntaxKind.BooleanKeyword) return { javaType: "Boolean", cat: "boolean" };
-    if (k === SyntaxKind.UnknownKeyword || k === SyntaxKind.AnyKeyword) return { javaType: "Object", cat: "unknown" };
+
+    if (k === SyntaxKind.UnknownKeyword || k === SyntaxKind.AnyKeyword) {
+        const fieldKey = `${currentName}.${wireName}`;
+        if (!ALLOWED_UNKNOWN_FIELDS.has(fieldKey)) {
+            throw new Error(`Disallowed 'any'/'unknown' on ${fieldKey}`);
+        }
+        return { javaType: "Object", cat: "unknown" };
+    }
+
     if (k === SyntaxKind.NumberKeyword) {
-        if (["spacing", "step"].includes(wireName)) return { javaType: "Double", cat: "double" };
-        if (["trusted_at", "last_seen", "uploaded_at", "size"].includes(wireName)) return { javaType: "Long", cat: "long" };
+        if (["spacing", "step", "duration", "min", "max"].includes(wireName) ||
+            (wireName === "value" && ["v1_shared_ui_slider", "v1_shared_ui_numberinput"].includes(currentName))) {
+            return { javaType: "Double", cat: "double" };
+        }
+        if (wireName.endsWith("_at") || ["last_seen", "size"].includes(wireName)) {
+            return { javaType: "Long", cat: "long" };
+        }
         return { javaType: "Integer", cat: "int" };
     }
+
     if (k === SyntaxKind.ArrayType) {
         const elem = mapCoreTypeNode(node.getElementTypeNode(), currentVer, currentName, wireName);
-        return { javaType: `java.util.List<${elem.javaType}>`, cat: "list", elem };
+        if (elem.cat === "unknown") {
+            throw new Error(`Array of 'any'/'unknown' is forbidden on ${currentName}.${wireName}`);
+        }
+        return {
+            javaType: `java.util.List<@NonNull ${elem.javaType}>`,
+            cat: "list",
+            elem
+        };
     }
+
     if (k === SyntaxKind.TypeLiteral) {
         const idx = node.getIndexSignatures()[0];
         if (idx) {
             const valMapped = mapCoreTypeNode(idx.getReturnTypeNode(), currentVer, currentName, wireName);
+            if (valMapped.cat === "unknown") {
+                throw new Error(`Map with 'any'/'unknown' values is forbidden on ${currentName}.${wireName}`);
+            }
             return { javaType: `java.util.Map<String, ${valMapped.javaType}>`, cat: "map", val: valMapped };
         }
+    }
+
+    if (k === SyntaxKind.UnionType) {
+        throw new Error(`Inline union on ${currentName}.${wireName} (${node.getText()}) must be extracted to a named type alias`);
     }
 
     const symName = node.getType?.().getSymbol?.()?.getName?.();
@@ -158,7 +209,8 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
             return { javaType: toPascal(refName), cat: isEnum ? "enum" : "union", refName };
         }
     }
-    return { javaType: "Object", cat: "unknown" };
+
+    throw new Error(`Unsupported type '${node.getText()}' on ${currentName}.${wireName}`);
 }
 
 function genJsonWriteExpr(field, expr) {
@@ -204,6 +256,26 @@ function genJsonReadExpr(field, objExpr, keyExpr) {
         }
     }
 }
+
+writeJavaFile(BASE_PKG, "Presence", [
+    `package ${BASE_PKG};`,
+    "import java.util.Objects;",
+    "public record Presence<T>(State state, T value) {",
+    "    public enum State { ABSENT, NULL, VALUE }",
+    "    public Presence {",
+    "        Objects.requireNonNull(state, \"state\");",
+    "        if (state == State.VALUE) Objects.requireNonNull(value, \"value\");",
+    "        else if (value != null) throw new IllegalArgumentException(\"Only VALUE may carry a value\");",
+    "    }",
+    "    public static <T> Presence<T> absent() { return new Presence<>(State.ABSENT, null); }",
+    "    public static <T> Presence<T> nullValue() { return new Presence<>(State.NULL, null); }",
+    "    public static <T> Presence<T> of(T value) { return new Presence<>(State.VALUE, value); }",
+    "    public boolean isAbsent() { return state == State.ABSENT; }",
+    "    public boolean isNull() { return state == State.NULL; }",
+    "    public boolean isValue() { return state == State.VALUE; }",
+    "}"
+].join("\n"));
+
 
 writeJavaFile(BASE_PKG, "ProtocolException", [
     `package ${BASE_PKG};`,
@@ -363,13 +435,54 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
         ? " implements " + [...parents].map(p => `${BASE_PKG}.${toPascal(p)}`).join(", ")
         : "";
 
-    const comps = fields.map(f => `${f.javaType} ${f.javaName}`).join(", ");
+    const comps = fields.map(f => `${f.annotatedType} ${f.javaName}`).join(", ");
+    const ctorChecks = fields.flatMap(f => {
+        if (f.optional) {
+            return [
+                `        java.util.Objects.requireNonNull(${f.javaName}, "${f.wireName}");`,
+                ...(!f.nullable
+                    ? [`        if (${f.javaName}.isNull()) throw new IllegalArgumentException("${f.wireName} cannot be null");`]
+                    : [])
+            ];
+        }
+
+        if (!f.nullable) {
+            return [
+                `        java.util.Objects.requireNonNull(${f.javaName}, "${f.wireName}");`
+            ];
+        }
+
+        return [];
+    });
+
+    const compactCtor = ctorChecks.length > 0
+        ? [`    public ${className} {`, ...ctorChecks, "    }"]
+        : [];
+
+
     const toJson = ["        JSONObject obj = new JSONObject();", "        try {"];
     if (disc) toJson.push(`            obj.put("type", "${disc.literal}");`);
     for (const f of fields) {
         const w = genJsonWriteExpr(f, f.javaName);
-        if (f.optional) toJson.push(`            if (${f.javaName} != null) obj.put("${f.wireName}", ${w});`);
+        if (f.optional) {
+            const valueWrite = genJsonWriteExpr(f, `${f.javaName}.value()`);
+
+            toJson.push(
+                `            if (${f.javaName}.isValue()) obj.put("${f.wireName}", ${valueWrite});`
+            );
+
+            if (f.nullable) {
+                toJson.push(
+                    `            else if (${f.javaName}.isNull()) obj.put("${f.wireName}", JSONObject.NULL);`
+                );
+            } else {
+                toJson.push(
+                    `            else if (${f.javaName}.isNull()) throw new ProtocolException("Unexpected null: ${f.wireName}");`
+                );
+            }
+        }
         else if (f.nullable) toJson.push(`            obj.put("${f.wireName}", ${f.javaName} == null ? JSONObject.NULL : ${w});`);
+        else if (f.isPrimitive) toJson.push(`            obj.put("${f.wireName}", ${w});`);
         else toJson.push(`            java.util.Objects.requireNonNull(${f.javaName}, "${f.wireName}"); obj.put("${f.wireName}", ${w});`);
     }
     toJson.push(`        } catch (org.json.JSONException e) { throw new ${BASE_PKG}.ProtocolException(e.getMessage()); }`, "        return obj;");
@@ -377,26 +490,73 @@ for (const [ifaceName, { ver, iface }] of interfaces) {
     const fromJson = [];
     for (const f of fields) {
         const r = genJsonReadExpr(f, "obj", `"${f.wireName}"`);
-        if (f.optional) fromJson.push(`        ${f.javaType} ${f.javaName} = ProtocolJson.isAbsentOrNull(obj, "${f.wireName}") ? null : ${r};`);
-        else if (f.nullable) fromJson.push(`        ProtocolJson.requireKey(obj, "${f.wireName}"); ${f.javaType} ${f.javaName} = obj.isNull("${f.wireName}") ? null : ${r};`);
-        else fromJson.push(`        ${f.javaType} ${f.javaName} = ${r};`);
+        if (f.optional) {
+            const innerType = `${f.nullable ? "@Nullable " : "@NonNull "}${f.javaType}`;
+
+            fromJson.push(`        Presence<${innerType}> ${f.javaName};`);
+            fromJson.push(`        if (!obj.has("${f.wireName}")) {`);
+            fromJson.push(`            ${f.javaName} = Presence.absent();`);
+            fromJson.push(`        } else if (obj.isNull("${f.wireName}")) {`);
+
+            if (f.nullable) {
+                fromJson.push(`            ${f.javaName} = Presence.nullValue();`);
+            } else {
+                fromJson.push(
+                    `            throw new ProtocolException("Unexpected null: ${f.wireName}");`
+                );
+            }
+
+            fromJson.push("        } else {");
+            fromJson.push(`            ${f.javaName} = Presence.of(${r});`);
+            fromJson.push("        }");
+        } else if (f.nullable) {
+            fromJson.push(
+                `        ProtocolJson.requireKey(obj, "${f.wireName}"); ${f.javaType} ${f.javaName} = obj.isNull("${f.wireName}") ? null : ${r};`
+            );
+        } else {
+            // This guard also rejects JSON null for `unknown`/`any`, whose reader
+            // otherwise returns JSONObject.NULL.
+            fromJson.push(`        ProtocolJson.requireKey(obj, "${f.wireName}");`);
+            fromJson.push(`        if (obj.isNull("${f.wireName}")) throw new ProtocolException("Unexpected null: ${f.wireName}");`);
+            fromJson.push(`        ${f.javaType} ${f.javaName} = ${r};`);
+        }
+
     }
 
     const req = fields.filter(f => !f.optional);
     const opt = fields.filter(f => f.optional);
-    const bDecls = fields.map(f => `        private ${f.javaType} ${f.javaName};`).join("\n");
-    const bParams = req.map(f => `${f.javaType} ${f.javaName}`).join(", ");
+    const bDecls = fields.map(f =>
+        `        private ${f.annotatedType} ${f.javaName}${f.optional ? " = Presence.absent()" : ""};`
+    ).join("\n");
+
+    const bParams = req.map(f =>
+        `${f.annotatedType} ${f.javaName}`
+    ).join(", ");
+
     const bAssigns = req.map(f => f.nullable
         ? `            this.${f.javaName} = ${f.javaName};`
         : `            this.${f.javaName} = java.util.Objects.requireNonNull(${f.javaName}, "${f.wireName}");`
     ).join("\n");
-    const bOpts = opt.map(f => `        public Builder ${f.javaName}(${f.javaType} ${f.javaName}) { this.${f.javaName} = ${f.javaName}; return this; }`).join("\n");
+
+    const bOpts = opt.map(f => [
+        `        public Builder ${f.javaName}(${f.annotatedType} ${f.javaName}) {`,
+        `            java.util.Objects.requireNonNull(${f.javaName}, "${f.wireName}");`,
+        ...(!f.nullable
+            ? [`            if (${f.javaName}.isNull()) throw new IllegalArgumentException("${f.wireName} cannot be null");`]
+            : []),
+        `            this.${f.javaName} = ${f.javaName};`,
+        `            return this;`,
+        `        }`
+    ].join("\n")).join("\n");
 
     writeJavaFile(BASE_PKG, className, [
         `package ${BASE_PKG};`,
         `import ${BASE_PKG}.ProtocolJson;`,
+        "import org.jspecify.annotations.NonNull;",
+        "import org.jspecify.annotations.Nullable;",
         "import org.json.JSONObject;",
         `public record ${className}(${comps})${impls} {`,
+        ...compactCtor,
         "    public JSONObject toJson() {",
         ...toJson,
         "    }",
