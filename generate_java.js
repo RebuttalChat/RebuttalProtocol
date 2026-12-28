@@ -208,7 +208,7 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     }
 
     if (k === SyntaxKind.UnionType) {
-        throw new Error(`Inline union on ${currentName}.${wireName} (${node.getText()}) must be extracted to a named type alias`);
+        throw new Error(`Inline union on ${fieldKey} (${node.getText()}) must be extracted to a named type alias`);
     }
 
     const symName = node.getType?.().getSymbol?.()?.getName?.();
