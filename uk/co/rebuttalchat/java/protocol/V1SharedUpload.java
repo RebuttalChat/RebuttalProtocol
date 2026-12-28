@@ -12,6 +12,8 @@ public record V1SharedUpload(@NonNull String path, @NonNull String fileName, @No
         java.util.Objects.requireNonNull(size, "size");
         if (size.isNull()) throw new IllegalArgumentException("size cannot be null");
     }
+    public @Nullable Long sizeOrNull() { return size.orNull(); }
+    public @NonNull Long requireSize() { return size.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -64,6 +66,10 @@ public record V1SharedUpload(@NonNull String path, @NonNull String fileName, @No
             java.util.Objects.requireNonNull(size, "size");
             if (size.isNull()) throw new IllegalArgumentException("size cannot be null");
             this.size = size;
+            return this;
+        }
+        public Builder size(@Nullable Long size) {
+            this.size = size == null ? Presence.absent() : Presence.of(size);
             return this;
         }
         public V1SharedUpload build() { return new V1SharedUpload(path, fileName, userId, uploadedAt, size); }

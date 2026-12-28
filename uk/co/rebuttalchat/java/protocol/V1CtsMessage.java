@@ -8,6 +8,8 @@ public record V1CtsMessage(@Nullable String fileName, @Nullable String rawFile, 
         java.util.Objects.requireNonNull(roomId, "room_id");
         java.util.Objects.requireNonNull(message, "message");
     }
+    public @NonNull String requireFileName() { return java.util.Objects.requireNonNull(fileName, "file_name"); }
+    public @NonNull String requireRawFile() { return java.util.Objects.requireNonNull(rawFile, "raw_file"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {

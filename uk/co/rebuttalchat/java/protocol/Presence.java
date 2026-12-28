@@ -13,4 +13,6 @@ public record Presence<T>(State state, T value) {
     public boolean isAbsent() { return state == State.ABSENT; }
     public boolean isNull() { return state == State.NULL; }
     public boolean isValue() { return state == State.VALUE; }
+    public T orNull() { return value; }
+    public T requireValue() { if (state != State.VALUE) throw new IllegalStateException("Expected VALUE, got " + state); return value; }
 }

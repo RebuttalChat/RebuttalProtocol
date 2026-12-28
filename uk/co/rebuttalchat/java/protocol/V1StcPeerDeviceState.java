@@ -10,6 +10,7 @@ public record V1StcPeerDeviceState(@NonNull PeerId peerId, @NonNull Boolean webc
         java.util.Objects.requireNonNull(audio, "audio");
         java.util.Objects.requireNonNull(talking, "talking");
     }
+    public @NonNull String requireLivestream() { return java.util.Objects.requireNonNull(livestream, "livestream"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {

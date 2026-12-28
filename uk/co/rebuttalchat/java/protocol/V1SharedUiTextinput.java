@@ -19,6 +19,18 @@ public record V1SharedUiTextinput(@NonNull String id, @NonNull Presence<@NonNull
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable String placeholderOrNull() { return placeholder.orNull(); }
+    public @NonNull String requirePlaceholder() { return placeholder.requireValue(); }
+    public @Nullable String valueOrNull() { return value.orNull(); }
+    public @NonNull String requireValue() { return value.requireValue(); }
+    public @Nullable Boolean multilineOrNull() { return multiline.orNull(); }
+    public @NonNull Boolean requireMultiline() { return multiline.requireValue(); }
+    public @Nullable Boolean secretOrNull() { return secret.orNull(); }
+    public @NonNull Boolean requireSecret() { return secret.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -111,10 +123,18 @@ public record V1SharedUiTextinput(@NonNull String id, @NonNull Presence<@NonNull
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder placeholder(@NonNull Presence<@NonNull String> placeholder) {
             java.util.Objects.requireNonNull(placeholder, "placeholder");
             if (placeholder.isNull()) throw new IllegalArgumentException("placeholder cannot be null");
             this.placeholder = placeholder;
+            return this;
+        }
+        public Builder placeholder(@Nullable String placeholder) {
+            this.placeholder = placeholder == null ? Presence.absent() : Presence.of(placeholder);
             return this;
         }
         public Builder value(@NonNull Presence<@NonNull String> value) {
@@ -123,10 +143,18 @@ public record V1SharedUiTextinput(@NonNull String id, @NonNull Presence<@NonNull
             this.value = value;
             return this;
         }
+        public Builder value(@Nullable String value) {
+            this.value = value == null ? Presence.absent() : Presence.of(value);
+            return this;
+        }
         public Builder multiline(@NonNull Presence<@NonNull Boolean> multiline) {
             java.util.Objects.requireNonNull(multiline, "multiline");
             if (multiline.isNull()) throw new IllegalArgumentException("multiline cannot be null");
             this.multiline = multiline;
+            return this;
+        }
+        public Builder multiline(@Nullable Boolean multiline) {
+            this.multiline = multiline == null ? Presence.absent() : Presence.of(multiline);
             return this;
         }
         public Builder secret(@NonNull Presence<@NonNull Boolean> secret) {
@@ -135,10 +163,18 @@ public record V1SharedUiTextinput(@NonNull String id, @NonNull Presence<@NonNull
             this.secret = secret;
             return this;
         }
+        public Builder secret(@Nullable Boolean secret) {
+            this.secret = secret == null ? Presence.absent() : Presence.of(secret);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiTextinput build() { return new V1SharedUiTextinput(id, label, placeholder, value, multiline, secret, trigger); }

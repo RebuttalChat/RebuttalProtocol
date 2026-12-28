@@ -4,6 +4,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
 public record V1CtsSetInfiniteSignup(@Nullable String groupName) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public @NonNull String requireGroupName() { return java.util.Objects.requireNonNull(groupName, "group_name"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {

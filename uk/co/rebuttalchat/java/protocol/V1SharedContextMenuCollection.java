@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedContextMenuCollection(@NonNull java.util.List<@NonNull V1SharedContextMenu> user, @NonNull java.util.List<@NonNull V1SharedContextMenu> room, @NonNull java.util.List<@NonNull V1SharedContextMenu> textRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> voiceRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> message) {
+public record V1SharedContextMenuCollection(java.util.@NonNull List<@NonNull V1SharedContextMenu> user, java.util.@NonNull List<@NonNull V1SharedContextMenu> room, java.util.@NonNull List<@NonNull V1SharedContextMenu> textRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> voiceRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> message) {
     public V1SharedContextMenuCollection {
         java.util.Objects.requireNonNull(user, "user");
         java.util.Objects.requireNonNull(room, "room");
@@ -40,14 +40,14 @@ public record V1SharedContextMenuCollection(@NonNull java.util.List<@NonNull V1S
         java.util.List<@NonNull V1SharedContextMenu> message = ProtocolJson.requireList(obj, "message", (arr, i) -> V1SharedContextMenu.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1SharedContextMenuCollection(user, room, textRoom, voiceRoom, message);
     }
-    public static Builder builder(@NonNull java.util.List<@NonNull V1SharedContextMenu> user, @NonNull java.util.List<@NonNull V1SharedContextMenu> room, @NonNull java.util.List<@NonNull V1SharedContextMenu> textRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> voiceRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> message) { return new Builder(user, room, textRoom, voiceRoom, message); }
+    public static Builder builder(java.util.@NonNull List<@NonNull V1SharedContextMenu> user, java.util.@NonNull List<@NonNull V1SharedContextMenu> room, java.util.@NonNull List<@NonNull V1SharedContextMenu> textRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> voiceRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> message) { return new Builder(user, room, textRoom, voiceRoom, message); }
     public static final class Builder {
-        private @NonNull java.util.List<@NonNull V1SharedContextMenu> user;
-        private @NonNull java.util.List<@NonNull V1SharedContextMenu> room;
-        private @NonNull java.util.List<@NonNull V1SharedContextMenu> textRoom;
-        private @NonNull java.util.List<@NonNull V1SharedContextMenu> voiceRoom;
-        private @NonNull java.util.List<@NonNull V1SharedContextMenu> message;
-        private Builder(@NonNull java.util.List<@NonNull V1SharedContextMenu> user, @NonNull java.util.List<@NonNull V1SharedContextMenu> room, @NonNull java.util.List<@NonNull V1SharedContextMenu> textRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> voiceRoom, @NonNull java.util.List<@NonNull V1SharedContextMenu> message) {
+        private java.util.@NonNull List<@NonNull V1SharedContextMenu> user;
+        private java.util.@NonNull List<@NonNull V1SharedContextMenu> room;
+        private java.util.@NonNull List<@NonNull V1SharedContextMenu> textRoom;
+        private java.util.@NonNull List<@NonNull V1SharedContextMenu> voiceRoom;
+        private java.util.@NonNull List<@NonNull V1SharedContextMenu> message;
+        private Builder(java.util.@NonNull List<@NonNull V1SharedContextMenu> user, java.util.@NonNull List<@NonNull V1SharedContextMenu> room, java.util.@NonNull List<@NonNull V1SharedContextMenu> textRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> voiceRoom, java.util.@NonNull List<@NonNull V1SharedContextMenu> message) {
             this.user = java.util.Objects.requireNonNull(user, "user");
             this.room = java.util.Objects.requireNonNull(room, "room");
             this.textRoom = java.util.Objects.requireNonNull(textRoom, "text_room");

@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String title, @NonNull Presence<@NonNull Integer> width, @NonNull V1SharedUiNode body, @NonNull Presence<@NonNull java.util.List<@NonNull V1SharedUiButton>> actions) {
+public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String title, @NonNull Presence<@NonNull Integer> width, @NonNull V1SharedUiNode body, @NonNull Presence<java.util.@NonNull List<@NonNull V1SharedUiButton>> actions) {
     public V1SharedCustomWindow {
         java.util.Objects.requireNonNull(windowId, "window_id");
         java.util.Objects.requireNonNull(title, "title");
@@ -13,6 +13,10 @@ public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String tit
         java.util.Objects.requireNonNull(actions, "actions");
         if (actions.isNull()) throw new IllegalArgumentException("actions cannot be null");
     }
+    public @Nullable Integer widthOrNull() { return width.orNull(); }
+    public @NonNull Integer requireWidth() { return width.requireValue(); }
+    public java.util.@Nullable List<@NonNull V1SharedUiButton> actionsOrNull() { return actions.orNull(); }
+    public java.util.@NonNull List<@NonNull V1SharedUiButton> requireActions() { return actions.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -44,7 +48,7 @@ public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String tit
         ProtocolJson.requireKey(obj, "body");
         if (obj.isNull("body")) throw new ProtocolException("Unexpected null: body");
         V1SharedUiNode body = V1SharedUiNode.fromJson(ProtocolJson.requireObject(obj, "body"));
-        Presence<@NonNull java.util.List<@NonNull V1SharedUiButton>> actions;
+        Presence<java.util.@NonNull List<@NonNull V1SharedUiButton>> actions;
         if (!obj.has("actions")) {
             actions = Presence.absent();
         } else if (obj.isNull("actions")) {
@@ -60,7 +64,7 @@ public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String tit
         private @NonNull String title;
         private @NonNull Presence<@NonNull Integer> width = Presence.absent();
         private @NonNull V1SharedUiNode body;
-        private @NonNull Presence<@NonNull java.util.List<@NonNull V1SharedUiButton>> actions = Presence.absent();
+        private @NonNull Presence<java.util.@NonNull List<@NonNull V1SharedUiButton>> actions = Presence.absent();
         private Builder(@NonNull String windowId, @NonNull String title, @NonNull V1SharedUiNode body) {
             this.windowId = java.util.Objects.requireNonNull(windowId, "window_id");
             this.title = java.util.Objects.requireNonNull(title, "title");
@@ -72,10 +76,18 @@ public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String tit
             this.width = width;
             return this;
         }
-        public Builder actions(@NonNull Presence<@NonNull java.util.List<@NonNull V1SharedUiButton>> actions) {
+        public Builder width(@Nullable Integer width) {
+            this.width = width == null ? Presence.absent() : Presence.of(width);
+            return this;
+        }
+        public Builder actions(@NonNull Presence<java.util.@NonNull List<@NonNull V1SharedUiButton>> actions) {
             java.util.Objects.requireNonNull(actions, "actions");
             if (actions.isNull()) throw new IllegalArgumentException("actions cannot be null");
             this.actions = actions;
+            return this;
+        }
+        public Builder actions(java.util.@Nullable List<@NonNull V1SharedUiButton> actions) {
+            this.actions = actions == null ? Presence.absent() : Presence.of(actions);
             return this;
         }
         public V1SharedCustomWindow build() { return new V1SharedCustomWindow(windowId, title, width, body, actions); }

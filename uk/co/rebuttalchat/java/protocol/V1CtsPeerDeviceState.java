@@ -13,6 +13,14 @@ public record V1CtsPeerDeviceState(@NonNull Presence<@NonNull Boolean> webcam, @
         java.util.Objects.requireNonNull(talking, "talking");
         if (talking.isNull()) throw new IllegalArgumentException("talking cannot be null");
     }
+    public @Nullable Boolean webcamOrNull() { return webcam.orNull(); }
+    public @NonNull Boolean requireWebcam() { return webcam.requireValue(); }
+    public @Nullable Boolean audioOrNull() { return audio.orNull(); }
+    public @NonNull Boolean requireAudio() { return audio.requireValue(); }
+    public @Nullable String livestreamOrNull() { return livestream.orNull(); }
+    public @NonNull String requireLivestream() { return livestream.requireValue(); }
+    public @Nullable Boolean talkingOrNull() { return talking.orNull(); }
+    public @NonNull Boolean requireTalking() { return talking.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -78,10 +86,18 @@ public record V1CtsPeerDeviceState(@NonNull Presence<@NonNull Boolean> webcam, @
             this.webcam = webcam;
             return this;
         }
+        public Builder webcam(@Nullable Boolean webcam) {
+            this.webcam = webcam == null ? Presence.absent() : Presence.of(webcam);
+            return this;
+        }
         public Builder audio(@NonNull Presence<@NonNull Boolean> audio) {
             java.util.Objects.requireNonNull(audio, "audio");
             if (audio.isNull()) throw new IllegalArgumentException("audio cannot be null");
             this.audio = audio;
+            return this;
+        }
+        public Builder audio(@Nullable Boolean audio) {
+            this.audio = audio == null ? Presence.absent() : Presence.of(audio);
             return this;
         }
         public Builder livestream(@NonNull Presence<@Nullable String> livestream) {
@@ -89,10 +105,18 @@ public record V1CtsPeerDeviceState(@NonNull Presence<@NonNull Boolean> webcam, @
             this.livestream = livestream;
             return this;
         }
+        public Builder livestream(@Nullable String livestream) {
+            this.livestream = livestream == null ? Presence.nullValue() : Presence.of(livestream);
+            return this;
+        }
         public Builder talking(@NonNull Presence<@NonNull Boolean> talking) {
             java.util.Objects.requireNonNull(talking, "talking");
             if (talking.isNull()) throw new IllegalArgumentException("talking cannot be null");
             this.talking = talking;
+            return this;
+        }
+        public Builder talking(@Nullable Boolean talking) {
+            this.talking = talking == null ? Presence.absent() : Presence.of(talking);
             return this;
         }
         public V1CtsPeerDeviceState build() { return new V1CtsPeerDeviceState(webcam, audio, livestream, talking); }

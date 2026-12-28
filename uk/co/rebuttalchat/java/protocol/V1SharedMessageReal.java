@@ -3,13 +3,20 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedMessageReal(@NonNull RoomId roomId, @Nullable Integer idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, @NonNull java.util.List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) {
+public record V1SharedMessageReal(@NonNull RoomId roomId, @Nullable Long idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, java.util.@NonNull List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) {
     public V1SharedMessageReal {
         java.util.Objects.requireNonNull(roomId, "room_id");
         java.util.Objects.requireNonNull(text, "text");
         java.util.Objects.requireNonNull(tags, "tags");
         java.util.Objects.requireNonNull(userName, "user_name");
     }
+    public @NonNull Long requireIdx() { return java.util.Objects.requireNonNull(idx, "idx"); }
+    public @NonNull String requireImg() { return java.util.Objects.requireNonNull(img, "img"); }
+    public @NonNull String requireUrl() { return java.util.Objects.requireNonNull(url, "url"); }
+    public @NonNull Integer requireHeight() { return java.util.Objects.requireNonNull(height, "height"); }
+    public @NonNull Integer requireWidth() { return java.util.Objects.requireNonNull(width, "width"); }
+    public @NonNull UserId requireUserId() { return java.util.Objects.requireNonNull(userId, "user_id"); }
+    public @NonNull String requireType() { return java.util.Objects.requireNonNull(type, "type"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -31,7 +38,7 @@ public record V1SharedMessageReal(@NonNull RoomId roomId, @Nullable Integer idx,
         ProtocolJson.requireKey(obj, "room_id");
         if (obj.isNull("room_id")) throw new ProtocolException("Unexpected null: room_id");
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
-        ProtocolJson.requireKey(obj, "idx"); Integer idx = obj.isNull("idx") ? null : ProtocolJson.requireInt(obj, "idx");
+        ProtocolJson.requireKey(obj, "idx"); Long idx = obj.isNull("idx") ? null : ProtocolJson.requireLong(obj, "idx");
         ProtocolJson.requireKey(obj, "text");
         if (obj.isNull("text")) throw new ProtocolException("Unexpected null: text");
         String text = ProtocolJson.requireString(obj, "text");
@@ -49,20 +56,20 @@ public record V1SharedMessageReal(@NonNull RoomId roomId, @Nullable Integer idx,
         String userName = ProtocolJson.requireString(obj, "user_name");
         return new V1SharedMessageReal(roomId, idx, text, img, url, height, width, userId, tags, type, userName);
     }
-    public static Builder builder(@NonNull RoomId roomId, @Nullable Integer idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, @NonNull java.util.List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) { return new Builder(roomId, idx, text, img, url, height, width, userId, tags, type, userName); }
+    public static Builder builder(@NonNull RoomId roomId, @Nullable Long idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, java.util.@NonNull List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) { return new Builder(roomId, idx, text, img, url, height, width, userId, tags, type, userName); }
     public static final class Builder {
         private @NonNull RoomId roomId;
-        private @Nullable Integer idx;
+        private @Nullable Long idx;
         private @NonNull String text;
         private @Nullable String img;
         private @Nullable String url;
         private @Nullable Integer height;
         private @Nullable Integer width;
         private @Nullable UserId userId;
-        private @NonNull java.util.List<@NonNull UserId> tags;
+        private java.util.@NonNull List<@NonNull UserId> tags;
         private @Nullable String type;
         private @NonNull String userName;
-        private Builder(@NonNull RoomId roomId, @Nullable Integer idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, @NonNull java.util.List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) {
+        private Builder(@NonNull RoomId roomId, @Nullable Long idx, @NonNull String text, @Nullable String img, @Nullable String url, @Nullable Integer height, @Nullable Integer width, @Nullable UserId userId, java.util.@NonNull List<@NonNull UserId> tags, @Nullable String type, @NonNull String userName) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
             this.idx = idx;
             this.text = java.util.Objects.requireNonNull(text, "text");

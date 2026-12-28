@@ -9,6 +9,8 @@ public record V0StcLoginChallenge(@NonNull V0SharedLoginChallengeReason reason, 
         java.util.Objects.requireNonNull(message, "message");
         if (message.isNull()) throw new IllegalArgumentException("message cannot be null");
     }
+    public @Nullable String messageOrNull() { return message.orNull(); }
+    public @NonNull String requireMessage() { return message.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -44,6 +46,10 @@ public record V0StcLoginChallenge(@NonNull V0SharedLoginChallengeReason reason, 
             java.util.Objects.requireNonNull(message, "message");
             if (message.isNull()) throw new IllegalArgumentException("message cannot be null");
             this.message = message;
+            return this;
+        }
+        public Builder message(@Nullable String message) {
+            this.message = message == null ? Presence.absent() : Presence.of(message);
             return this;
         }
         public V0StcLoginChallenge build() { return new V0StcLoginChallenge(reason, message); }

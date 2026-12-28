@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx, @NonNull Presence<@NonNull String> text, @NonNull Presence<@NonNull String> img, @NonNull Presence<@NonNull String> url, @NonNull Presence<@NonNull Integer> width, @NonNull Presence<@NonNull Integer> height, @NonNull Presence<@NonNull UserId> userId, @NonNull Presence<@NonNull java.util.List<@NonNull UserId>> tags, @NonNull Presence<@NonNull String> type, @NonNull Presence<@NonNull String> userName) {
+public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Long idx, @NonNull Presence<@NonNull String> text, @NonNull Presence<@NonNull String> img, @NonNull Presence<@NonNull String> url, @NonNull Presence<@NonNull Integer> width, @NonNull Presence<@NonNull Integer> height, @NonNull Presence<@NonNull UserId> userId, @NonNull Presence<java.util.@NonNull List<@NonNull UserId>> tags, @NonNull Presence<@NonNull String> type, @NonNull Presence<@NonNull String> userName) {
     public V1SharedMessageUpdate {
         java.util.Objects.requireNonNull(roomId, "room_id");
         java.util.Objects.requireNonNull(idx, "idx");
@@ -26,6 +26,24 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
         java.util.Objects.requireNonNull(userName, "user_name");
         if (userName.isNull()) throw new IllegalArgumentException("user_name cannot be null");
     }
+    public @Nullable String textOrNull() { return text.orNull(); }
+    public @NonNull String requireText() { return text.requireValue(); }
+    public @Nullable String imgOrNull() { return img.orNull(); }
+    public @NonNull String requireImg() { return img.requireValue(); }
+    public @Nullable String urlOrNull() { return url.orNull(); }
+    public @NonNull String requireUrl() { return url.requireValue(); }
+    public @Nullable Integer widthOrNull() { return width.orNull(); }
+    public @NonNull Integer requireWidth() { return width.requireValue(); }
+    public @Nullable Integer heightOrNull() { return height.orNull(); }
+    public @NonNull Integer requireHeight() { return height.requireValue(); }
+    public @Nullable UserId userIdOrNull() { return userId.orNull(); }
+    public @NonNull UserId requireUserId() { return userId.requireValue(); }
+    public java.util.@Nullable List<@NonNull UserId> tagsOrNull() { return tags.orNull(); }
+    public java.util.@NonNull List<@NonNull UserId> requireTags() { return tags.requireValue(); }
+    public @Nullable String typeOrNull() { return type.orNull(); }
+    public @NonNull String requireType() { return type.requireValue(); }
+    public @Nullable String userNameOrNull() { return userName.orNull(); }
+    public @NonNull String requireUserName() { return userName.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -58,7 +76,7 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
         ProtocolJson.requireKey(obj, "idx");
         if (obj.isNull("idx")) throw new ProtocolException("Unexpected null: idx");
-        Integer idx = ProtocolJson.requireInt(obj, "idx");
+        Long idx = ProtocolJson.requireLong(obj, "idx");
         Presence<@NonNull String> text;
         if (!obj.has("text")) {
             text = Presence.absent();
@@ -107,7 +125,7 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
         } else {
             userId = Presence.of(UserId.of(ProtocolJson.requireUuid(obj, "user_id")));
         }
-        Presence<@NonNull java.util.List<@NonNull UserId>> tags;
+        Presence<java.util.@NonNull List<@NonNull UserId>> tags;
         if (!obj.has("tags")) {
             tags = Presence.absent();
         } else if (obj.isNull("tags")) {
@@ -133,20 +151,20 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
         }
         return new V1SharedMessageUpdate(roomId, idx, text, img, url, width, height, userId, tags, type, userName);
     }
-    public static Builder builder(@NonNull RoomId roomId, @NonNull Integer idx) { return new Builder(roomId, idx); }
+    public static Builder builder(@NonNull RoomId roomId, @NonNull Long idx) { return new Builder(roomId, idx); }
     public static final class Builder {
         private @NonNull RoomId roomId;
-        private @NonNull Integer idx;
+        private @NonNull Long idx;
         private @NonNull Presence<@NonNull String> text = Presence.absent();
         private @NonNull Presence<@NonNull String> img = Presence.absent();
         private @NonNull Presence<@NonNull String> url = Presence.absent();
         private @NonNull Presence<@NonNull Integer> width = Presence.absent();
         private @NonNull Presence<@NonNull Integer> height = Presence.absent();
         private @NonNull Presence<@NonNull UserId> userId = Presence.absent();
-        private @NonNull Presence<@NonNull java.util.List<@NonNull UserId>> tags = Presence.absent();
+        private @NonNull Presence<java.util.@NonNull List<@NonNull UserId>> tags = Presence.absent();
         private @NonNull Presence<@NonNull String> type = Presence.absent();
         private @NonNull Presence<@NonNull String> userName = Presence.absent();
-        private Builder(@NonNull RoomId roomId, @NonNull Integer idx) {
+        private Builder(@NonNull RoomId roomId, @NonNull Long idx) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
             this.idx = java.util.Objects.requireNonNull(idx, "idx");
         }
@@ -156,10 +174,18 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
             this.text = text;
             return this;
         }
+        public Builder text(@Nullable String text) {
+            this.text = text == null ? Presence.absent() : Presence.of(text);
+            return this;
+        }
         public Builder img(@NonNull Presence<@NonNull String> img) {
             java.util.Objects.requireNonNull(img, "img");
             if (img.isNull()) throw new IllegalArgumentException("img cannot be null");
             this.img = img;
+            return this;
+        }
+        public Builder img(@Nullable String img) {
+            this.img = img == null ? Presence.absent() : Presence.of(img);
             return this;
         }
         public Builder url(@NonNull Presence<@NonNull String> url) {
@@ -168,10 +194,18 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
             this.url = url;
             return this;
         }
+        public Builder url(@Nullable String url) {
+            this.url = url == null ? Presence.absent() : Presence.of(url);
+            return this;
+        }
         public Builder width(@NonNull Presence<@NonNull Integer> width) {
             java.util.Objects.requireNonNull(width, "width");
             if (width.isNull()) throw new IllegalArgumentException("width cannot be null");
             this.width = width;
+            return this;
+        }
+        public Builder width(@Nullable Integer width) {
+            this.width = width == null ? Presence.absent() : Presence.of(width);
             return this;
         }
         public Builder height(@NonNull Presence<@NonNull Integer> height) {
@@ -180,16 +214,28 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
             this.height = height;
             return this;
         }
+        public Builder height(@Nullable Integer height) {
+            this.height = height == null ? Presence.absent() : Presence.of(height);
+            return this;
+        }
         public Builder userId(@NonNull Presence<@NonNull UserId> userId) {
             java.util.Objects.requireNonNull(userId, "user_id");
             if (userId.isNull()) throw new IllegalArgumentException("user_id cannot be null");
             this.userId = userId;
             return this;
         }
-        public Builder tags(@NonNull Presence<@NonNull java.util.List<@NonNull UserId>> tags) {
+        public Builder userId(@Nullable UserId userId) {
+            this.userId = userId == null ? Presence.absent() : Presence.of(userId);
+            return this;
+        }
+        public Builder tags(@NonNull Presence<java.util.@NonNull List<@NonNull UserId>> tags) {
             java.util.Objects.requireNonNull(tags, "tags");
             if (tags.isNull()) throw new IllegalArgumentException("tags cannot be null");
             this.tags = tags;
+            return this;
+        }
+        public Builder tags(java.util.@Nullable List<@NonNull UserId> tags) {
+            this.tags = tags == null ? Presence.absent() : Presence.of(tags);
             return this;
         }
         public Builder type(@NonNull Presence<@NonNull String> type) {
@@ -198,10 +244,18 @@ public record V1SharedMessageUpdate(@NonNull RoomId roomId, @NonNull Integer idx
             this.type = type;
             return this;
         }
+        public Builder type(@Nullable String type) {
+            this.type = type == null ? Presence.absent() : Presence.of(type);
+            return this;
+        }
         public Builder userName(@NonNull Presence<@NonNull String> userName) {
             java.util.Objects.requireNonNull(userName, "user_name");
             if (userName.isNull()) throw new IllegalArgumentException("user_name cannot be null");
             this.userName = userName;
+            return this;
+        }
+        public Builder userName(@Nullable String userName) {
+            this.userName = userName == null ? Presence.absent() : Presence.of(userName);
             return this;
         }
         public V1SharedMessageUpdate build() { return new V1SharedMessageUpdate(roomId, idx, text, img, url, width, height, userId, tags, type, userName); }

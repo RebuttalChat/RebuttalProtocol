@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsUpdateGroup(@NonNull String groupName, @NonNull java.util.List<@NonNull V1SharedGroupChange> changes) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsUpdateGroup(@NonNull String groupName, java.util.@NonNull List<@NonNull V1SharedGroupChange> changes) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
     public V1CtsUpdateGroup {
         java.util.Objects.requireNonNull(groupName, "group_name");
         java.util.Objects.requireNonNull(changes, "changes");
@@ -26,11 +26,11 @@ public record V1CtsUpdateGroup(@NonNull String groupName, @NonNull java.util.Lis
         java.util.List<@NonNull V1SharedGroupChange> changes = ProtocolJson.requireList(obj, "changes", (arr, i) -> V1SharedGroupChange.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1CtsUpdateGroup(groupName, changes);
     }
-    public static Builder builder(@NonNull String groupName, @NonNull java.util.List<@NonNull V1SharedGroupChange> changes) { return new Builder(groupName, changes); }
+    public static Builder builder(@NonNull String groupName, java.util.@NonNull List<@NonNull V1SharedGroupChange> changes) { return new Builder(groupName, changes); }
     public static final class Builder {
         private @NonNull String groupName;
-        private @NonNull java.util.List<@NonNull V1SharedGroupChange> changes;
-        private Builder(@NonNull String groupName, @NonNull java.util.List<@NonNull V1SharedGroupChange> changes) {
+        private java.util.@NonNull List<@NonNull V1SharedGroupChange> changes;
+        private Builder(@NonNull String groupName, java.util.@NonNull List<@NonNull V1SharedGroupChange> changes) {
             this.groupName = java.util.Objects.requireNonNull(groupName, "group_name");
             this.changes = java.util.Objects.requireNonNull(changes, "changes");
         }

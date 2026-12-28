@@ -4,6 +4,8 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
 public record V1CtsSetExternalAddress(@Nullable String externalDomain, @Nullable Integer externalPort) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public @NonNull String requireExternalDomain() { return java.util.Objects.requireNonNull(externalDomain, "external_domain"); }
+    public @NonNull Integer requireExternalPort() { return java.util.Objects.requireNonNull(externalPort, "external_port"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {

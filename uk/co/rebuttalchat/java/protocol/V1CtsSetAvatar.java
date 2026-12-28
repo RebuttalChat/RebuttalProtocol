@@ -4,6 +4,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
 public record V1CtsSetAvatar(@Nullable String path) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public @NonNull String requirePath() { return java.util.Objects.requireNonNull(path, "path"); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {

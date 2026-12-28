@@ -12,6 +12,10 @@ public record V1SharedUiButtonNode(@NonNull String id, @NonNull String label, @N
         java.util.Objects.requireNonNull(closeWindow, "close_window");
         if (closeWindow.isNull()) throw new IllegalArgumentException("close_window cannot be null");
     }
+    public @Nullable V1SharedUiButtonStyle styleOrNull() { return style.orNull(); }
+    public @NonNull V1SharedUiButtonStyle requireStyle() { return style.requireValue(); }
+    public @Nullable Boolean closeWindowOrNull() { return closeWindow.orNull(); }
+    public @NonNull Boolean requireCloseWindow() { return closeWindow.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -66,10 +70,18 @@ public record V1SharedUiButtonNode(@NonNull String id, @NonNull String label, @N
             this.style = style;
             return this;
         }
+        public Builder style(@Nullable V1SharedUiButtonStyle style) {
+            this.style = style == null ? Presence.absent() : Presence.of(style);
+            return this;
+        }
         public Builder closeWindow(@NonNull Presence<@NonNull Boolean> closeWindow) {
             java.util.Objects.requireNonNull(closeWindow, "close_window");
             if (closeWindow.isNull()) throw new IllegalArgumentException("close_window cannot be null");
             this.closeWindow = closeWindow;
+            return this;
+        }
+        public Builder closeWindow(@Nullable Boolean closeWindow) {
+            this.closeWindow = closeWindow == null ? Presence.absent() : Presence.of(closeWindow);
             return this;
         }
         public V1SharedUiButtonNode build() { return new V1SharedUiButtonNode(id, label, style, closeWindow); }

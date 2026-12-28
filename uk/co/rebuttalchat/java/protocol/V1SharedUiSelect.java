@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull String> label, @NonNull Presence<@NonNull String> value, @NonNull java.util.List<@NonNull V1SharedUiSelectOption> options, @NonNull Presence<@NonNull V1SharedUiTrigger> trigger) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
+public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull String> label, @NonNull Presence<@NonNull String> value, java.util.@NonNull List<@NonNull V1SharedUiSelectOption> options, @NonNull Presence<@NonNull V1SharedUiTrigger> trigger) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
     public V1SharedUiSelect {
         java.util.Objects.requireNonNull(id, "id");
         java.util.Objects.requireNonNull(label, "label");
@@ -14,6 +14,12 @@ public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull St
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable String valueOrNull() { return value.orNull(); }
+    public @NonNull String requireValue() { return value.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -62,14 +68,14 @@ public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull St
         }
         return new V1SharedUiSelect(id, label, value, options, trigger);
     }
-    public static Builder builder(@NonNull String id, @NonNull java.util.List<@NonNull V1SharedUiSelectOption> options) { return new Builder(id, options); }
+    public static Builder builder(@NonNull String id, java.util.@NonNull List<@NonNull V1SharedUiSelectOption> options) { return new Builder(id, options); }
     public static final class Builder {
         private @NonNull String id;
         private @NonNull Presence<@NonNull String> label = Presence.absent();
         private @NonNull Presence<@NonNull String> value = Presence.absent();
-        private @NonNull java.util.List<@NonNull V1SharedUiSelectOption> options;
+        private java.util.@NonNull List<@NonNull V1SharedUiSelectOption> options;
         private @NonNull Presence<@NonNull V1SharedUiTrigger> trigger = Presence.absent();
-        private Builder(@NonNull String id, @NonNull java.util.List<@NonNull V1SharedUiSelectOption> options) {
+        private Builder(@NonNull String id, java.util.@NonNull List<@NonNull V1SharedUiSelectOption> options) {
             this.id = java.util.Objects.requireNonNull(id, "id");
             this.options = java.util.Objects.requireNonNull(options, "options");
         }
@@ -79,16 +85,28 @@ public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull St
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder value(@NonNull Presence<@NonNull String> value) {
             java.util.Objects.requireNonNull(value, "value");
             if (value.isNull()) throw new IllegalArgumentException("value cannot be null");
             this.value = value;
             return this;
         }
+        public Builder value(@Nullable String value) {
+            this.value = value == null ? Presence.absent() : Presence.of(value);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiSelect build() { return new V1SharedUiSelect(id, label, value, options, trigger); }

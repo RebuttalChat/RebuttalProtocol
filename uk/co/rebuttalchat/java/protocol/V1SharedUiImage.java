@@ -11,6 +11,10 @@ public record V1SharedUiImage(@NonNull String url, @NonNull Presence<@NonNull In
         java.util.Objects.requireNonNull(height, "height");
         if (height.isNull()) throw new IllegalArgumentException("height cannot be null");
     }
+    public @Nullable Integer widthOrNull() { return width.orNull(); }
+    public @NonNull Integer requireWidth() { return width.requireValue(); }
+    public @Nullable Integer heightOrNull() { return height.orNull(); }
+    public @NonNull Integer requireHeight() { return height.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -59,10 +63,18 @@ public record V1SharedUiImage(@NonNull String url, @NonNull Presence<@NonNull In
             this.width = width;
             return this;
         }
+        public Builder width(@Nullable Integer width) {
+            this.width = width == null ? Presence.absent() : Presence.of(width);
+            return this;
+        }
         public Builder height(@NonNull Presence<@NonNull Integer> height) {
             java.util.Objects.requireNonNull(height, "height");
             if (height.isNull()) throw new IllegalArgumentException("height cannot be null");
             this.height = height;
+            return this;
+        }
+        public Builder height(@Nullable Integer height) {
+            this.height = height == null ? Presence.absent() : Presence.of(height);
             return this;
         }
         public V1SharedUiImage build() { return new V1SharedUiImage(url, width, height); }

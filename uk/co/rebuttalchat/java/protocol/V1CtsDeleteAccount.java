@@ -9,6 +9,8 @@ public record V1CtsDeleteAccount(@NonNull String password, @NonNull Presence<@No
         java.util.Objects.requireNonNull(code, "code");
         if (code.isNull()) throw new IllegalArgumentException("code cannot be null");
     }
+    public @Nullable String codeOrNull() { return code.orNull(); }
+    public @NonNull String requireCode() { return code.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -44,6 +46,10 @@ public record V1CtsDeleteAccount(@NonNull String password, @NonNull Presence<@No
             java.util.Objects.requireNonNull(code, "code");
             if (code.isNull()) throw new IllegalArgumentException("code cannot be null");
             this.code = code;
+            return this;
+        }
+        public Builder code(@Nullable String code) {
+            this.code = code == null ? Presence.absent() : Presence.of(code);
             return this;
         }
         public V1CtsDeleteAccount build() { return new V1CtsDeleteAccount(password, code); }

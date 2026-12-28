@@ -13,6 +13,10 @@ public record V1SharedUiToggle(@NonNull String id, @NonNull String label, @NonNu
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String descriptionOrNull() { return description.orNull(); }
+    public @NonNull String requireDescription() { return description.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -73,10 +77,18 @@ public record V1SharedUiToggle(@NonNull String id, @NonNull String label, @NonNu
             this.description = description;
             return this;
         }
+        public Builder description(@Nullable String description) {
+            this.description = description == null ? Presence.absent() : Presence.of(description);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiToggle build() { return new V1SharedUiToggle(id, label, description, value, trigger); }

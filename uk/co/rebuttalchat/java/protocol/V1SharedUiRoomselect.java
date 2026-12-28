@@ -17,6 +17,16 @@ public record V1SharedUiRoomselect(@NonNull String id, @NonNull Presence<@NonNul
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable RoomId valueOrNull() { return value.orNull(); }
+    public @NonNull RoomId requireValue() { return value.requireValue(); }
+    public @Nullable V1SharedRoomFilter roomTypeOrNull() { return roomType.orNull(); }
+    public @NonNull V1SharedRoomFilter requireRoomType() { return roomType.requireValue(); }
+    public @Nullable Boolean allowNoneOrNull() { return allowNone.orNull(); }
+    public @NonNull Boolean requireAllowNone() { return allowNone.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -98,10 +108,18 @@ public record V1SharedUiRoomselect(@NonNull String id, @NonNull Presence<@NonNul
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder value(@NonNull Presence<@NonNull RoomId> value) {
             java.util.Objects.requireNonNull(value, "value");
             if (value.isNull()) throw new IllegalArgumentException("value cannot be null");
             this.value = value;
+            return this;
+        }
+        public Builder value(@Nullable RoomId value) {
+            this.value = value == null ? Presence.absent() : Presence.of(value);
             return this;
         }
         public Builder roomType(@NonNull Presence<@NonNull V1SharedRoomFilter> roomType) {
@@ -110,16 +128,28 @@ public record V1SharedUiRoomselect(@NonNull String id, @NonNull Presence<@NonNul
             this.roomType = roomType;
             return this;
         }
+        public Builder roomType(@Nullable V1SharedRoomFilter roomType) {
+            this.roomType = roomType == null ? Presence.absent() : Presence.of(roomType);
+            return this;
+        }
         public Builder allowNone(@NonNull Presence<@NonNull Boolean> allowNone) {
             java.util.Objects.requireNonNull(allowNone, "allow_none");
             if (allowNone.isNull()) throw new IllegalArgumentException("allow_none cannot be null");
             this.allowNone = allowNone;
             return this;
         }
+        public Builder allowNone(@Nullable Boolean allowNone) {
+            this.allowNone = allowNone == null ? Presence.absent() : Presence.of(allowNone);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiRoomselect build() { return new V1SharedUiRoomselect(id, label, value, roomType, allowNone, trigger); }

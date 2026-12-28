@@ -18,6 +18,14 @@ public record V1SharedUiSlider(@NonNull String id, @NonNull Presence<@NonNull St
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable Double stepOrNull() { return step.orNull(); }
+    public @NonNull Double requireStep() { return step.requireValue(); }
+    public @Nullable Boolean showValueOrNull() { return showValue.orNull(); }
+    public @NonNull Boolean requireShowValue() { return showValue.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -106,10 +114,18 @@ public record V1SharedUiSlider(@NonNull String id, @NonNull Presence<@NonNull St
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder step(@NonNull Presence<@NonNull Double> step) {
             java.util.Objects.requireNonNull(step, "step");
             if (step.isNull()) throw new IllegalArgumentException("step cannot be null");
             this.step = step;
+            return this;
+        }
+        public Builder step(@Nullable Double step) {
+            this.step = step == null ? Presence.absent() : Presence.of(step);
             return this;
         }
         public Builder showValue(@NonNull Presence<@NonNull Boolean> showValue) {
@@ -118,10 +134,18 @@ public record V1SharedUiSlider(@NonNull String id, @NonNull Presence<@NonNull St
             this.showValue = showValue;
             return this;
         }
+        public Builder showValue(@Nullable Boolean showValue) {
+            this.showValue = showValue == null ? Presence.absent() : Presence.of(showValue);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiSlider build() { return new V1SharedUiSlider(id, label, value, min, max, step, showValue, trigger); }

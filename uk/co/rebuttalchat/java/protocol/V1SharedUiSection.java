@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNull Presence<@NonNull String> description, @NonNull java.util.List<@NonNull V1SharedUiNode> children) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
+public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNull Presence<@NonNull String> description, java.util.@NonNull List<@NonNull V1SharedUiNode> children) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
     public V1SharedUiSection {
         java.util.Objects.requireNonNull(title, "title");
         if (title.isNull()) throw new IllegalArgumentException("title cannot be null");
@@ -11,6 +11,10 @@ public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNu
         if (description.isNull()) throw new IllegalArgumentException("description cannot be null");
         java.util.Objects.requireNonNull(children, "children");
     }
+    public @Nullable String titleOrNull() { return title.orNull(); }
+    public @NonNull String requireTitle() { return title.requireValue(); }
+    public @Nullable String descriptionOrNull() { return description.orNull(); }
+    public @NonNull String requireDescription() { return description.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -45,12 +49,12 @@ public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNu
         java.util.List<@NonNull V1SharedUiNode> children = ProtocolJson.requireList(obj, "children", (arr, i) -> V1SharedUiNode.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1SharedUiSection(title, description, children);
     }
-    public static Builder builder(@NonNull java.util.List<@NonNull V1SharedUiNode> children) { return new Builder(children); }
+    public static Builder builder(java.util.@NonNull List<@NonNull V1SharedUiNode> children) { return new Builder(children); }
     public static final class Builder {
         private @NonNull Presence<@NonNull String> title = Presence.absent();
         private @NonNull Presence<@NonNull String> description = Presence.absent();
-        private @NonNull java.util.List<@NonNull V1SharedUiNode> children;
-        private Builder(@NonNull java.util.List<@NonNull V1SharedUiNode> children) {
+        private java.util.@NonNull List<@NonNull V1SharedUiNode> children;
+        private Builder(java.util.@NonNull List<@NonNull V1SharedUiNode> children) {
             this.children = java.util.Objects.requireNonNull(children, "children");
         }
         public Builder title(@NonNull Presence<@NonNull String> title) {
@@ -59,10 +63,18 @@ public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNu
             this.title = title;
             return this;
         }
+        public Builder title(@Nullable String title) {
+            this.title = title == null ? Presence.absent() : Presence.of(title);
+            return this;
+        }
         public Builder description(@NonNull Presence<@NonNull String> description) {
             java.util.Objects.requireNonNull(description, "description");
             if (description.isNull()) throw new IllegalArgumentException("description cannot be null");
             this.description = description;
+            return this;
+        }
+        public Builder description(@Nullable String description) {
+            this.description = description == null ? Presence.absent() : Presence.of(description);
             return this;
         }
         public V1SharedUiSection build() { return new V1SharedUiSection(title, description, children); }

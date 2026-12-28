@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedRoom(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull Integer position) {
+public record V1SharedRoom(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull Integer position) {
     public V1SharedRoom {
         java.util.Objects.requireNonNull(id, "id");
         java.util.Objects.requireNonNull(type, "type");
@@ -40,14 +40,14 @@ public record V1SharedRoom(@NonNull RoomId id, @NonNull V1SharedRoomType type, @
         Integer position = ProtocolJson.requireInt(obj, "position");
         return new V1SharedRoom(id, type, name, peers, position);
     }
-    public static Builder builder(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull Integer position) { return new Builder(id, type, name, peers, position); }
+    public static Builder builder(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull Integer position) { return new Builder(id, type, name, peers, position); }
     public static final class Builder {
         private @NonNull RoomId id;
         private @NonNull V1SharedRoomType type;
         private @NonNull String name;
-        private @NonNull java.util.List<@NonNull PeerId> peers;
+        private java.util.@NonNull List<@NonNull PeerId> peers;
         private @NonNull Integer position;
-        private Builder(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull Integer position) {
+        private Builder(@NonNull RoomId id, @NonNull V1SharedRoomType type, @NonNull String name, java.util.@NonNull List<@NonNull PeerId> peers, @NonNull Integer position) {
             this.id = java.util.Objects.requireNonNull(id, "id");
             this.type = java.util.Objects.requireNonNull(type, "type");
             this.name = java.util.Objects.requireNonNull(name, "name");

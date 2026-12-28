@@ -14,6 +14,12 @@ public record V1SharedUiColor(@NonNull String id, @NonNull Presence<@NonNull Str
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable Boolean allowAlphaOrNull() { return allowAlpha.orNull(); }
+    public @NonNull Boolean requireAllowAlpha() { return allowAlpha.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -79,16 +85,28 @@ public record V1SharedUiColor(@NonNull String id, @NonNull Presence<@NonNull Str
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder allowAlpha(@NonNull Presence<@NonNull Boolean> allowAlpha) {
             java.util.Objects.requireNonNull(allowAlpha, "allow_alpha");
             if (allowAlpha.isNull()) throw new IllegalArgumentException("allow_alpha cannot be null");
             this.allowAlpha = allowAlpha;
             return this;
         }
+        public Builder allowAlpha(@Nullable Boolean allowAlpha) {
+            this.allowAlpha = allowAlpha == null ? Presence.absent() : Presence.of(allowAlpha);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiColor build() { return new V1SharedUiColor(id, label, value, allowAlpha, trigger); }

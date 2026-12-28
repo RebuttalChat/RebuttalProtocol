@@ -9,6 +9,8 @@ public record V1CtsDeleteUpload(@NonNull String path, @NonNull Presence<@NonNull
         java.util.Objects.requireNonNull(userId, "user_id");
         if (userId.isNull()) throw new IllegalArgumentException("user_id cannot be null");
     }
+    public @Nullable UserId userIdOrNull() { return userId.orNull(); }
+    public @NonNull UserId requireUserId() { return userId.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -44,6 +46,10 @@ public record V1CtsDeleteUpload(@NonNull String path, @NonNull Presence<@NonNull
             java.util.Objects.requireNonNull(userId, "user_id");
             if (userId.isNull()) throw new IllegalArgumentException("user_id cannot be null");
             this.userId = userId;
+            return this;
+        }
+        public Builder userId(@Nullable UserId userId) {
+            this.userId = userId == null ? Presence.absent() : Presence.of(userId);
             return this;
         }
         public V1CtsDeleteUpload build() { return new V1CtsDeleteUpload(path, userId); }

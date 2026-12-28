@@ -15,6 +15,14 @@ public record V1SharedUiUserselect(@NonNull String id, @NonNull Presence<@NonNul
         java.util.Objects.requireNonNull(trigger, "trigger");
         if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
     }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable UserId valueOrNull() { return value.orNull(); }
+    public @NonNull UserId requireValue() { return value.requireValue(); }
+    public @Nullable Boolean allowNoneOrNull() { return allowNone.orNull(); }
+    public @NonNull Boolean requireAllowNone() { return allowNone.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -85,10 +93,18 @@ public record V1SharedUiUserselect(@NonNull String id, @NonNull Presence<@NonNul
             this.label = label;
             return this;
         }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
         public Builder value(@NonNull Presence<@NonNull UserId> value) {
             java.util.Objects.requireNonNull(value, "value");
             if (value.isNull()) throw new IllegalArgumentException("value cannot be null");
             this.value = value;
+            return this;
+        }
+        public Builder value(@Nullable UserId value) {
+            this.value = value == null ? Presence.absent() : Presence.of(value);
             return this;
         }
         public Builder allowNone(@NonNull Presence<@NonNull Boolean> allowNone) {
@@ -97,10 +113,18 @@ public record V1SharedUiUserselect(@NonNull String id, @NonNull Presence<@NonNul
             this.allowNone = allowNone;
             return this;
         }
+        public Builder allowNone(@Nullable Boolean allowNone) {
+            this.allowNone = allowNone == null ? Presence.absent() : Presence.of(allowNone);
+            return this;
+        }
         public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
             java.util.Objects.requireNonNull(trigger, "trigger");
             if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
             this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
             return this;
         }
         public V1SharedUiUserselect build() { return new V1SharedUiUserselect(id, label, value, allowNone, trigger); }

@@ -10,6 +10,10 @@ public record V1SharedGroupChange(@NonNull Presence<@NonNull String> add, @NonNu
         java.util.Objects.requireNonNull(remove, "remove");
         if (remove.isNull()) throw new IllegalArgumentException("remove cannot be null");
     }
+    public @Nullable String addOrNull() { return add.orNull(); }
+    public @NonNull String requireAdd() { return add.requireValue(); }
+    public @Nullable String removeOrNull() { return remove.orNull(); }
+    public @NonNull String requireRemove() { return remove.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -52,10 +56,18 @@ public record V1SharedGroupChange(@NonNull Presence<@NonNull String> add, @NonNu
             this.add = add;
             return this;
         }
+        public Builder add(@Nullable String add) {
+            this.add = add == null ? Presence.absent() : Presence.of(add);
+            return this;
+        }
         public Builder remove(@NonNull Presence<@NonNull String> remove) {
             java.util.Objects.requireNonNull(remove, "remove");
             if (remove.isNull()) throw new IllegalArgumentException("remove cannot be null");
             this.remove = remove;
+            return this;
+        }
+        public Builder remove(@Nullable String remove) {
+            this.remove = remove == null ? Presence.absent() : Presence.of(remove);
             return this;
         }
         public V1SharedGroupChange build() { return new V1SharedGroupChange(add, remove); }

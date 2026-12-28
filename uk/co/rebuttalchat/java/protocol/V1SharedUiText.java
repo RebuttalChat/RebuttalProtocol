@@ -9,6 +9,8 @@ public record V1SharedUiText(@NonNull String content, @NonNull Presence<@NonNull
         java.util.Objects.requireNonNull(style, "style");
         if (style.isNull()) throw new IllegalArgumentException("style cannot be null");
     }
+    public @Nullable V1SharedUiTextStyle styleOrNull() { return style.orNull(); }
+    public @NonNull V1SharedUiTextStyle requireStyle() { return style.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -44,6 +46,10 @@ public record V1SharedUiText(@NonNull String content, @NonNull Presence<@NonNull
             java.util.Objects.requireNonNull(style, "style");
             if (style.isNull()) throw new IllegalArgumentException("style cannot be null");
             this.style = style;
+            return this;
+        }
+        public Builder style(@Nullable V1SharedUiTextStyle style) {
+            this.style = style == null ? Presence.absent() : Presence.of(style);
             return this;
         }
         public V1SharedUiText build() { return new V1SharedUiText(content, style); }

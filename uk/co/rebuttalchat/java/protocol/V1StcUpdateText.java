@@ -3,7 +3,7 @@ import uk.co.rebuttalchat.java.protocol.ProtocolJson;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1StcUpdateText(@NonNull RoomId roomId, @NonNull Integer segment, @NonNull java.util.List<@NonNull V1SharedMessageReal> messages) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcUpdateText(@NonNull RoomId roomId, @NonNull Long segment, java.util.@NonNull List<@NonNull V1SharedMessageReal> messages) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
     public V1StcUpdateText {
         java.util.Objects.requireNonNull(roomId, "room_id");
         java.util.Objects.requireNonNull(segment, "segment");
@@ -25,18 +25,18 @@ public record V1StcUpdateText(@NonNull RoomId roomId, @NonNull Integer segment, 
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
         ProtocolJson.requireKey(obj, "segment");
         if (obj.isNull("segment")) throw new ProtocolException("Unexpected null: segment");
-        Integer segment = ProtocolJson.requireInt(obj, "segment");
+        Long segment = ProtocolJson.requireLong(obj, "segment");
         ProtocolJson.requireKey(obj, "messages");
         if (obj.isNull("messages")) throw new ProtocolException("Unexpected null: messages");
         java.util.List<@NonNull V1SharedMessageReal> messages = ProtocolJson.requireList(obj, "messages", (arr, i) -> V1SharedMessageReal.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1StcUpdateText(roomId, segment, messages);
     }
-    public static Builder builder(@NonNull RoomId roomId, @NonNull Integer segment, @NonNull java.util.List<@NonNull V1SharedMessageReal> messages) { return new Builder(roomId, segment, messages); }
+    public static Builder builder(@NonNull RoomId roomId, @NonNull Long segment, java.util.@NonNull List<@NonNull V1SharedMessageReal> messages) { return new Builder(roomId, segment, messages); }
     public static final class Builder {
         private @NonNull RoomId roomId;
-        private @NonNull Integer segment;
-        private @NonNull java.util.List<@NonNull V1SharedMessageReal> messages;
-        private Builder(@NonNull RoomId roomId, @NonNull Integer segment, @NonNull java.util.List<@NonNull V1SharedMessageReal> messages) {
+        private @NonNull Long segment;
+        private java.util.@NonNull List<@NonNull V1SharedMessageReal> messages;
+        private Builder(@NonNull RoomId roomId, @NonNull Long segment, java.util.@NonNull List<@NonNull V1SharedMessageReal> messages) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
             this.segment = java.util.Objects.requireNonNull(segment, "segment");
             this.messages = java.util.Objects.requireNonNull(messages, "messages");
