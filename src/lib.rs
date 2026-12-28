@@ -115,68 +115,61 @@ pub mod v1 {
     use super::v0::*;
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_shared_message_reference {
+        pub room_id: RoomUUID,
+        pub idx: i64,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_message_ephemeral {
-        #[serde(default)]
-        pub url: Option<String>,
         pub text: String,
+        pub url: Vec<String>,
         pub tags: Vec<UserUUID>,
+        pub attachment: Vec<String>,
+        pub reply: Vec<v1_shared_message_reference>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_message_real {
-        pub room_id: RoomUUID,
-        #[serde(default)]
-        pub idx: Option<i64>,
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
         pub text: String,
-        #[serde(default)]
-        pub img: Option<String>,
-        #[serde(default)]
-        pub url: Option<String>,
-        #[serde(default)]
-        pub height: Option<i64>,
-        #[serde(default)]
-        pub width: Option<i64>,
+        pub url: Vec<String>,
         #[serde(default)]
         pub user_id: Option<UserUUID>,
         pub tags: Vec<UserUUID>,
+        pub attachment: Vec<v1_shared_upload>,
+        pub reply: Vec<v1_shared_message_reference>,
+        pub reacts: v1_shared_reacts,
         #[serde(rename = "type")]
         #[serde(default)]
         pub r#type: Option<String>,
         pub user_name: String,
+        pub img: String,
+        pub created_at: f64,
+        #[serde(default)]
+        pub edited_at: Option<f64>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_message_update {
-        pub room_id: RoomUUID,
-        pub idx: i64,
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub text: Option<String>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub img: Option<String>,
-        #[serde(default)]
-        #[serde(skip_serializing_if = "Option::is_none")]
-        pub url: Option<String>,
-        #[serde(default)]
-        #[serde(skip_serializing_if = "Option::is_none")]
-        pub width: Option<i64>,
-        #[serde(default)]
-        #[serde(skip_serializing_if = "Option::is_none")]
-        pub height: Option<i64>,
-        #[serde(default)]
-        #[serde(skip_serializing_if = "Option::is_none")]
-        pub user_id: Option<UserUUID>,
+        pub url: Option<Vec<String>>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub tags: Option<Vec<UserUUID>>,
-        #[serde(rename = "type")]
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub r#type: Option<String>,
+        pub attachment: Option<Vec<String>>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub user_name: Option<String>,
+        pub reply: Option<Vec<v1_shared_message_reference>>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -197,6 +190,10 @@ pub mod v1 {
         pub name: String,
         pub peers: Vec<PeerUUID>,
         pub position: i64,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub owner: Option<UserUUID>,
+        pub members: Vec<UserUUID>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -220,17 +217,25 @@ pub mod v1 {
         #[serde(skip_serializing_if = "Option::is_none")]
         pub avatar: Option<String>,
         pub hidden: bool,
+        pub public_seen: bool,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_upload {
         pub path: String,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub thumbnail: Option<String>,
+        pub mime_type: String,
         pub file_name: String,
         pub user_id: UserUUID,
         pub uploaded_at: i64,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub size: Option<i64>,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub duration: Option<f64>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -243,9 +248,10 @@ pub mod v1 {
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_shared_context_menu_collection {
         pub user: Vec<v1_shared_context_menu>,
-        pub room: Vec<v1_shared_context_menu>,
         pub text_room: Vec<v1_shared_context_menu>,
         pub voice_room: Vec<v1_shared_context_menu>,
+        pub private_text_room: Vec<v1_shared_context_menu>,
+        pub private_voice_room: Vec<v1_shared_context_menu>,
         pub message: Vec<v1_shared_context_menu>,
     }
 
@@ -531,6 +537,8 @@ pub mod v1 {
 
     pub type v1_shared_groups_list = std::collections::HashMap<String, Vec<String>>;
 
+    pub type v1_shared_reacts = std::collections::HashMap<UserUUID, String>;
+
     pub type v1_shared_room_type = String;
 
     pub type v1_shared_room_filter = String;
@@ -664,13 +672,28 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_seen {
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_cts_message {
-        #[serde(default)]
-        pub file_name: Option<String>,
-        #[serde(default)]
-        pub raw_file: Option<String>,
         pub room_id: RoomUUID,
         pub message: v1_shared_message_ephemeral,
+        pub req_id: String,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_message_react {
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
+        pub reaction: String,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_update_message {
+        pub message: v1_shared_message_update,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -699,6 +722,7 @@ fn deref(&self) -> &Self::Target {
     pub struct v1_cts_update_room {
         pub room_id: RoomUUID,
         pub room_name: String,
+        pub position: i64,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -719,14 +743,9 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct v1_cts_update_message {
-        pub message: v1_shared_message_update,
-    }
-
-    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_cts_remove_message {
-        pub room_id: RoomUUID,
-        pub message_id: i64,
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -816,12 +835,6 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
-    pub struct v1_cts_upload {
-        pub file_name: String,
-        pub raw_file: String,
-    }
-
-    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_cts_set_server_name {
         pub name: String,
     }
@@ -879,6 +892,33 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_create_private_room {
+        pub room_type: v1_shared_room_type,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub room_name: Option<String>,
+        pub members: Vec<UserUUID>,
+        pub req_id: String,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_invite_private_room {
+        pub room_id: RoomUUID,
+        pub user_ids: Vec<UserUUID>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_leave_private_room {
+        pub room_id: RoomUUID,
+        pub user_id: UserUUID,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_cts_public_seen {
+        pub value: bool,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     #[serde(tag = "type")]
     pub enum v1_cts_packet {
         #[serde(rename = "invite")]
@@ -887,6 +927,10 @@ fn deref(&self) -> &Self::Target {
         GetMessages(v1_cts_get_messages),
         #[serde(rename = "message")]
         Message(v1_cts_message),
+        #[serde(rename = "message_react")]
+        MessageReact(v1_cts_message_react),
+        #[serde(rename = "seen")]
+        Seen(v1_cts_seen),
         #[serde(rename = "join_room")]
         JoinRoom(v1_cts_join_room),
         #[serde(rename = "leave_room")]
@@ -927,8 +971,6 @@ fn deref(&self) -> &Self::Target {
         SetAvatar(v1_cts_set_avatar),
         #[serde(rename = "set_server_name")]
         SetServerName(v1_cts_set_server_name),
-        #[serde(rename = "upload")]
-        Upload(v1_cts_upload),
         #[serde(rename = "begin_two_factor_setup")]
         BeginTwoFactorSetup(v1_cts_begin_two_factor_setup),
         #[serde(rename = "confirm_two_factor_setup")]
@@ -959,6 +1001,14 @@ fn deref(&self) -> &Self::Target {
         PeerVideo(v1_cts_peer_video),
         #[serde(rename = "peer_device_state")]
         PeerDeviceState(v1_cts_peer_device_state),
+        #[serde(rename = "create_private_room")]
+        CreatePrivateRoom(v1_cts_create_private_room),
+        #[serde(rename = "invite_private_room")]
+        InvitePrivateRoom(v1_cts_invite_private_room),
+        #[serde(rename = "leave_private_room")]
+        LeavePrivateRoom(v1_cts_leave_private_room),
+        #[serde(rename = "public_seen")]
+        PublicSeen(v1_cts_public_seen),
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1030,8 +1080,21 @@ fn deref(&self) -> &Self::Target {
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_stc_send_message {
-        pub room_id: RoomUUID,
         pub message: v1_shared_message_real,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_message_reacts {
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
+        pub value: v1_shared_reacts,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_seen {
+        pub user_id: UserUUID,
+        #[serde(rename = "ref")]
+        pub r#ref: v1_shared_message_reference,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1090,6 +1153,15 @@ fn deref(&self) -> &Self::Target {
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_message_receipt {
+        pub req_id: String,
+        #[serde(rename = "ref")]
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub r#ref: Option<v1_shared_message_reference>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_stc_peer_device_state {
         pub peer_id: PeerUUID,
         pub webcam: bool,
@@ -1109,6 +1181,22 @@ fn deref(&self) -> &Self::Target {
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_stc_warning {
         pub reason: String,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub req_id: Option<String>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_private_room_receipt {
+        pub req_id: String,
+        #[serde(default)]
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub room_id: Option<RoomUUID>,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    pub struct v1_stc_private_room_overview {
+        pub rooms: Vec<v1_shared_room>,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1164,8 +1252,18 @@ fn deref(&self) -> &Self::Target {
         Disconnect(v1_stc_disconnect),
         #[serde(rename = "peer_video")]
         PeerVideo(v1_stc_peer_video),
+        #[serde(rename = "message_receipt")]
+        MessageReceipt(v1_stc_message_receipt),
+        #[serde(rename = "message_react")]
+        MessageReact(v1_stc_message_reacts),
+        #[serde(rename = "update_seen")]
+        UpdateSeen(v1_stc_seen),
         #[serde(rename = "warning")]
         Warning(v1_stc_warning),
+        #[serde(rename = "private_room_receipt")]
+        PrivateRoomReceipt(v1_stc_private_room_receipt),
+        #[serde(rename = "private_room_overview")]
+        PrivateRoomOverview(v1_stc_private_room_overview),
     }
 
 }
