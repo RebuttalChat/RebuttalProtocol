@@ -1,7 +1,13 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedMessageEphemeral(String url, String text, java.util.List<UserId> tags) {
+public record V1SharedMessageEphemeral(@Nullable String url, @NonNull String text, @NonNull java.util.List<@NonNull UserId> tags) {
+    public V1SharedMessageEphemeral {
+        java.util.Objects.requireNonNull(text, "text");
+        java.util.Objects.requireNonNull(tags, "tags");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -13,16 +19,20 @@ public record V1SharedMessageEphemeral(String url, String text, java.util.List<U
     }
     public static V1SharedMessageEphemeral fromJson(JSONObject obj) {
         ProtocolJson.requireKey(obj, "url"); String url = obj.isNull("url") ? null : ProtocolJson.requireString(obj, "url");
+        ProtocolJson.requireKey(obj, "text");
+        if (obj.isNull("text")) throw new ProtocolException("Unexpected null: text");
         String text = ProtocolJson.requireString(obj, "text");
-        java.util.List<UserId> tags = ProtocolJson.requireList(obj, "tags", (arr, i) -> UserId.of(ProtocolJson.requireArrayUuid(arr, i)));
+        ProtocolJson.requireKey(obj, "tags");
+        if (obj.isNull("tags")) throw new ProtocolException("Unexpected null: tags");
+        java.util.List<@NonNull UserId> tags = ProtocolJson.requireList(obj, "tags", (arr, i) -> UserId.of(ProtocolJson.requireArrayUuid(arr, i)));
         return new V1SharedMessageEphemeral(url, text, tags);
     }
-    public static Builder builder(String url, String text, java.util.List<UserId> tags) { return new Builder(url, text, tags); }
+    public static Builder builder(@Nullable String url, @NonNull String text, @NonNull java.util.List<@NonNull UserId> tags) { return new Builder(url, text, tags); }
     public static final class Builder {
-        private String url;
-        private String text;
-        private java.util.List<UserId> tags;
-        private Builder(String url, String text, java.util.List<UserId> tags) {
+        private @Nullable String url;
+        private @NonNull String text;
+        private @NonNull java.util.List<@NonNull UserId> tags;
+        private Builder(@Nullable String url, @NonNull String text, @NonNull java.util.List<@NonNull UserId> tags) {
             this.url = url;
             this.text = java.util.Objects.requireNonNull(text, "text");
             this.tags = java.util.Objects.requireNonNull(tags, "tags");

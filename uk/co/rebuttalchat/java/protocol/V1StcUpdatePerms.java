@@ -1,7 +1,12 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1StcUpdatePerms(java.util.List<String> perms) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcUpdatePerms(@NonNull java.util.List<@NonNull String> perms) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+    public V1StcUpdatePerms {
+        java.util.Objects.requireNonNull(perms, "perms");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -11,13 +16,15 @@ public record V1StcUpdatePerms(java.util.List<String> perms) implements uk.co.re
         return obj;
     }
     public static V1StcUpdatePerms fromJson(JSONObject obj) {
-        java.util.List<String> perms = ProtocolJson.requireList(obj, "perms", (arr, i) -> ProtocolJson.requireArrayString(arr, i));
+        ProtocolJson.requireKey(obj, "perms");
+        if (obj.isNull("perms")) throw new ProtocolException("Unexpected null: perms");
+        java.util.List<@NonNull String> perms = ProtocolJson.requireList(obj, "perms", (arr, i) -> ProtocolJson.requireArrayString(arr, i));
         return new V1StcUpdatePerms(perms);
     }
-    public static Builder builder(java.util.List<String> perms) { return new Builder(perms); }
+    public static Builder builder(@NonNull java.util.List<@NonNull String> perms) { return new Builder(perms); }
     public static final class Builder {
-        private java.util.List<String> perms;
-        private Builder(java.util.List<String> perms) {
+        private @NonNull java.util.List<@NonNull String> perms;
+        private Builder(@NonNull java.util.List<@NonNull String> perms) {
             this.perms = java.util.Objects.requireNonNull(perms, "perms");
         }
 

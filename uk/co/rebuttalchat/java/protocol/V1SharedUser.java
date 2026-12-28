@@ -1,7 +1,19 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedUser(UserId id, java.util.List<PeerId> peers, String name, Boolean suppress, Boolean status, String avatar, Boolean hidden) {
+public record V1SharedUser(@NonNull UserId id, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Presence<@NonNull String> avatar, @NonNull Boolean hidden) {
+    public V1SharedUser {
+        java.util.Objects.requireNonNull(id, "id");
+        java.util.Objects.requireNonNull(peers, "peers");
+        java.util.Objects.requireNonNull(name, "name");
+        java.util.Objects.requireNonNull(suppress, "suppress");
+        java.util.Objects.requireNonNull(status, "status");
+        java.util.Objects.requireNonNull(avatar, "avatar");
+        if (avatar.isNull()) throw new IllegalArgumentException("avatar cannot be null");
+        java.util.Objects.requireNonNull(hidden, "hidden");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -10,31 +22,51 @@ public record V1SharedUser(UserId id, java.util.List<PeerId> peers, String name,
             java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
             java.util.Objects.requireNonNull(suppress, "suppress"); obj.put("suppress", suppress);
             java.util.Objects.requireNonNull(status, "status"); obj.put("status", status);
-            if (avatar != null) obj.put("avatar", avatar);
+            if (avatar.isValue()) obj.put("avatar", avatar.value());
+            else if (avatar.isNull()) throw new ProtocolException("Unexpected null: avatar");
             java.util.Objects.requireNonNull(hidden, "hidden"); obj.put("hidden", hidden);
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
     public static V1SharedUser fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "id");
+        if (obj.isNull("id")) throw new ProtocolException("Unexpected null: id");
         UserId id = UserId.of(ProtocolJson.requireUuid(obj, "id"));
-        java.util.List<PeerId> peers = ProtocolJson.requireList(obj, "peers", (arr, i) -> PeerId.of(ProtocolJson.requireArrayUuid(arr, i)));
+        ProtocolJson.requireKey(obj, "peers");
+        if (obj.isNull("peers")) throw new ProtocolException("Unexpected null: peers");
+        java.util.List<@NonNull PeerId> peers = ProtocolJson.requireList(obj, "peers", (arr, i) -> PeerId.of(ProtocolJson.requireArrayUuid(arr, i)));
+        ProtocolJson.requireKey(obj, "name");
+        if (obj.isNull("name")) throw new ProtocolException("Unexpected null: name");
         String name = ProtocolJson.requireString(obj, "name");
+        ProtocolJson.requireKey(obj, "suppress");
+        if (obj.isNull("suppress")) throw new ProtocolException("Unexpected null: suppress");
         Boolean suppress = ProtocolJson.requireBoolean(obj, "suppress");
+        ProtocolJson.requireKey(obj, "status");
+        if (obj.isNull("status")) throw new ProtocolException("Unexpected null: status");
         Boolean status = ProtocolJson.requireBoolean(obj, "status");
-        String avatar = ProtocolJson.isAbsentOrNull(obj, "avatar") ? null : ProtocolJson.requireString(obj, "avatar");
+        Presence<@NonNull String> avatar;
+        if (!obj.has("avatar")) {
+            avatar = Presence.absent();
+        } else if (obj.isNull("avatar")) {
+            throw new ProtocolException("Unexpected null: avatar");
+        } else {
+            avatar = Presence.of(ProtocolJson.requireString(obj, "avatar"));
+        }
+        ProtocolJson.requireKey(obj, "hidden");
+        if (obj.isNull("hidden")) throw new ProtocolException("Unexpected null: hidden");
         Boolean hidden = ProtocolJson.requireBoolean(obj, "hidden");
         return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden);
     }
-    public static Builder builder(UserId id, java.util.List<PeerId> peers, String name, Boolean suppress, Boolean status, Boolean hidden) { return new Builder(id, peers, name, suppress, status, hidden); }
+    public static Builder builder(@NonNull UserId id, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden) { return new Builder(id, peers, name, suppress, status, hidden); }
     public static final class Builder {
-        private UserId id;
-        private java.util.List<PeerId> peers;
-        private String name;
-        private Boolean suppress;
-        private Boolean status;
-        private String avatar;
-        private Boolean hidden;
-        private Builder(UserId id, java.util.List<PeerId> peers, String name, Boolean suppress, Boolean status, Boolean hidden) {
+        private @NonNull UserId id;
+        private @NonNull java.util.List<@NonNull PeerId> peers;
+        private @NonNull String name;
+        private @NonNull Boolean suppress;
+        private @NonNull Boolean status;
+        private @NonNull Presence<@NonNull String> avatar = Presence.absent();
+        private @NonNull Boolean hidden;
+        private Builder(@NonNull UserId id, @NonNull java.util.List<@NonNull PeerId> peers, @NonNull String name, @NonNull Boolean suppress, @NonNull Boolean status, @NonNull Boolean hidden) {
             this.id = java.util.Objects.requireNonNull(id, "id");
             this.peers = java.util.Objects.requireNonNull(peers, "peers");
             this.name = java.util.Objects.requireNonNull(name, "name");
@@ -42,7 +74,12 @@ public record V1SharedUser(UserId id, java.util.List<PeerId> peers, String name,
             this.status = java.util.Objects.requireNonNull(status, "status");
             this.hidden = java.util.Objects.requireNonNull(hidden, "hidden");
         }
-        public Builder avatar(String avatar) { this.avatar = avatar; return this; }
+        public Builder avatar(@NonNull Presence<@NonNull String> avatar) {
+            java.util.Objects.requireNonNull(avatar, "avatar");
+            if (avatar.isNull()) throw new IllegalArgumentException("avatar cannot be null");
+            this.avatar = avatar;
+            return this;
+        }
         public V1SharedUser build() { return new V1SharedUser(id, peers, name, suppress, status, avatar, hidden); }
     }
 }

@@ -1,29 +1,51 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsGetMessages(Integer segment, RoomId roomId) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsGetMessages(@NonNull Presence<@NonNull Integer> segment, @NonNull RoomId roomId) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsGetMessages {
+        java.util.Objects.requireNonNull(segment, "segment");
+        if (segment.isNull()) throw new IllegalArgumentException("segment cannot be null");
+        java.util.Objects.requireNonNull(roomId, "room_id");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "get_messages");
-            if (segment != null) obj.put("segment", segment);
+            if (segment.isValue()) obj.put("segment", segment.value());
+            else if (segment.isNull()) throw new ProtocolException("Unexpected null: segment");
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
     public static V1CtsGetMessages fromJson(JSONObject obj) {
-        Integer segment = ProtocolJson.isAbsentOrNull(obj, "segment") ? null : ProtocolJson.requireInt(obj, "segment");
+        Presence<@NonNull Integer> segment;
+        if (!obj.has("segment")) {
+            segment = Presence.absent();
+        } else if (obj.isNull("segment")) {
+            throw new ProtocolException("Unexpected null: segment");
+        } else {
+            segment = Presence.of(ProtocolJson.requireInt(obj, "segment"));
+        }
+        ProtocolJson.requireKey(obj, "room_id");
+        if (obj.isNull("room_id")) throw new ProtocolException("Unexpected null: room_id");
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
         return new V1CtsGetMessages(segment, roomId);
     }
-    public static Builder builder(RoomId roomId) { return new Builder(roomId); }
+    public static Builder builder(@NonNull RoomId roomId) { return new Builder(roomId); }
     public static final class Builder {
-        private Integer segment;
-        private RoomId roomId;
-        private Builder(RoomId roomId) {
+        private @NonNull Presence<@NonNull Integer> segment = Presence.absent();
+        private @NonNull RoomId roomId;
+        private Builder(@NonNull RoomId roomId) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
         }
-        public Builder segment(Integer segment) { this.segment = segment; return this; }
+        public Builder segment(@NonNull Presence<@NonNull Integer> segment) {
+            java.util.Objects.requireNonNull(segment, "segment");
+            if (segment.isNull()) throw new IllegalArgumentException("segment cannot be null");
+            this.segment = segment;
+            return this;
+        }
         public V1CtsGetMessages build() { return new V1CtsGetMessages(segment, roomId); }
     }
 }

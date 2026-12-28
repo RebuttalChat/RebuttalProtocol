@@ -1,7 +1,12 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsConfirmTwoFactorSetup(String code) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsConfirmTwoFactorSetup(@NonNull String code) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsConfirmTwoFactorSetup {
+        java.util.Objects.requireNonNull(code, "code");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -11,13 +16,15 @@ public record V1CtsConfirmTwoFactorSetup(String code) implements uk.co.rebuttalc
         return obj;
     }
     public static V1CtsConfirmTwoFactorSetup fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "code");
+        if (obj.isNull("code")) throw new ProtocolException("Unexpected null: code");
         String code = ProtocolJson.requireString(obj, "code");
         return new V1CtsConfirmTwoFactorSetup(code);
     }
-    public static Builder builder(String code) { return new Builder(code); }
+    public static Builder builder(@NonNull String code) { return new Builder(code); }
     public static final class Builder {
-        private String code;
-        private Builder(String code) {
+        private @NonNull String code;
+        private Builder(@NonNull String code) {
             this.code = java.util.Objects.requireNonNull(code, "code");
         }
 

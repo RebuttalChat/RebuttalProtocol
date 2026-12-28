@@ -1,7 +1,12 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsInvite(String groupName) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsInvite(@NonNull String groupName) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsInvite {
+        java.util.Objects.requireNonNull(groupName, "group_name");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -11,13 +16,15 @@ public record V1CtsInvite(String groupName) implements uk.co.rebuttalchat.java.p
         return obj;
     }
     public static V1CtsInvite fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "group_name");
+        if (obj.isNull("group_name")) throw new ProtocolException("Unexpected null: group_name");
         String groupName = ProtocolJson.requireString(obj, "group_name");
         return new V1CtsInvite(groupName);
     }
-    public static Builder builder(String groupName) { return new Builder(groupName); }
+    public static Builder builder(@NonNull String groupName) { return new Builder(groupName); }
     public static final class Builder {
-        private String groupName;
-        private Builder(String groupName) {
+        private @NonNull String groupName;
+        private Builder(@NonNull String groupName) {
             this.groupName = java.util.Objects.requireNonNull(groupName, "group_name");
         }
 

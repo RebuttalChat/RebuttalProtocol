@@ -1,7 +1,9 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsSetExternalAddress(String externalDomain, Integer externalPort) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsSetExternalAddress(@Nullable String externalDomain, @Nullable Integer externalPort) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -16,11 +18,11 @@ public record V1CtsSetExternalAddress(String externalDomain, Integer externalPor
         ProtocolJson.requireKey(obj, "external_port"); Integer externalPort = obj.isNull("external_port") ? null : ProtocolJson.requireInt(obj, "external_port");
         return new V1CtsSetExternalAddress(externalDomain, externalPort);
     }
-    public static Builder builder(String externalDomain, Integer externalPort) { return new Builder(externalDomain, externalPort); }
+    public static Builder builder(@Nullable String externalDomain, @Nullable Integer externalPort) { return new Builder(externalDomain, externalPort); }
     public static final class Builder {
-        private String externalDomain;
-        private Integer externalPort;
-        private Builder(String externalDomain, Integer externalPort) {
+        private @Nullable String externalDomain;
+        private @Nullable Integer externalPort;
+        private Builder(@Nullable String externalDomain, @Nullable Integer externalPort) {
             this.externalDomain = externalDomain;
             this.externalPort = externalPort;
         }

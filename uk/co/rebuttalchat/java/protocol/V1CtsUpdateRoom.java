@@ -1,7 +1,13 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsUpdateRoom(RoomId roomId, String roomName) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsUpdateRoom(@NonNull RoomId roomId, @NonNull String roomName) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsUpdateRoom {
+        java.util.Objects.requireNonNull(roomId, "room_id");
+        java.util.Objects.requireNonNull(roomName, "room_name");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -12,15 +18,19 @@ public record V1CtsUpdateRoom(RoomId roomId, String roomName) implements uk.co.r
         return obj;
     }
     public static V1CtsUpdateRoom fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "room_id");
+        if (obj.isNull("room_id")) throw new ProtocolException("Unexpected null: room_id");
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
+        ProtocolJson.requireKey(obj, "room_name");
+        if (obj.isNull("room_name")) throw new ProtocolException("Unexpected null: room_name");
         String roomName = ProtocolJson.requireString(obj, "room_name");
         return new V1CtsUpdateRoom(roomId, roomName);
     }
-    public static Builder builder(RoomId roomId, String roomName) { return new Builder(roomId, roomName); }
+    public static Builder builder(@NonNull RoomId roomId, @NonNull String roomName) { return new Builder(roomId, roomName); }
     public static final class Builder {
-        private RoomId roomId;
-        private String roomName;
-        private Builder(RoomId roomId, String roomName) {
+        private @NonNull RoomId roomId;
+        private @NonNull String roomName;
+        private Builder(@NonNull RoomId roomId, @NonNull String roomName) {
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
             this.roomName = java.util.Objects.requireNonNull(roomName, "room_name");
         }

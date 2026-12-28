@@ -1,7 +1,13 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsMessage(String fileName, String rawFile, RoomId roomId, V1SharedMessageEphemeral message) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsMessage(@Nullable String fileName, @Nullable String rawFile, @NonNull RoomId roomId, @NonNull V1SharedMessageEphemeral message) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsMessage {
+        java.util.Objects.requireNonNull(roomId, "room_id");
+        java.util.Objects.requireNonNull(message, "message");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -16,17 +22,21 @@ public record V1CtsMessage(String fileName, String rawFile, RoomId roomId, V1Sha
     public static V1CtsMessage fromJson(JSONObject obj) {
         ProtocolJson.requireKey(obj, "file_name"); String fileName = obj.isNull("file_name") ? null : ProtocolJson.requireString(obj, "file_name");
         ProtocolJson.requireKey(obj, "raw_file"); String rawFile = obj.isNull("raw_file") ? null : ProtocolJson.requireString(obj, "raw_file");
+        ProtocolJson.requireKey(obj, "room_id");
+        if (obj.isNull("room_id")) throw new ProtocolException("Unexpected null: room_id");
         RoomId roomId = RoomId.of(ProtocolJson.requireUuid(obj, "room_id"));
+        ProtocolJson.requireKey(obj, "message");
+        if (obj.isNull("message")) throw new ProtocolException("Unexpected null: message");
         V1SharedMessageEphemeral message = V1SharedMessageEphemeral.fromJson(ProtocolJson.requireObject(obj, "message"));
         return new V1CtsMessage(fileName, rawFile, roomId, message);
     }
-    public static Builder builder(String fileName, String rawFile, RoomId roomId, V1SharedMessageEphemeral message) { return new Builder(fileName, rawFile, roomId, message); }
+    public static Builder builder(@Nullable String fileName, @Nullable String rawFile, @NonNull RoomId roomId, @NonNull V1SharedMessageEphemeral message) { return new Builder(fileName, rawFile, roomId, message); }
     public static final class Builder {
-        private String fileName;
-        private String rawFile;
-        private RoomId roomId;
-        private V1SharedMessageEphemeral message;
-        private Builder(String fileName, String rawFile, RoomId roomId, V1SharedMessageEphemeral message) {
+        private @Nullable String fileName;
+        private @Nullable String rawFile;
+        private @NonNull RoomId roomId;
+        private @NonNull V1SharedMessageEphemeral message;
+        private Builder(@Nullable String fileName, @Nullable String rawFile, @NonNull RoomId roomId, @NonNull V1SharedMessageEphemeral message) {
             this.fileName = fileName;
             this.rawFile = rawFile;
             this.roomId = java.util.Objects.requireNonNull(roomId, "room_id");
