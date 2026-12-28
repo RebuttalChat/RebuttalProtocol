@@ -229,7 +229,7 @@ export const v1_shared_ui_roomselect = t.iface([], {
   "id": "string",
   "label": t.opt("string"),
   "value": t.opt("RoomUUID"),
-  "room_type": t.opt(t.union(t.lit('text'), t.lit('voice'), t.lit('any'))),
+  "room_type": t.opt("v1_shared_room_filter"),
   "allow_none": t.opt("boolean"),
   "trigger": t.opt("v1_shared_ui_trigger"),
 });
@@ -249,6 +249,8 @@ export const v1_shared_groups_list = t.iface([], {
 });
 
 export const v1_shared_room_type = t.union(t.lit("voice"), t.lit("text"));
+
+export const v1_shared_room_filter = t.union(t.lit("voice"), t.lit("text"), t.lit("any"));
 
 export const v1_shared_context_type = t.union(t.lit("user"), t.lit("room"), t.lit("voice_room"), t.lit("text_room"), t.lit("message"));
 
@@ -305,6 +307,7 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_ui_node,
   v1_shared_groups_list,
   v1_shared_room_type,
+  v1_shared_room_filter,
   v1_shared_context_type,
   v1_shared_server_config,
   UserUUID,
