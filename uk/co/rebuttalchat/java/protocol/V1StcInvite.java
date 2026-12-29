@@ -11,7 +11,7 @@ public record V1StcInvite(@NonNull String inviteCode) implements uk.co.rebuttalc
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "invite");
-            java.util.Objects.requireNonNull(inviteCode, "invite_code"); obj.put("invite_code", inviteCode);
+            java.util.Objects.requireNonNull(inviteCode, "invite_code"); obj.put("invite_code", ProtocolJson.encodeAny(inviteCode));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

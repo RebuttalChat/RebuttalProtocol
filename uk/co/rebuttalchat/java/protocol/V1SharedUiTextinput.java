@@ -35,16 +35,16 @@ public record V1SharedUiTextinput(@NonNull String id, @NonNull Presence<@NonNull
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "textinput");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label.isValue()) obj.put("label", label.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
             else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
-            if (placeholder.isValue()) obj.put("placeholder", placeholder.value());
+            if (placeholder.isValue()) obj.put("placeholder", ProtocolJson.encodeAny(placeholder.value()));
             else if (placeholder.isNull()) throw new ProtocolException("Unexpected null: placeholder");
-            if (value.isValue()) obj.put("value", value.value());
+            if (value.isValue()) obj.put("value", ProtocolJson.encodeAny(value.value()));
             else if (value.isNull()) throw new ProtocolException("Unexpected null: value");
-            if (multiline.isValue()) obj.put("multiline", multiline.value());
+            if (multiline.isValue()) obj.put("multiline", ProtocolJson.encodeAny(multiline.value()));
             else if (multiline.isNull()) throw new ProtocolException("Unexpected null: multiline");
-            if (secret.isValue()) obj.put("secret", secret.value());
+            if (secret.isValue()) obj.put("secret", ProtocolJson.encodeAny(secret.value()));
             else if (secret.isNull()) throw new ProtocolException("Unexpected null: secret");
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
             else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");

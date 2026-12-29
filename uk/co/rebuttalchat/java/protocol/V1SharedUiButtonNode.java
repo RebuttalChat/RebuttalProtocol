@@ -20,11 +20,11 @@ public record V1SharedUiButtonNode(@NonNull String id, @NonNull String label, @N
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "button");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            java.util.Objects.requireNonNull(label, "label"); obj.put("label", label);
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            java.util.Objects.requireNonNull(label, "label"); obj.put("label", ProtocolJson.encodeAny(label));
             if (style.isValue()) obj.put("style", style.value().wireValue());
             else if (style.isNull()) throw new ProtocolException("Unexpected null: style");
-            if (closeWindow.isValue()) obj.put("close_window", closeWindow.value());
+            if (closeWindow.isValue()) obj.put("close_window", ProtocolJson.encodeAny(closeWindow.value()));
             else if (closeWindow.isNull()) throw new ProtocolException("Unexpected null: close_window");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

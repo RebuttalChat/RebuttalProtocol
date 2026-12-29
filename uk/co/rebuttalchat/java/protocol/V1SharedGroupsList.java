@@ -3,7 +3,7 @@ import org.jspecify.annotations.NonNull;
 import org.json.JSONObject;
 import java.util.*;
 public record V1SharedGroupsList(Map<String, java.util.List<@NonNull String>> entries) {
-    public JSONObject toJson() { return ProtocolJson.toJsonObject(entries, k -> k, val -> ProtocolJson.toJsonArray(val, item -> item)); }
+    public JSONObject toJson() { return ProtocolJson.toJsonObject(entries, k -> k, val -> ProtocolJson.toJsonArray(val, item -> ProtocolJson.encodeAny(item))); }
     public static V1SharedGroupsList fromJson(JSONObject obj) {
         Map<String, java.util.List<@NonNull String>> map = new LinkedHashMap<>();
         Iterator<String> keys = obj.keys();

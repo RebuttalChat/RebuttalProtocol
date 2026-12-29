@@ -11,7 +11,7 @@ public record V1CtsPublicSeen(@NonNull Boolean value) implements uk.co.rebuttalc
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "public_seen");
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

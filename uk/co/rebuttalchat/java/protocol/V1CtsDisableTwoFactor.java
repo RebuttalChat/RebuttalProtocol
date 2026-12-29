@@ -12,8 +12,8 @@ public record V1CtsDisableTwoFactor(@NonNull String password, @NonNull String co
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "disable_two_factor");
-            java.util.Objects.requireNonNull(password, "password"); obj.put("password", password);
-            java.util.Objects.requireNonNull(code, "code"); obj.put("code", code);
+            java.util.Objects.requireNonNull(password, "password"); obj.put("password", ProtocolJson.encodeAny(password));
+            java.util.Objects.requireNonNull(code, "code"); obj.put("code", ProtocolJson.encodeAny(code));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

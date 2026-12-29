@@ -21,11 +21,11 @@ public record V1SharedUiToggle(@NonNull String id, @NonNull String label, @NonNu
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "toggle");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            java.util.Objects.requireNonNull(label, "label"); obj.put("label", label);
-            if (description.isValue()) obj.put("description", description.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            java.util.Objects.requireNonNull(label, "label"); obj.put("label", ProtocolJson.encodeAny(label));
+            if (description.isValue()) obj.put("description", ProtocolJson.encodeAny(description.value()));
             else if (description.isNull()) throw new ProtocolException("Unexpected null: description");
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
             else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

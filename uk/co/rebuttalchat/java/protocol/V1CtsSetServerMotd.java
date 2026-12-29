@@ -11,7 +11,7 @@ public record V1CtsSetServerMotd(@NonNull String message) implements uk.co.rebut
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_server_motd");
-            java.util.Objects.requireNonNull(message, "message"); obj.put("message", message);
+            java.util.Objects.requireNonNull(message, "message"); obj.put("message", ProtocolJson.encodeAny(message));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

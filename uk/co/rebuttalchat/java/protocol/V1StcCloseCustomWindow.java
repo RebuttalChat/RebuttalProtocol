@@ -11,7 +11,7 @@ public record V1StcCloseCustomWindow(@NonNull String windowId) implements uk.co.
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "close_custom_window");
-            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", windowId);
+            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", ProtocolJson.encodeAny(windowId));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

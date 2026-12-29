@@ -19,10 +19,10 @@ public record V1SharedUiImage(@NonNull String url, @NonNull Presence<@NonNull In
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "image");
-            java.util.Objects.requireNonNull(url, "url"); obj.put("url", url);
-            if (width.isValue()) obj.put("width", width.value());
+            java.util.Objects.requireNonNull(url, "url"); obj.put("url", ProtocolJson.encodeAny(url));
+            if (width.isValue()) obj.put("width", ProtocolJson.encodeAny(width.value()));
             else if (width.isNull()) throw new ProtocolException("Unexpected null: width");
-            if (height.isValue()) obj.put("height", height.value());
+            if (height.isValue()) obj.put("height", ProtocolJson.encodeAny(height.value()));
             else if (height.isNull()) throw new ProtocolException("Unexpected null: height");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

@@ -11,7 +11,7 @@ public record V1CtsCreateGroup(@NonNull String groupName) implements uk.co.rebut
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "create_group");
-            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", groupName);
+            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", ProtocolJson.encodeAny(groupName));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

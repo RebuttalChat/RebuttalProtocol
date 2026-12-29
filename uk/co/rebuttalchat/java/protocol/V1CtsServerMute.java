@@ -13,7 +13,7 @@ public record V1CtsServerMute(@NonNull UserId userId, @NonNull Boolean suppress)
         try {
             obj.put("type", "server_mute");
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
-            java.util.Objects.requireNonNull(suppress, "suppress"); obj.put("suppress", suppress);
+            java.util.Objects.requireNonNull(suppress, "suppress"); obj.put("suppress", ProtocolJson.encodeAny(suppress));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

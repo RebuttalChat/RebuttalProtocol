@@ -17,7 +17,7 @@ public record V1StcLogin(@NonNull UserId userId, @NonNull ConnId connId, @NonNul
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
             java.util.Objects.requireNonNull(connId, "conn_id"); obj.put("conn_id", connId.toString());
             java.util.Objects.requireNonNull(peerId, "peer_id"); obj.put("peer_id", peerId.toString());
-            java.util.Objects.requireNonNull(success, "success"); obj.put("success", success);
+            java.util.Objects.requireNonNull(success, "success"); obj.put("success", ProtocolJson.encodeAny(success));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

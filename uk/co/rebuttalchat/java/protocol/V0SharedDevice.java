@@ -12,8 +12,8 @@ public record V0SharedDevice(@NonNull String os, @NonNull String client, @NonNul
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(os, "os"); obj.put("os", os);
-            java.util.Objects.requireNonNull(client, "client"); obj.put("client", client);
+            java.util.Objects.requireNonNull(os, "os"); obj.put("os", ProtocolJson.encodeAny(os));
+            java.util.Objects.requireNonNull(client, "client"); obj.put("client", ProtocolJson.encodeAny(client));
             java.util.Objects.requireNonNull(type, "type"); obj.put("type", type.wireValue());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

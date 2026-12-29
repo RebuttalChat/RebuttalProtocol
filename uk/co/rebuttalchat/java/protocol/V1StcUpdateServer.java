@@ -13,9 +13,9 @@ public record V1StcUpdateServer(@NonNull String name, @NonNull String img, @NonN
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "update_server");
-            java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
-            java.util.Objects.requireNonNull(img, "img"); obj.put("img", img);
-            java.util.Objects.requireNonNull(message, "message"); obj.put("message", message);
+            java.util.Objects.requireNonNull(name, "name"); obj.put("name", ProtocolJson.encodeAny(name));
+            java.util.Objects.requireNonNull(img, "img"); obj.put("img", ProtocolJson.encodeAny(img));
+            java.util.Objects.requireNonNull(message, "message"); obj.put("message", ProtocolJson.encodeAny(message));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

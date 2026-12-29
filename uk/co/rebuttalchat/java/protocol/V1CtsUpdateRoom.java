@@ -14,8 +14,8 @@ public record V1CtsUpdateRoom(@NonNull RoomId roomId, @NonNull String roomName, 
         try {
             obj.put("type", "update_room");
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
-            java.util.Objects.requireNonNull(roomName, "room_name"); obj.put("room_name", roomName);
-            java.util.Objects.requireNonNull(position, "position"); obj.put("position", position);
+            java.util.Objects.requireNonNull(roomName, "room_name"); obj.put("room_name", ProtocolJson.encodeAny(roomName));
+            java.util.Objects.requireNonNull(position, "position"); obj.put("position", ProtocolJson.encodeAny(position));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

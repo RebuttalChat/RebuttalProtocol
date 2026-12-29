@@ -10,8 +10,8 @@ public record V1CtsSetExternalAddress(@Nullable String externalDomain, @Nullable
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_external_address");
-            obj.put("external_domain", externalDomain == null ? JSONObject.NULL : externalDomain);
-            obj.put("external_port", externalPort == null ? JSONObject.NULL : externalPort);
+            obj.put("external_domain", externalDomain == null ? JSONObject.NULL : ProtocolJson.encodeAny(externalDomain));
+            obj.put("external_port", externalPort == null ? JSONObject.NULL : ProtocolJson.encodeAny(externalPort));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

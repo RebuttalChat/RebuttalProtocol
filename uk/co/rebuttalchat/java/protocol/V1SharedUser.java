@@ -22,13 +22,13 @@ public record V1SharedUser(@NonNull UserId id, java.util.@NonNull List<@NonNull 
         try {
             java.util.Objects.requireNonNull(id, "id"); obj.put("id", id.toString());
             java.util.Objects.requireNonNull(peers, "peers"); obj.put("peers", ProtocolJson.toJsonArray(peers, item -> item.toString()));
-            java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
-            java.util.Objects.requireNonNull(suppress, "suppress"); obj.put("suppress", suppress);
-            java.util.Objects.requireNonNull(status, "status"); obj.put("status", status);
-            if (avatar.isValue()) obj.put("avatar", avatar.value());
+            java.util.Objects.requireNonNull(name, "name"); obj.put("name", ProtocolJson.encodeAny(name));
+            java.util.Objects.requireNonNull(suppress, "suppress"); obj.put("suppress", ProtocolJson.encodeAny(suppress));
+            java.util.Objects.requireNonNull(status, "status"); obj.put("status", ProtocolJson.encodeAny(status));
+            if (avatar.isValue()) obj.put("avatar", ProtocolJson.encodeAny(avatar.value()));
             else if (avatar.isNull()) throw new ProtocolException("Unexpected null: avatar");
-            java.util.Objects.requireNonNull(hidden, "hidden"); obj.put("hidden", hidden);
-            java.util.Objects.requireNonNull(publicSeen, "public_seen"); obj.put("public_seen", publicSeen);
+            java.util.Objects.requireNonNull(hidden, "hidden"); obj.put("hidden", ProtocolJson.encodeAny(hidden));
+            java.util.Objects.requireNonNull(publicSeen, "public_seen"); obj.put("public_seen", ProtocolJson.encodeAny(publicSeen));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

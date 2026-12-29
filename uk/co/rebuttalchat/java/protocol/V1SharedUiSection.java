@@ -19,9 +19,9 @@ public record V1SharedUiSection(@NonNull Presence<@NonNull String> title, @NonNu
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "section");
-            if (title.isValue()) obj.put("title", title.value());
+            if (title.isValue()) obj.put("title", ProtocolJson.encodeAny(title.value()));
             else if (title.isNull()) throw new ProtocolException("Unexpected null: title");
-            if (description.isValue()) obj.put("description", description.value());
+            if (description.isValue()) obj.put("description", ProtocolJson.encodeAny(description.value()));
             else if (description.isNull()) throw new ProtocolException("Unexpected null: description");
             java.util.Objects.requireNonNull(children, "children"); obj.put("children", ProtocolJson.toJsonArray(children, item -> item.toJson()));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

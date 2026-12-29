@@ -26,16 +26,16 @@ public record V1SharedUpload(@NonNull String path, @NonNull Presence<@NonNull St
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(path, "path"); obj.put("path", path);
-            if (thumbnail.isValue()) obj.put("thumbnail", thumbnail.value());
+            java.util.Objects.requireNonNull(path, "path"); obj.put("path", ProtocolJson.encodeAny(path));
+            if (thumbnail.isValue()) obj.put("thumbnail", ProtocolJson.encodeAny(thumbnail.value()));
             else if (thumbnail.isNull()) throw new ProtocolException("Unexpected null: thumbnail");
-            java.util.Objects.requireNonNull(mimeType, "mime_type"); obj.put("mime_type", mimeType);
-            java.util.Objects.requireNonNull(fileName, "file_name"); obj.put("file_name", fileName);
+            java.util.Objects.requireNonNull(mimeType, "mime_type"); obj.put("mime_type", ProtocolJson.encodeAny(mimeType));
+            java.util.Objects.requireNonNull(fileName, "file_name"); obj.put("file_name", ProtocolJson.encodeAny(fileName));
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
-            java.util.Objects.requireNonNull(uploadedAt, "uploaded_at"); obj.put("uploaded_at", uploadedAt);
-            if (size.isValue()) obj.put("size", size.value());
+            java.util.Objects.requireNonNull(uploadedAt, "uploaded_at"); obj.put("uploaded_at", ProtocolJson.encodeAny(uploadedAt));
+            if (size.isValue()) obj.put("size", ProtocolJson.encodeAny(size.value()));
             else if (size.isNull()) throw new ProtocolException("Unexpected null: size");
-            if (duration.isValue()) obj.put("duration", duration.value());
+            if (duration.isValue()) obj.put("duration", ProtocolJson.encodeAny(duration.value()));
             else if (duration.isNull()) throw new ProtocolException("Unexpected null: duration");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

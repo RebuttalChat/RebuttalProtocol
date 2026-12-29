@@ -12,7 +12,7 @@ public record V1SharedMessageReference(@NonNull RoomId roomId, @NonNull Long idx
         JSONObject obj = new JSONObject();
         try {
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
-            java.util.Objects.requireNonNull(idx, "idx"); obj.put("idx", idx);
+            java.util.Objects.requireNonNull(idx, "idx"); obj.put("idx", ProtocolJson.encodeAny(idx));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

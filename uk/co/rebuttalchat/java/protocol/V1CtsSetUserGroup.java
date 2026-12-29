@@ -13,7 +13,7 @@ public record V1CtsSetUserGroup(@NonNull UserId userId, @NonNull String groupNam
         try {
             obj.put("type", "set_user_group");
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
-            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", groupName);
+            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", ProtocolJson.encodeAny(groupName));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

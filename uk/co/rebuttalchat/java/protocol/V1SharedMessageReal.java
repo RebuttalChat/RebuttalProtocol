@@ -23,18 +23,18 @@ public record V1SharedMessageReal(@NonNull V1SharedMessageReference ref, @NonNul
         JSONObject obj = new JSONObject();
         try {
             java.util.Objects.requireNonNull(ref, "ref"); obj.put("ref", ref.toJson());
-            java.util.Objects.requireNonNull(text, "text"); obj.put("text", text);
-            java.util.Objects.requireNonNull(url, "url"); obj.put("url", ProtocolJson.toJsonArray(url, item -> item));
+            java.util.Objects.requireNonNull(text, "text"); obj.put("text", ProtocolJson.encodeAny(text));
+            java.util.Objects.requireNonNull(url, "url"); obj.put("url", ProtocolJson.toJsonArray(url, item -> ProtocolJson.encodeAny(item)));
             obj.put("user_id", userId == null ? JSONObject.NULL : userId.toString());
             java.util.Objects.requireNonNull(tags, "tags"); obj.put("tags", ProtocolJson.toJsonArray(tags, item -> item.toString()));
             java.util.Objects.requireNonNull(attachment, "attachment"); obj.put("attachment", ProtocolJson.toJsonArray(attachment, item -> item.toJson()));
             java.util.Objects.requireNonNull(reply, "reply"); obj.put("reply", ProtocolJson.toJsonArray(reply, item -> item.toJson()));
             java.util.Objects.requireNonNull(reacts, "reacts"); obj.put("reacts", reacts.toJson());
-            obj.put("type", type == null ? JSONObject.NULL : type);
-            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", userName);
-            java.util.Objects.requireNonNull(img, "img"); obj.put("img", img);
-            java.util.Objects.requireNonNull(createdAt, "created_at"); obj.put("created_at", createdAt);
-            obj.put("edited_at", editedAt == null ? JSONObject.NULL : editedAt);
+            obj.put("type", type == null ? JSONObject.NULL : ProtocolJson.encodeAny(type));
+            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", ProtocolJson.encodeAny(userName));
+            java.util.Objects.requireNonNull(img, "img"); obj.put("img", ProtocolJson.encodeAny(img));
+            java.util.Objects.requireNonNull(createdAt, "created_at"); obj.put("created_at", ProtocolJson.encodeAny(createdAt));
+            obj.put("edited_at", editedAt == null ? JSONObject.NULL : ProtocolJson.encodeAny(editedAt));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

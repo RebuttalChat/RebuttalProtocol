@@ -14,10 +14,10 @@ public record V1SharedMessageEphemeral(@NonNull String text, java.util.@NonNull 
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(text, "text"); obj.put("text", text);
-            java.util.Objects.requireNonNull(url, "url"); obj.put("url", ProtocolJson.toJsonArray(url, item -> item));
+            java.util.Objects.requireNonNull(text, "text"); obj.put("text", ProtocolJson.encodeAny(text));
+            java.util.Objects.requireNonNull(url, "url"); obj.put("url", ProtocolJson.toJsonArray(url, item -> ProtocolJson.encodeAny(item)));
             java.util.Objects.requireNonNull(tags, "tags"); obj.put("tags", ProtocolJson.toJsonArray(tags, item -> item.toString()));
-            java.util.Objects.requireNonNull(attachment, "attachment"); obj.put("attachment", ProtocolJson.toJsonArray(attachment, item -> item));
+            java.util.Objects.requireNonNull(attachment, "attachment"); obj.put("attachment", ProtocolJson.toJsonArray(attachment, item -> ProtocolJson.encodeAny(item)));
             java.util.Objects.requireNonNull(reply, "reply"); obj.put("reply", ProtocolJson.toJsonArray(reply, item -> item.toJson()));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

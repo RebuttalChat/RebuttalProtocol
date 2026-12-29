@@ -13,7 +13,7 @@ public record V1CtsUpdateUser(@NonNull UserId userId, @NonNull String userName) 
         try {
             obj.put("type", "update_user");
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
-            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", userName);
+            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", ProtocolJson.encodeAny(userName));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

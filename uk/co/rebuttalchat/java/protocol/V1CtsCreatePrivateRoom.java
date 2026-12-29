@@ -18,10 +18,10 @@ public record V1CtsCreatePrivateRoom(@NonNull V1SharedRoomType roomType, @NonNul
         try {
             obj.put("type", "create_private_room");
             java.util.Objects.requireNonNull(roomType, "room_type"); obj.put("room_type", roomType.wireValue());
-            if (roomName.isValue()) obj.put("room_name", roomName.value());
+            if (roomName.isValue()) obj.put("room_name", ProtocolJson.encodeAny(roomName.value()));
             else if (roomName.isNull()) throw new ProtocolException("Unexpected null: room_name");
             java.util.Objects.requireNonNull(members, "members"); obj.put("members", ProtocolJson.toJsonArray(members, item -> item.toString()));
-            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", reqId);
+            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", ProtocolJson.encodeAny(reqId));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

@@ -12,9 +12,9 @@ public record V1SharedContextMenu(@NonNull String label, @NonNull String permiss
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(label, "label"); obj.put("label", label);
-            java.util.Objects.requireNonNull(permissionRequired, "permission_required"); obj.put("permission_required", permissionRequired);
-            java.util.Objects.requireNonNull(option, "option"); obj.put("option", option);
+            java.util.Objects.requireNonNull(label, "label"); obj.put("label", ProtocolJson.encodeAny(label));
+            java.util.Objects.requireNonNull(permissionRequired, "permission_required"); obj.put("permission_required", ProtocolJson.encodeAny(permissionRequired));
+            java.util.Objects.requireNonNull(option, "option"); obj.put("option", ProtocolJson.encodeAny(option));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

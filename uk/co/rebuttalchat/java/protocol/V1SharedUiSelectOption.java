@@ -11,8 +11,8 @@ public record V1SharedUiSelectOption(@NonNull String label, @NonNull String valu
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(label, "label"); obj.put("label", label);
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
+            java.util.Objects.requireNonNull(label, "label"); obj.put("label", ProtocolJson.encodeAny(label));
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

@@ -16,10 +16,10 @@ public record V1SharedDeviceMetadata(@NonNull ConnId connId, @NonNull Long trust
         JSONObject obj = new JSONObject();
         try {
             java.util.Objects.requireNonNull(connId, "conn_id"); obj.put("conn_id", connId.toString());
-            java.util.Objects.requireNonNull(trustedAt, "trusted_at"); obj.put("trusted_at", trustedAt);
-            java.util.Objects.requireNonNull(lastSeen, "last_seen"); obj.put("last_seen", lastSeen);
-            java.util.Objects.requireNonNull(online, "online"); obj.put("online", online);
-            java.util.Objects.requireNonNull(isCurrent, "is_current"); obj.put("is_current", isCurrent);
+            java.util.Objects.requireNonNull(trustedAt, "trusted_at"); obj.put("trusted_at", ProtocolJson.encodeAny(trustedAt));
+            java.util.Objects.requireNonNull(lastSeen, "last_seen"); obj.put("last_seen", ProtocolJson.encodeAny(lastSeen));
+            java.util.Objects.requireNonNull(online, "online"); obj.put("online", ProtocolJson.encodeAny(online));
+            java.util.Objects.requireNonNull(isCurrent, "is_current"); obj.put("is_current", ProtocolJson.encodeAny(isCurrent));
             java.util.Objects.requireNonNull(device, "device"); obj.put("device", device.toJson());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

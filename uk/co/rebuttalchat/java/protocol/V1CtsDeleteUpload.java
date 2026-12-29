@@ -15,7 +15,7 @@ public record V1CtsDeleteUpload(@NonNull String path, @NonNull Presence<@NonNull
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "delete_upload");
-            java.util.Objects.requireNonNull(path, "path"); obj.put("path", path);
+            java.util.Objects.requireNonNull(path, "path"); obj.put("path", ProtocolJson.encodeAny(path));
             if (userId.isValue()) obj.put("user_id", userId.value().toString());
             else if (userId.isNull()) throw new ProtocolException("Unexpected null: user_id");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

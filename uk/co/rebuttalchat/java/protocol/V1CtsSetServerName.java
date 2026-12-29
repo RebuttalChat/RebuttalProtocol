@@ -11,7 +11,7 @@ public record V1CtsSetServerName(@NonNull String name) implements uk.co.rebuttal
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_server_name");
-            java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
+            java.util.Objects.requireNonNull(name, "name"); obj.put("name", ProtocolJson.encodeAny(name));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

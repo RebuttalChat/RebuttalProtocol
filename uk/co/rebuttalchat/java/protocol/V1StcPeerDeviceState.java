@@ -16,10 +16,10 @@ public record V1StcPeerDeviceState(@NonNull PeerId peerId, @NonNull Boolean webc
         try {
             obj.put("type", "peer_device_state");
             java.util.Objects.requireNonNull(peerId, "peer_id"); obj.put("peer_id", peerId.toString());
-            java.util.Objects.requireNonNull(webcam, "webcam"); obj.put("webcam", webcam);
-            java.util.Objects.requireNonNull(audio, "audio"); obj.put("audio", audio);
-            obj.put("livestream", livestream == null ? JSONObject.NULL : livestream);
-            java.util.Objects.requireNonNull(talking, "talking"); obj.put("talking", talking);
+            java.util.Objects.requireNonNull(webcam, "webcam"); obj.put("webcam", ProtocolJson.encodeAny(webcam));
+            java.util.Objects.requireNonNull(audio, "audio"); obj.put("audio", ProtocolJson.encodeAny(audio));
+            obj.put("livestream", livestream == null ? JSONObject.NULL : ProtocolJson.encodeAny(livestream));
+            java.util.Objects.requireNonNull(talking, "talking"); obj.put("talking", ProtocolJson.encodeAny(talking));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

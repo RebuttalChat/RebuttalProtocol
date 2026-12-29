@@ -15,8 +15,8 @@ public record V1StcWarning(@NonNull String reason, @NonNull Presence<@NonNull St
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "warning");
-            java.util.Objects.requireNonNull(reason, "reason"); obj.put("reason", reason);
-            if (reqId.isValue()) obj.put("req_id", reqId.value());
+            java.util.Objects.requireNonNull(reason, "reason"); obj.put("reason", ProtocolJson.encodeAny(reason));
+            if (reqId.isValue()) obj.put("req_id", ProtocolJson.encodeAny(reqId.value()));
             else if (reqId.isNull()) throw new ProtocolException("Unexpected null: req_id");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

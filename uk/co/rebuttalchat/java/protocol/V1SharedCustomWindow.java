@@ -20,9 +20,9 @@ public record V1SharedCustomWindow(@NonNull String windowId, @NonNull String tit
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", windowId);
-            java.util.Objects.requireNonNull(title, "title"); obj.put("title", title);
-            if (width.isValue()) obj.put("width", width.value());
+            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", ProtocolJson.encodeAny(windowId));
+            java.util.Objects.requireNonNull(title, "title"); obj.put("title", ProtocolJson.encodeAny(title));
+            if (width.isValue()) obj.put("width", ProtocolJson.encodeAny(width.value()));
             else if (width.isNull()) throw new ProtocolException("Unexpected null: width");
             java.util.Objects.requireNonNull(body, "body"); obj.put("body", body.toJson());
             if (actions.isValue()) obj.put("actions", ProtocolJson.toJsonArray(actions.value(), item -> item.toJson()));

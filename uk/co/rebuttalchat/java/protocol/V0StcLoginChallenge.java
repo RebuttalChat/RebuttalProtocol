@@ -16,7 +16,7 @@ public record V0StcLoginChallenge(@NonNull V0SharedLoginChallengeReason reason, 
         try {
             obj.put("type", "login_challenge");
             java.util.Objects.requireNonNull(reason, "reason"); obj.put("reason", reason.wireValue());
-            if (message.isValue()) obj.put("message", message.value());
+            if (message.isValue()) obj.put("message", ProtocolJson.encodeAny(message.value()));
             else if (message.isNull()) throw new ProtocolException("Unexpected null: message");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

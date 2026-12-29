@@ -14,10 +14,10 @@ public record V0StcConnectPacket(@NonNull String name, @NonNull String message, 
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "connect");
-            java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
-            java.util.Objects.requireNonNull(message, "message"); obj.put("message", message);
-            java.util.Objects.requireNonNull(icon, "icon"); obj.put("icon", icon);
-            java.util.Objects.requireNonNull(protocols, "protocols"); obj.put("protocols", ProtocolJson.toJsonArray(protocols, item -> item));
+            java.util.Objects.requireNonNull(name, "name"); obj.put("name", ProtocolJson.encodeAny(name));
+            java.util.Objects.requireNonNull(message, "message"); obj.put("message", ProtocolJson.encodeAny(message));
+            java.util.Objects.requireNonNull(icon, "icon"); obj.put("icon", ProtocolJson.encodeAny(icon));
+            java.util.Objects.requireNonNull(protocols, "protocols"); obj.put("protocols", ProtocolJson.toJsonArray(protocols, item -> ProtocolJson.encodeAny(item)));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

@@ -12,8 +12,8 @@ public record V1CtsSetPluginEnabled(@NonNull String pluginName, @NonNull Boolean
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_plugin_enabled");
-            java.util.Objects.requireNonNull(pluginName, "plugin_name"); obj.put("plugin_name", pluginName);
-            java.util.Objects.requireNonNull(enabled, "enabled"); obj.put("enabled", enabled);
+            java.util.Objects.requireNonNull(pluginName, "plugin_name"); obj.put("plugin_name", ProtocolJson.encodeAny(pluginName));
+            java.util.Objects.requireNonNull(enabled, "enabled"); obj.put("enabled", ProtocolJson.encodeAny(enabled));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

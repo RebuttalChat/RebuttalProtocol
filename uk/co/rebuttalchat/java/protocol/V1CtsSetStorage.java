@@ -11,7 +11,7 @@ public record V1CtsSetStorage(@NonNull String storage) implements uk.co.rebuttal
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_storage");
-            java.util.Objects.requireNonNull(storage, "storage"); obj.put("storage", storage);
+            java.util.Objects.requireNonNull(storage, "storage"); obj.put("storage", ProtocolJson.encodeAny(storage));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

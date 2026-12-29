@@ -15,7 +15,7 @@ public record V1SharedUiText(@NonNull String content, @NonNull Presence<@NonNull
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "text");
-            java.util.Objects.requireNonNull(content, "content"); obj.put("content", content);
+            java.util.Objects.requireNonNull(content, "content"); obj.put("content", ProtocolJson.encodeAny(content));
             if (style.isValue()) obj.put("style", style.value().wireValue());
             else if (style.isNull()) throw new ProtocolException("Unexpected null: style");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

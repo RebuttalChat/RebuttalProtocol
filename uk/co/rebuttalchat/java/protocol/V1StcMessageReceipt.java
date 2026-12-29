@@ -15,7 +15,7 @@ public record V1StcMessageReceipt(@NonNull String reqId, @NonNull Presence<@NonN
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "message_receipt");
-            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", reqId);
+            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", ProtocolJson.encodeAny(reqId));
             if (ref.isValue()) obj.put("ref", ref.value().toJson());
             else if (ref.isNull()) throw new ProtocolException("Unexpected null: ref");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

@@ -24,11 +24,11 @@ public record V1SharedUiColor(@NonNull String id, @NonNull Presence<@NonNull Str
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "color");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label.isValue()) obj.put("label", label.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
             else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
-            if (allowAlpha.isValue()) obj.put("allow_alpha", allowAlpha.value());
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
+            if (allowAlpha.isValue()) obj.put("allow_alpha", ProtocolJson.encodeAny(allowAlpha.value()));
             else if (allowAlpha.isNull()) throw new ProtocolException("Unexpected null: allow_alpha");
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
             else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");

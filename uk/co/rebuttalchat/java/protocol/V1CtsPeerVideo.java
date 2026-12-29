@@ -13,7 +13,7 @@ public record V1CtsPeerVideo(@NonNull PeerId to, @NonNull Object payload) implem
         try {
             obj.put("type", "peer_video");
             java.util.Objects.requireNonNull(to, "to"); obj.put("to", to.toString());
-            java.util.Objects.requireNonNull(payload, "payload"); obj.put("payload", payload);
+            java.util.Objects.requireNonNull(payload, "payload"); obj.put("payload", ProtocolJson.encodeAny(payload));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

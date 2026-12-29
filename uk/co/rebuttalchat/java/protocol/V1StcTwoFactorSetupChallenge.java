@@ -12,8 +12,8 @@ public record V1StcTwoFactorSetupChallenge(@NonNull String secret, @NonNull Stri
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "two_factor_setup_challenge");
-            java.util.Objects.requireNonNull(secret, "secret"); obj.put("secret", secret);
-            java.util.Objects.requireNonNull(otpauthUri, "otpauth_uri"); obj.put("otpauth_uri", otpauthUri);
+            java.util.Objects.requireNonNull(secret, "secret"); obj.put("secret", ProtocolJson.encodeAny(secret));
+            java.util.Objects.requireNonNull(otpauthUri, "otpauth_uri"); obj.put("otpauth_uri", ProtocolJson.encodeAny(otpauthUri));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

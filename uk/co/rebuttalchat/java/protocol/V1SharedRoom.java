@@ -21,9 +21,9 @@ public record V1SharedRoom(@NonNull RoomId id, @NonNull V1SharedRoomType type, @
         try {
             java.util.Objects.requireNonNull(id, "id"); obj.put("id", id.toString());
             java.util.Objects.requireNonNull(type, "type"); obj.put("type", type.wireValue());
-            java.util.Objects.requireNonNull(name, "name"); obj.put("name", name);
+            java.util.Objects.requireNonNull(name, "name"); obj.put("name", ProtocolJson.encodeAny(name));
             java.util.Objects.requireNonNull(peers, "peers"); obj.put("peers", ProtocolJson.toJsonArray(peers, item -> item.toString()));
-            java.util.Objects.requireNonNull(position, "position"); obj.put("position", position);
+            java.util.Objects.requireNonNull(position, "position"); obj.put("position", ProtocolJson.encodeAny(position));
             if (owner.isValue()) obj.put("owner", owner.value().toString());
             else if (owner.isNull()) throw new ProtocolException("Unexpected null: owner");
             java.util.Objects.requireNonNull(members, "members"); obj.put("members", ProtocolJson.toJsonArray(members, item -> item.toString()));

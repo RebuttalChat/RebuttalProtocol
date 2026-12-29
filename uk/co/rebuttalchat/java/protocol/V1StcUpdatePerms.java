@@ -11,7 +11,7 @@ public record V1StcUpdatePerms(java.util.@NonNull List<@NonNull String> perms) i
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "update_perms");
-            java.util.Objects.requireNonNull(perms, "perms"); obj.put("perms", ProtocolJson.toJsonArray(perms, item -> item));
+            java.util.Objects.requireNonNull(perms, "perms"); obj.put("perms", ProtocolJson.toJsonArray(perms, item -> ProtocolJson.encodeAny(item)));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

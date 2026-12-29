@@ -15,8 +15,8 @@ public record V1CtsDeleteAccount(@NonNull String password, @NonNull Presence<@No
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "delete_account");
-            java.util.Objects.requireNonNull(password, "password"); obj.put("password", password);
-            if (code.isValue()) obj.put("code", code.value());
+            java.util.Objects.requireNonNull(password, "password"); obj.put("password", ProtocolJson.encodeAny(password));
+            if (code.isValue()) obj.put("code", ProtocolJson.encodeAny(code.value()));
             else if (code.isNull()) throw new ProtocolException("Unexpected null: code");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

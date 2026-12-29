@@ -14,7 +14,7 @@ public record V1StcUpdateText(@NonNull RoomId roomId, @NonNull Long segment, jav
         try {
             obj.put("type", "update_text");
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
-            java.util.Objects.requireNonNull(segment, "segment"); obj.put("segment", segment);
+            java.util.Objects.requireNonNull(segment, "segment"); obj.put("segment", ProtocolJson.encodeAny(segment));
             java.util.Objects.requireNonNull(messages, "messages"); obj.put("messages", ProtocolJson.toJsonArray(messages, item -> item.toJson()));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

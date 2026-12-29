@@ -31,13 +31,13 @@ public record V1SharedMessageUpdate(@NonNull V1SharedMessageReference ref, @NonN
         JSONObject obj = new JSONObject();
         try {
             java.util.Objects.requireNonNull(ref, "ref"); obj.put("ref", ref.toJson());
-            if (text.isValue()) obj.put("text", text.value());
+            if (text.isValue()) obj.put("text", ProtocolJson.encodeAny(text.value()));
             else if (text.isNull()) throw new ProtocolException("Unexpected null: text");
-            if (url.isValue()) obj.put("url", ProtocolJson.toJsonArray(url.value(), item -> item));
+            if (url.isValue()) obj.put("url", ProtocolJson.toJsonArray(url.value(), item -> ProtocolJson.encodeAny(item)));
             else if (url.isNull()) throw new ProtocolException("Unexpected null: url");
             if (tags.isValue()) obj.put("tags", ProtocolJson.toJsonArray(tags.value(), item -> item.toString()));
             else if (tags.isNull()) throw new ProtocolException("Unexpected null: tags");
-            if (attachment.isValue()) obj.put("attachment", ProtocolJson.toJsonArray(attachment.value(), item -> item));
+            if (attachment.isValue()) obj.put("attachment", ProtocolJson.toJsonArray(attachment.value(), item -> ProtocolJson.encodeAny(item)));
             else if (attachment.isNull()) throw new ProtocolException("Unexpected null: attachment");
             if (reply.isValue()) obj.put("reply", ProtocolJson.toJsonArray(reply.value(), item -> item.toJson()));
             else if (reply.isNull()) throw new ProtocolException("Unexpected null: reply");

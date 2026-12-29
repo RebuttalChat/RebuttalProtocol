@@ -12,7 +12,7 @@ public record V1CtsUpdateGroup(@NonNull String groupName, java.util.@NonNull Lis
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "update_group");
-            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", groupName);
+            java.util.Objects.requireNonNull(groupName, "group_name"); obj.put("group_name", ProtocolJson.encodeAny(groupName));
             java.util.Objects.requireNonNull(changes, "changes"); obj.put("changes", ProtocolJson.toJsonArray(changes, item -> item.toJson()));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

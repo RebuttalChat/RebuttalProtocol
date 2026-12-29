@@ -16,10 +16,10 @@ public record V0CtsSignup(@NonNull String userName, @NonNull String password, @N
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "signup");
-            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", userName);
-            java.util.Objects.requireNonNull(password, "password"); obj.put("password", password);
-            java.util.Objects.requireNonNull(signUp, "sign_up"); obj.put("sign_up", signUp);
-            java.util.Objects.requireNonNull(email, "email"); obj.put("email", email);
+            java.util.Objects.requireNonNull(userName, "user_name"); obj.put("user_name", ProtocolJson.encodeAny(userName));
+            java.util.Objects.requireNonNull(password, "password"); obj.put("password", ProtocolJson.encodeAny(password));
+            java.util.Objects.requireNonNull(signUp, "sign_up"); obj.put("sign_up", ProtocolJson.encodeAny(signUp));
+            java.util.Objects.requireNonNull(email, "email"); obj.put("email", ProtocolJson.encodeAny(email));
             java.util.Objects.requireNonNull(connId, "conn_id"); obj.put("conn_id", connId.toString());
             java.util.Objects.requireNonNull(device, "device"); obj.put("device", device.toJson());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

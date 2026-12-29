@@ -24,10 +24,10 @@ public record V1SharedUiSelect(@NonNull String id, @NonNull Presence<@NonNull St
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "select");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label.isValue()) obj.put("label", label.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
             else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
-            if (value.isValue()) obj.put("value", value.value());
+            if (value.isValue()) obj.put("value", ProtocolJson.encodeAny(value.value()));
             else if (value.isNull()) throw new ProtocolException("Unexpected null: value");
             java.util.Objects.requireNonNull(options, "options"); obj.put("options", ProtocolJson.toJsonArray(options, item -> item.toJson()));
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());

@@ -11,7 +11,7 @@ public record V1CtsConfirmTwoFactorSetup(@NonNull String code) implements uk.co.
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "confirm_two_factor_setup");
-            java.util.Objects.requireNonNull(code, "code"); obj.put("code", code);
+            java.util.Objects.requireNonNull(code, "code"); obj.put("code", ProtocolJson.encodeAny(code));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

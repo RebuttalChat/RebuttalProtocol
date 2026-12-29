@@ -25,13 +25,13 @@ public record V1CtsPeerDeviceState(@NonNull Presence<@NonNull Boolean> webcam, @
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "peer_device_state");
-            if (webcam.isValue()) obj.put("webcam", webcam.value());
+            if (webcam.isValue()) obj.put("webcam", ProtocolJson.encodeAny(webcam.value()));
             else if (webcam.isNull()) throw new ProtocolException("Unexpected null: webcam");
-            if (audio.isValue()) obj.put("audio", audio.value());
+            if (audio.isValue()) obj.put("audio", ProtocolJson.encodeAny(audio.value()));
             else if (audio.isNull()) throw new ProtocolException("Unexpected null: audio");
-            if (livestream.isValue()) obj.put("livestream", livestream.value());
+            if (livestream.isValue()) obj.put("livestream", ProtocolJson.encodeAny(livestream.value()));
             else if (livestream.isNull()) obj.put("livestream", JSONObject.NULL);
-            if (talking.isValue()) obj.put("talking", talking.value());
+            if (talking.isValue()) obj.put("talking", ProtocolJson.encodeAny(talking.value()));
             else if (talking.isNull()) throw new ProtocolException("Unexpected null: talking");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

@@ -15,9 +15,9 @@ public record V0CtsLogin(@NonNull String password, @NonNull String protocol, @No
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "login");
-            java.util.Objects.requireNonNull(password, "password"); obj.put("password", password);
-            java.util.Objects.requireNonNull(protocol, "protocol"); obj.put("protocol", protocol);
-            java.util.Objects.requireNonNull(email, "email"); obj.put("email", email);
+            java.util.Objects.requireNonNull(password, "password"); obj.put("password", ProtocolJson.encodeAny(password));
+            java.util.Objects.requireNonNull(protocol, "protocol"); obj.put("protocol", ProtocolJson.encodeAny(protocol));
+            java.util.Objects.requireNonNull(email, "email"); obj.put("email", ProtocolJson.encodeAny(email));
             java.util.Objects.requireNonNull(connId, "conn_id"); obj.put("conn_id", connId.toString());
             java.util.Objects.requireNonNull(device, "device"); obj.put("device", device.toJson());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

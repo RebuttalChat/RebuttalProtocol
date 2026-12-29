@@ -12,7 +12,7 @@ public record V1CtsRemoveUser(@NonNull Boolean withVengeance, @NonNull UserId us
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "remove_user");
-            java.util.Objects.requireNonNull(withVengeance, "with_vengeance"); obj.put("with_vengeance", withVengeance);
+            java.util.Objects.requireNonNull(withVengeance, "with_vengeance"); obj.put("with_vengeance", ProtocolJson.encodeAny(withVengeance));
             java.util.Objects.requireNonNull(userId, "user_id"); obj.put("user_id", userId.toString());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

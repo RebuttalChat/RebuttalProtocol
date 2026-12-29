@@ -24,17 +24,17 @@ public record V1SharedServerConfig(@Nullable String gravatarFallback, @Nullable 
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            obj.put("gravatar_fallback", gravatarFallback == null ? JSONObject.NULL : gravatarFallback);
-            obj.put("infinite_signup", infiniteSignup == null ? JSONObject.NULL : infiniteSignup);
-            obj.put("external_domain", externalDomain == null ? JSONObject.NULL : externalDomain);
-            obj.put("external_port", externalPort == null ? JSONObject.NULL : externalPort);
-            java.util.Objects.requireNonNull(plugins, "plugins"); obj.put("plugins", ProtocolJson.toJsonArray(plugins, item -> item));
-            java.util.Objects.requireNonNull(storage, "storage"); obj.put("storage", storage);
-            if (availablePlugins.isValue()) obj.put("available_plugins", ProtocolJson.toJsonArray(availablePlugins.value(), item -> item));
+            obj.put("gravatar_fallback", gravatarFallback == null ? JSONObject.NULL : ProtocolJson.encodeAny(gravatarFallback));
+            obj.put("infinite_signup", infiniteSignup == null ? JSONObject.NULL : ProtocolJson.encodeAny(infiniteSignup));
+            obj.put("external_domain", externalDomain == null ? JSONObject.NULL : ProtocolJson.encodeAny(externalDomain));
+            obj.put("external_port", externalPort == null ? JSONObject.NULL : ProtocolJson.encodeAny(externalPort));
+            java.util.Objects.requireNonNull(plugins, "plugins"); obj.put("plugins", ProtocolJson.toJsonArray(plugins, item -> ProtocolJson.encodeAny(item)));
+            java.util.Objects.requireNonNull(storage, "storage"); obj.put("storage", ProtocolJson.encodeAny(storage));
+            if (availablePlugins.isValue()) obj.put("available_plugins", ProtocolJson.toJsonArray(availablePlugins.value(), item -> ProtocolJson.encodeAny(item)));
             else if (availablePlugins.isNull()) throw new ProtocolException("Unexpected null: available_plugins");
-            if (availableStorage.isValue()) obj.put("available_storage", ProtocolJson.toJsonArray(availableStorage.value(), item -> item));
+            if (availableStorage.isValue()) obj.put("available_storage", ProtocolJson.toJsonArray(availableStorage.value(), item -> ProtocolJson.encodeAny(item)));
             else if (availableStorage.isNull()) throw new ProtocolException("Unexpected null: available_storage");
-            java.util.Objects.requireNonNull(restartRequired, "restart_required"); obj.put("restart_required", restartRequired);
+            java.util.Objects.requireNonNull(restartRequired, "restart_required"); obj.put("restart_required", ProtocolJson.encodeAny(restartRequired));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

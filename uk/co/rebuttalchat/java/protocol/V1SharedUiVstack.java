@@ -15,7 +15,7 @@ public record V1SharedUiVstack(@NonNull Presence<@NonNull Double> spacing, java.
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "vstack");
-            if (spacing.isValue()) obj.put("spacing", spacing.value());
+            if (spacing.isValue()) obj.put("spacing", ProtocolJson.encodeAny(spacing.value()));
             else if (spacing.isNull()) throw new ProtocolException("Unexpected null: spacing");
             java.util.Objects.requireNonNull(children, "children"); obj.put("children", ProtocolJson.toJsonArray(children, item -> item.toJson()));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

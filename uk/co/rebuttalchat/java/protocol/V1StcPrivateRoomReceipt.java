@@ -15,7 +15,7 @@ public record V1StcPrivateRoomReceipt(@NonNull String reqId, @NonNull Presence<@
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "private_room_receipt");
-            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", reqId);
+            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", ProtocolJson.encodeAny(reqId));
             if (roomId.isValue()) obj.put("room_id", roomId.value().toString());
             else if (roomId.isNull()) throw new ProtocolException("Unexpected null: room_id");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

@@ -9,7 +9,7 @@ public record V1CtsSetAvatar(@Nullable String path) implements uk.co.rebuttalcha
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_avatar");
-            obj.put("path", path == null ? JSONObject.NULL : path);
+            obj.put("path", path == null ? JSONObject.NULL : ProtocolJson.encodeAny(path));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

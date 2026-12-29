@@ -14,10 +14,10 @@ public record V1CtsWindowInput(@NonNull String windowId, @NonNull String inputId
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "window_input");
-            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", windowId);
-            java.util.Objects.requireNonNull(inputId, "input_id"); obj.put("input_id", inputId);
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
-            java.util.Objects.requireNonNull(allInputs, "all_inputs"); obj.put("all_inputs", ProtocolJson.toJsonObject(allInputs, k -> k, val -> val));
+            java.util.Objects.requireNonNull(windowId, "window_id"); obj.put("window_id", ProtocolJson.encodeAny(windowId));
+            java.util.Objects.requireNonNull(inputId, "input_id"); obj.put("input_id", ProtocolJson.encodeAny(inputId));
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
+            java.util.Objects.requireNonNull(allInputs, "all_inputs"); obj.put("all_inputs", ProtocolJson.toJsonObject(allInputs, k -> k, val -> ProtocolJson.encodeAny(val)));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

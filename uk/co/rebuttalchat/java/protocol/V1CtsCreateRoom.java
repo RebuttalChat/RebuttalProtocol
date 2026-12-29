@@ -14,8 +14,8 @@ public record V1CtsCreateRoom(@NonNull V1SharedRoomType roomType, @NonNull Strin
         try {
             obj.put("type", "create_room");
             java.util.Objects.requireNonNull(roomType, "room_type"); obj.put("room_type", roomType.wireValue());
-            java.util.Objects.requireNonNull(roomName, "room_name"); obj.put("room_name", roomName);
-            java.util.Objects.requireNonNull(position, "position"); obj.put("position", position);
+            java.util.Objects.requireNonNull(roomName, "room_name"); obj.put("room_name", ProtocolJson.encodeAny(roomName));
+            java.util.Objects.requireNonNull(position, "position"); obj.put("position", ProtocolJson.encodeAny(position));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

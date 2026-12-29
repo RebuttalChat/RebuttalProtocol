@@ -14,8 +14,8 @@ public record V1CtsContextOption(@NonNull V1SharedContextType context, @NonNull 
         try {
             obj.put("type", "context_option");
             java.util.Objects.requireNonNull(context, "context"); obj.put("context", context.wireValue());
-            java.util.Objects.requireNonNull(option, "option"); obj.put("option", option);
-            java.util.Objects.requireNonNull(value, "value"); obj.put("value", value);
+            java.util.Objects.requireNonNull(option, "option"); obj.put("option", ProtocolJson.encodeAny(option));
+            java.util.Objects.requireNonNull(value, "value"); obj.put("value", ProtocolJson.encodeAny(value));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

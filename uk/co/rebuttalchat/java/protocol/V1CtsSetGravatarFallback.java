@@ -11,7 +11,7 @@ public record V1CtsSetGravatarFallback(@NonNull String gravatarFallback) impleme
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_gravatar_fallback");
-            java.util.Objects.requireNonNull(gravatarFallback, "gravatar_fallback"); obj.put("gravatar_fallback", gravatarFallback);
+            java.util.Objects.requireNonNull(gravatarFallback, "gravatar_fallback"); obj.put("gravatar_fallback", ProtocolJson.encodeAny(gravatarFallback));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

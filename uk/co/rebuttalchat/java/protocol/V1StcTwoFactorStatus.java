@@ -11,7 +11,7 @@ public record V1StcTwoFactorStatus(@NonNull Boolean enabled) implements uk.co.re
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "two_factor_status");
-            java.util.Objects.requireNonNull(enabled, "enabled"); obj.put("enabled", enabled);
+            java.util.Objects.requireNonNull(enabled, "enabled"); obj.put("enabled", ProtocolJson.encodeAny(enabled));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

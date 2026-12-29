@@ -35,16 +35,16 @@ public record V1SharedUiNumberinput(@NonNull String id, @NonNull Presence<@NonNu
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "numberinput");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label.isValue()) obj.put("label", label.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
             else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
-            if (value.isValue()) obj.put("value", value.value());
+            if (value.isValue()) obj.put("value", ProtocolJson.encodeAny(value.value()));
             else if (value.isNull()) throw new ProtocolException("Unexpected null: value");
-            if (min.isValue()) obj.put("min", min.value());
+            if (min.isValue()) obj.put("min", ProtocolJson.encodeAny(min.value()));
             else if (min.isNull()) throw new ProtocolException("Unexpected null: min");
-            if (max.isValue()) obj.put("max", max.value());
+            if (max.isValue()) obj.put("max", ProtocolJson.encodeAny(max.value()));
             else if (max.isNull()) throw new ProtocolException("Unexpected null: max");
-            if (step.isValue()) obj.put("step", step.value());
+            if (step.isValue()) obj.put("step", ProtocolJson.encodeAny(step.value()));
             else if (step.isNull()) throw new ProtocolException("Unexpected null: step");
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
             else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");

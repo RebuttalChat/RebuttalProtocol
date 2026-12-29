@@ -15,7 +15,7 @@ public record V1CtsGetMessages(@NonNull Presence<@NonNull Long> segment, @NonNul
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "get_messages");
-            if (segment.isValue()) obj.put("segment", segment.value());
+            if (segment.isValue()) obj.put("segment", ProtocolJson.encodeAny(segment.value()));
             else if (segment.isNull()) throw new ProtocolException("Unexpected null: segment");
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

@@ -16,9 +16,9 @@ public record V1CtsChangePassword(@NonNull String oldPassword, @NonNull String n
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "change_password");
-            java.util.Objects.requireNonNull(oldPassword, "old_password"); obj.put("old_password", oldPassword);
-            java.util.Objects.requireNonNull(newPassword, "new_password"); obj.put("new_password", newPassword);
-            if (code.isValue()) obj.put("code", code.value());
+            java.util.Objects.requireNonNull(oldPassword, "old_password"); obj.put("old_password", ProtocolJson.encodeAny(oldPassword));
+            java.util.Objects.requireNonNull(newPassword, "new_password"); obj.put("new_password", ProtocolJson.encodeAny(newPassword));
+            if (code.isValue()) obj.put("code", ProtocolJson.encodeAny(code.value()));
             else if (code.isNull()) throw new ProtocolException("Unexpected null: code");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

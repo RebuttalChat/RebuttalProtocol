@@ -31,14 +31,14 @@ public record V1SharedUiRoomselect(@NonNull String id, @NonNull Presence<@NonNul
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "roomselect");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label.isValue()) obj.put("label", label.value());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
             else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
             if (value.isValue()) obj.put("value", value.value().toString());
             else if (value.isNull()) throw new ProtocolException("Unexpected null: value");
             if (roomType.isValue()) obj.put("room_type", roomType.value().wireValue());
             else if (roomType.isNull()) throw new ProtocolException("Unexpected null: room_type");
-            if (allowNone.isValue()) obj.put("allow_none", allowNone.value());
+            if (allowNone.isValue()) obj.put("allow_none", ProtocolJson.encodeAny(allowNone.value()));
             else if (allowNone.isNull()) throw new ProtocolException("Unexpected null: allow_none");
             if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
             else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");

@@ -15,7 +15,7 @@ public record V1CtsMessage(@NonNull RoomId roomId, @NonNull V1SharedMessageEphem
             obj.put("type", "message");
             java.util.Objects.requireNonNull(roomId, "room_id"); obj.put("room_id", roomId.toString());
             java.util.Objects.requireNonNull(message, "message"); obj.put("message", message.toJson());
-            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", reqId);
+            java.util.Objects.requireNonNull(reqId, "req_id"); obj.put("req_id", ProtocolJson.encodeAny(reqId));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

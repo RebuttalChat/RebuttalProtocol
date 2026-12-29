@@ -17,9 +17,9 @@ public record V1SharedGroupChange(@NonNull Presence<@NonNull String> add, @NonNu
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
-            if (add.isValue()) obj.put("add", add.value());
+            if (add.isValue()) obj.put("add", ProtocolJson.encodeAny(add.value()));
             else if (add.isNull()) throw new ProtocolException("Unexpected null: add");
-            if (remove.isValue()) obj.put("remove", remove.value());
+            if (remove.isValue()) obj.put("remove", ProtocolJson.encodeAny(remove.value()));
             else if (remove.isNull()) throw new ProtocolException("Unexpected null: remove");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;

@@ -13,7 +13,7 @@ public record V1CtsMessageReact(@NonNull V1SharedMessageReference ref, @NonNull 
         try {
             obj.put("type", "message_react");
             java.util.Objects.requireNonNull(ref, "ref"); obj.put("ref", ref.toJson());
-            java.util.Objects.requireNonNull(reaction, "reaction"); obj.put("reaction", reaction);
+            java.util.Objects.requireNonNull(reaction, "reaction"); obj.put("reaction", ProtocolJson.encodeAny(reaction));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }

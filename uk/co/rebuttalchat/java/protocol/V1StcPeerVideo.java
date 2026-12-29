@@ -13,7 +13,7 @@ public record V1StcPeerVideo(@NonNull Object payload, @NonNull PeerId to, @NonNu
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "peer_video");
-            java.util.Objects.requireNonNull(payload, "payload"); obj.put("payload", payload);
+            java.util.Objects.requireNonNull(payload, "payload"); obj.put("payload", ProtocolJson.encodeAny(payload));
             java.util.Objects.requireNonNull(to, "to"); obj.put("to", to.toString());
             java.util.Objects.requireNonNull(from, "from"); obj.put("from", from.toString());
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }

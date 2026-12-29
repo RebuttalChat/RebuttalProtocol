@@ -9,7 +9,7 @@ public record V1CtsSetInfiniteSignup(@Nullable String groupName) implements uk.c
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "set_infinite_signup");
-            obj.put("group_name", groupName == null ? JSONObject.NULL : groupName);
+            obj.put("group_name", groupName == null ? JSONObject.NULL : ProtocolJson.encodeAny(groupName));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
