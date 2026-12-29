@@ -239,7 +239,7 @@ function genJsonWriteExpr(field, expr) {
         case "int":
         case "long":
         case "double":
-        case "unknown": return expr;
+        case "unknown": return `ProtocolJson.encodeAny(${expr})`;
         case "uuid": return `${expr}.toString()`;
         case "enum": return `${expr}.wireValue()`;
         case "object":
@@ -329,6 +329,7 @@ writeJavaFile(BASE_PKG, "ProtocolJson", [
     "    public static <T> List<T> requireList(JSONObject obj, String key, BiFunction<JSONArray, Integer, T> mapper) { requireKey(obj, key); try { if (!(obj.get(key) instanceof JSONArray arr)) throw new ProtocolException(\"Expected array: \" + key); List<T> out = new ArrayList<>(arr.length()); for (int i = 0; i < arr.length(); i++) out.add(mapper.apply(arr, i)); return Collections.unmodifiableList(out); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } }",
     "    public static <K, V> Map<K, V> requireMap(JSONObject obj, String key, Function<String, K> keyMapper, BiFunction<JSONObject, String, V> valMapper) { JSONObject mapObj = requireObject(obj, key); Map<K, V> out = new LinkedHashMap<>(); Iterator<String> keys = mapObj.keys(); while (keys.hasNext()) { String k = keys.next(); out.put(keyMapper.apply(k), valMapper.apply(mapObj, k)); } return Collections.unmodifiableMap(out); }",
     "    public static <T> JSONArray toJsonArray(List<T> list, Function<T, Object> mapper) { JSONArray arr = new JSONArray(); for (T item : list) arr.put(mapper.apply(item)); return arr; }",
+    "    public static Object encodeAny(Object val) { if (val == null || val == JSONObject.NULL) return JSONObject.NULL; if (val instanceof String || val instanceof Number || val instanceof Boolean || val instanceof JSONObject || val instanceof JSONArray) return val; if (val instanceof Map<?, ?> map) { JSONObject obj = new JSONObject(); try { for (Map.Entry<?, ?> e : map.entrySet()) if (e.getKey() != null) obj.put(String.valueOf(e.getKey()), encodeAny(e.getValue())); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } return obj; } if (val instanceof Iterable<?> it) { JSONArray arr = new JSONArray(); for (Object item : it) arr.put(encodeAny(item)); return arr; } throw new ProtocolException(\"Unsupported unknown payload type: \" + val.getClass().getName()); }",
     "    public static <K, V> JSONObject toJsonObject(Map<K, V> map, Function<K, String> keyMapper, Function<V, Object> valMapper) { JSONObject obj = new JSONObject(); try { for (Map.Entry<K, V> e : map.entrySet()) obj.put(keyMapper.apply(e.getKey()), valMapper.apply(e.getValue())); } catch (JSONException e) { throw new ProtocolException(e.getMessage()); } return obj; }",
     "}"
 ].join("\n"));
