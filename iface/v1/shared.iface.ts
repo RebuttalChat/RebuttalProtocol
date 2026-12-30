@@ -336,7 +336,7 @@ export interface v1_shared_ui_roomselect {
     id: string;
     label?: string;
     value?: RoomUUID;
-    room_type?: 'text' | 'voice' | 'any';
+    room_type?: v1_shared_room_filter;
     allow_none?: boolean;
     trigger?: v1_shared_ui_trigger;
 }
@@ -377,6 +377,8 @@ export interface v1_shared_reacts {
 }
 
 export type v1_shared_room_type = "voice" | "text" | "stage" | "announcement";
+/* Used in UI room drop down */
+export type v1_shared_room_filter = "voice" | "text" | "stage" | "announcement" | "any";
 
 /* Contexts to which context menu items can be affixed */
 export type v1_shared_context_type =

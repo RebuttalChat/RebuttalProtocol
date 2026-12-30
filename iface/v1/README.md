@@ -1299,7 +1299,7 @@ Client is expected to maintain the contents of this select
 | `id` | `string` |  |
 | `label` | `string \| undefined` |  |
 | `value` | `string \| undefined` |  |
-| `room_type` | `"voice" \| "text" \| "any" \| undefined` |  |
+| `room_type` | `v1_shared_room_filter \| undefined` |  |
 | `allow_none` | `boolean \| undefined` |  |
 | `trigger` | `v1_shared_ui_trigger \| undefined` |  |
 
@@ -1385,6 +1385,13 @@ All the elements that can be children UI elements
 ### `v1_shared_room_type`
 
 **Type:** `"voice" \| "text" \| "stage" \| "announcement"`
+
+
+### `v1_shared_room_filter`
+
+**Type:** `"voice" \| "text" \| "any"`
+
+Used in UI room drop down
 
 
 ### `v1_shared_context_type`
