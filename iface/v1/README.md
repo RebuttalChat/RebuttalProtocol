@@ -1389,7 +1389,7 @@ All the elements that can be children UI elements
 
 ### `v1_shared_room_filter`
 
-**Type:** `"voice" \| "text" \| "any"`
+**Type:** `"voice" \| "text" \| "stage" \| "announcement" \| "any"`
 
 Used in UI room drop down
 
