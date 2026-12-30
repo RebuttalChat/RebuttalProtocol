@@ -481,7 +481,7 @@ pub mod v1 {
         pub value: Option<RoomUUID>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub room_type: Option<String>,
+        pub room_type: Option<v1_shared_room_filter>,
         #[serde(default)]
         #[serde(skip_serializing_if = "Option::is_none")]
         pub allow_none: Option<bool>,
@@ -542,6 +542,8 @@ pub mod v1 {
     pub type v1_shared_reacts = std::collections::HashMap<UserUUID, String>;
 
     pub type v1_shared_room_type = String;
+
+    pub type v1_shared_room_filter = String;
 
     pub type v1_shared_context_type = String;
 
