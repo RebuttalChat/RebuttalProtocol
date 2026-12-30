@@ -375,7 +375,12 @@ export interface v1_shared_groups_list {
 export interface v1_shared_reacts {
     [key: UserUUID]: string;
 }
-
+/* Room types:
+  - `text` is a text-message based room, using `v1_cts_get_messages` and `v1_stc_update_text` and similar
+  - `voice` is a group voice-and-video chat using `v1_stc_voice_session_started`, `v1_cts_join_room` and similar
+  - `stage` is a text-and-media chat room which supports both messaging and streaming
+  - `announcement` is a text room where only permitted users may post toplevel messages and other users may react/reply
+  */
 export type v1_shared_room_type = "voice" | "text" | "stage" | "announcement";
 /* Used in UI room drop down */
 export type v1_shared_room_filter = "voice" | "text" | "stage" | "announcement" | "any";
