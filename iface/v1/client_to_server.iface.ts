@@ -121,8 +121,11 @@ export interface v1_cts_leave_room {
 }
 
 /**
- * Send a WebRTC signaling payload via server directly to another Peer.
- * **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers
+ * Send a WebRTC signaling payload as per `CLIENT.md`.
+ * - In `routing: "p2p"` sessions: Relayed directly to the target `to` Peer in the same room.
+ *   **MUST** only be sent to the `to` Peer, and **MUST NOT** be relayed if they are not Peers.
+ * - In `routing: "sfu"` sessions: Intercepted by the server's media router on behalf of `to`
+ *   or using the sender's own `PeerUUID` for upstream media negotiation.
  */
 export interface v1_cts_peer_video {
     type: "peer_video";
@@ -452,6 +455,30 @@ export interface v1_cts_public_seen {
     value: boolean;
 }
 
+/**
+ * In a stage room, a user signals if they want to speak
+ */
+export interface v1_cts_stage_raise {
+    type: "stage_raise";
+    /* True if the user is requesting to speak */
+    value: boolean;
+}
+
+/**
+ * In a stage room, admin promotes a user to speaker, or
+ * returns them from speaker. If successful the server should
+ * clear their `raise` state and emit another update_rooms
+ * 
+ * Users who are promoted to speaker may send a `value: false`
+ * referencing one of their own peers to step down from speaker
+ * without admin interaction
+ */
+export interface v1_cts_stage_speaker {
+    type: "stage_speaker";
+    peer_id: PeerUUID;
+    value: boolean;
+}
+
 export type v1_cts_packet = v1_cts_invite |
     v1_cts_get_messages |
     v1_cts_message |
@@ -495,4 +522,6 @@ export type v1_cts_packet = v1_cts_invite |
     v1_cts_create_private_room |
     v1_cts_invite_private_room |
     v1_cts_leave_private_room |
-    v1_cts_public_seen;
+    v1_cts_public_seen |
+    v1_cts_stage_raise |
+    v1_cts_stage_speaker;
