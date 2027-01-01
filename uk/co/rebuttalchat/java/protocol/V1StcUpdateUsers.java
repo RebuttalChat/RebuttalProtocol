@@ -1,7 +1,12 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1StcUpdateUsers(java.util.List<V1SharedUser> userList) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcUpdateUsers(java.util.@NonNull List<@NonNull V1SharedUser> userList) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+    public V1StcUpdateUsers {
+        java.util.Objects.requireNonNull(userList, "user_list");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -11,13 +16,15 @@ public record V1StcUpdateUsers(java.util.List<V1SharedUser> userList) implements
         return obj;
     }
     public static V1StcUpdateUsers fromJson(JSONObject obj) {
-        java.util.List<V1SharedUser> userList = ProtocolJson.requireList(obj, "user_list", (arr, i) -> V1SharedUser.fromJson(ProtocolJson.requireArrayObject(arr, i)));
+        ProtocolJson.requireKey(obj, "user_list");
+        if (obj.isNull("user_list")) throw new ProtocolException("Unexpected null: user_list");
+        java.util.List<@NonNull V1SharedUser> userList = ProtocolJson.requireList(obj, "user_list", (arr, i) -> V1SharedUser.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1StcUpdateUsers(userList);
     }
-    public static Builder builder(java.util.List<V1SharedUser> userList) { return new Builder(userList); }
+    public static Builder builder(java.util.@NonNull List<@NonNull V1SharedUser> userList) { return new Builder(userList); }
     public static final class Builder {
-        private java.util.List<V1SharedUser> userList;
-        private Builder(java.util.List<V1SharedUser> userList) {
+        private java.util.@NonNull List<@NonNull V1SharedUser> userList;
+        private Builder(java.util.@NonNull List<@NonNull V1SharedUser> userList) {
             this.userList = java.util.Objects.requireNonNull(userList, "user_list");
         }
 

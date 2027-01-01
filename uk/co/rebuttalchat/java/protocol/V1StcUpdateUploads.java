@@ -1,7 +1,13 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1StcUpdateUploads(UserId userId, java.util.List<V1SharedUpload> uploads) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcUpdateUploads(@NonNull UserId userId, java.util.@NonNull List<@NonNull V1SharedUpload> uploads) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+    public V1StcUpdateUploads {
+        java.util.Objects.requireNonNull(userId, "user_id");
+        java.util.Objects.requireNonNull(uploads, "uploads");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -12,15 +18,19 @@ public record V1StcUpdateUploads(UserId userId, java.util.List<V1SharedUpload> u
         return obj;
     }
     public static V1StcUpdateUploads fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "user_id");
+        if (obj.isNull("user_id")) throw new ProtocolException("Unexpected null: user_id");
         UserId userId = UserId.of(ProtocolJson.requireUuid(obj, "user_id"));
-        java.util.List<V1SharedUpload> uploads = ProtocolJson.requireList(obj, "uploads", (arr, i) -> V1SharedUpload.fromJson(ProtocolJson.requireArrayObject(arr, i)));
+        ProtocolJson.requireKey(obj, "uploads");
+        if (obj.isNull("uploads")) throw new ProtocolException("Unexpected null: uploads");
+        java.util.List<@NonNull V1SharedUpload> uploads = ProtocolJson.requireList(obj, "uploads", (arr, i) -> V1SharedUpload.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1StcUpdateUploads(userId, uploads);
     }
-    public static Builder builder(UserId userId, java.util.List<V1SharedUpload> uploads) { return new Builder(userId, uploads); }
+    public static Builder builder(@NonNull UserId userId, java.util.@NonNull List<@NonNull V1SharedUpload> uploads) { return new Builder(userId, uploads); }
     public static final class Builder {
-        private UserId userId;
-        private java.util.List<V1SharedUpload> uploads;
-        private Builder(UserId userId, java.util.List<V1SharedUpload> uploads) {
+        private @NonNull UserId userId;
+        private java.util.@NonNull List<@NonNull V1SharedUpload> uploads;
+        private Builder(@NonNull UserId userId, java.util.@NonNull List<@NonNull V1SharedUpload> uploads) {
             this.userId = java.util.Objects.requireNonNull(userId, "user_id");
             this.uploads = java.util.Objects.requireNonNull(uploads, "uploads");
         }

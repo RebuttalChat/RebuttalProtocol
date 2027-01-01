@@ -1,23 +1,30 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V0CtsLoginTwoFactor(String code) implements uk.co.rebuttalchat.java.protocol.V0CtsPacket {
+public record V0CtsLoginTwoFactor(@NonNull String code) implements uk.co.rebuttalchat.java.protocol.V0CtsPacket {
+    public V0CtsLoginTwoFactor {
+        java.util.Objects.requireNonNull(code, "code");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "login_two_factor");
-            java.util.Objects.requireNonNull(code, "code"); obj.put("code", code);
+            java.util.Objects.requireNonNull(code, "code"); obj.put("code", ProtocolJson.encodeAny(code));
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
     public static V0CtsLoginTwoFactor fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "code");
+        if (obj.isNull("code")) throw new ProtocolException("Unexpected null: code");
         String code = ProtocolJson.requireString(obj, "code");
         return new V0CtsLoginTwoFactor(code);
     }
-    public static Builder builder(String code) { return new Builder(code); }
+    public static Builder builder(@NonNull String code) { return new Builder(code); }
     public static final class Builder {
-        private String code;
-        private Builder(String code) {
+        private @NonNull String code;
+        private Builder(@NonNull String code) {
             this.code = java.util.Objects.requireNonNull(code, "code");
         }
 

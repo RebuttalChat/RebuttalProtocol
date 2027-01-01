@@ -1,5 +1,7 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
 public record V0StcRefreshNow() implements uk.co.rebuttalchat.java.protocol.V0StcPacket {
     public JSONObject toJson() {

@@ -1,41 +1,132 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1SharedUiUserselect(String id, String label, UserId value, Boolean allowNone, V1SharedUiTrigger trigger) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
+public record V1SharedUiUserselect(@NonNull String id, @NonNull Presence<@NonNull String> label, @NonNull Presence<@NonNull UserId> value, @NonNull Presence<@NonNull Boolean> allowNone, @NonNull Presence<@NonNull V1SharedUiTrigger> trigger) implements uk.co.rebuttalchat.java.protocol.V1SharedUiNode {
+    public V1SharedUiUserselect {
+        java.util.Objects.requireNonNull(id, "id");
+        java.util.Objects.requireNonNull(label, "label");
+        if (label.isNull()) throw new IllegalArgumentException("label cannot be null");
+        java.util.Objects.requireNonNull(value, "value");
+        if (value.isNull()) throw new IllegalArgumentException("value cannot be null");
+        java.util.Objects.requireNonNull(allowNone, "allow_none");
+        if (allowNone.isNull()) throw new IllegalArgumentException("allow_none cannot be null");
+        java.util.Objects.requireNonNull(trigger, "trigger");
+        if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
+    }
+    public @Nullable String labelOrNull() { return label.orNull(); }
+    public @NonNull String requireLabel() { return label.requireValue(); }
+    public @Nullable UserId valueOrNull() { return value.orNull(); }
+    public @NonNull UserId requireValue() { return value.requireValue(); }
+    public @Nullable Boolean allowNoneOrNull() { return allowNone.orNull(); }
+    public @NonNull Boolean requireAllowNone() { return allowNone.requireValue(); }
+    public @Nullable V1SharedUiTrigger triggerOrNull() { return trigger.orNull(); }
+    public @NonNull V1SharedUiTrigger requireTrigger() { return trigger.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "userselect");
-            java.util.Objects.requireNonNull(id, "id"); obj.put("id", id);
-            if (label != null) obj.put("label", label);
-            if (value != null) obj.put("value", value.toString());
-            if (allowNone != null) obj.put("allow_none", allowNone);
-            if (trigger != null) obj.put("trigger", trigger.wireValue());
+            java.util.Objects.requireNonNull(id, "id"); obj.put("id", ProtocolJson.encodeAny(id));
+            if (label.isValue()) obj.put("label", ProtocolJson.encodeAny(label.value()));
+            else if (label.isNull()) throw new ProtocolException("Unexpected null: label");
+            if (value.isValue()) obj.put("value", value.value().toString());
+            else if (value.isNull()) throw new ProtocolException("Unexpected null: value");
+            if (allowNone.isValue()) obj.put("allow_none", ProtocolJson.encodeAny(allowNone.value()));
+            else if (allowNone.isNull()) throw new ProtocolException("Unexpected null: allow_none");
+            if (trigger.isValue()) obj.put("trigger", trigger.value().wireValue());
+            else if (trigger.isNull()) throw new ProtocolException("Unexpected null: trigger");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
     public static V1SharedUiUserselect fromJson(JSONObject obj) {
+        ProtocolJson.requireKey(obj, "id");
+        if (obj.isNull("id")) throw new ProtocolException("Unexpected null: id");
         String id = ProtocolJson.requireString(obj, "id");
-        String label = ProtocolJson.isAbsentOrNull(obj, "label") ? null : ProtocolJson.requireString(obj, "label");
-        UserId value = ProtocolJson.isAbsentOrNull(obj, "value") ? null : UserId.of(ProtocolJson.requireUuid(obj, "value"));
-        Boolean allowNone = ProtocolJson.isAbsentOrNull(obj, "allow_none") ? null : ProtocolJson.requireBoolean(obj, "allow_none");
-        V1SharedUiTrigger trigger = ProtocolJson.isAbsentOrNull(obj, "trigger") ? null : V1SharedUiTrigger.fromWire(ProtocolJson.requireString(obj, "trigger"));
+        Presence<@NonNull String> label;
+        if (!obj.has("label")) {
+            label = Presence.absent();
+        } else if (obj.isNull("label")) {
+            throw new ProtocolException("Unexpected null: label");
+        } else {
+            label = Presence.of(ProtocolJson.requireString(obj, "label"));
+        }
+        Presence<@NonNull UserId> value;
+        if (!obj.has("value")) {
+            value = Presence.absent();
+        } else if (obj.isNull("value")) {
+            throw new ProtocolException("Unexpected null: value");
+        } else {
+            value = Presence.of(UserId.of(ProtocolJson.requireUuid(obj, "value")));
+        }
+        Presence<@NonNull Boolean> allowNone;
+        if (!obj.has("allow_none")) {
+            allowNone = Presence.absent();
+        } else if (obj.isNull("allow_none")) {
+            throw new ProtocolException("Unexpected null: allow_none");
+        } else {
+            allowNone = Presence.of(ProtocolJson.requireBoolean(obj, "allow_none"));
+        }
+        Presence<@NonNull V1SharedUiTrigger> trigger;
+        if (!obj.has("trigger")) {
+            trigger = Presence.absent();
+        } else if (obj.isNull("trigger")) {
+            throw new ProtocolException("Unexpected null: trigger");
+        } else {
+            trigger = Presence.of(V1SharedUiTrigger.fromWire(ProtocolJson.requireString(obj, "trigger")));
+        }
         return new V1SharedUiUserselect(id, label, value, allowNone, trigger);
     }
-    public static Builder builder(String id) { return new Builder(id); }
+    public static Builder builder(@NonNull String id) { return new Builder(id); }
     public static final class Builder {
-        private String id;
-        private String label;
-        private UserId value;
-        private Boolean allowNone;
-        private V1SharedUiTrigger trigger;
-        private Builder(String id) {
+        private @NonNull String id;
+        private @NonNull Presence<@NonNull String> label = Presence.absent();
+        private @NonNull Presence<@NonNull UserId> value = Presence.absent();
+        private @NonNull Presence<@NonNull Boolean> allowNone = Presence.absent();
+        private @NonNull Presence<@NonNull V1SharedUiTrigger> trigger = Presence.absent();
+        private Builder(@NonNull String id) {
             this.id = java.util.Objects.requireNonNull(id, "id");
         }
-        public Builder label(String label) { this.label = label; return this; }
-        public Builder value(UserId value) { this.value = value; return this; }
-        public Builder allowNone(Boolean allowNone) { this.allowNone = allowNone; return this; }
-        public Builder trigger(V1SharedUiTrigger trigger) { this.trigger = trigger; return this; }
+        public Builder label(@NonNull Presence<@NonNull String> label) {
+            java.util.Objects.requireNonNull(label, "label");
+            if (label.isNull()) throw new IllegalArgumentException("label cannot be null");
+            this.label = label;
+            return this;
+        }
+        public Builder label(@Nullable String label) {
+            this.label = label == null ? Presence.absent() : Presence.of(label);
+            return this;
+        }
+        public Builder value(@NonNull Presence<@NonNull UserId> value) {
+            java.util.Objects.requireNonNull(value, "value");
+            if (value.isNull()) throw new IllegalArgumentException("value cannot be null");
+            this.value = value;
+            return this;
+        }
+        public Builder value(@Nullable UserId value) {
+            this.value = value == null ? Presence.absent() : Presence.of(value);
+            return this;
+        }
+        public Builder allowNone(@NonNull Presence<@NonNull Boolean> allowNone) {
+            java.util.Objects.requireNonNull(allowNone, "allow_none");
+            if (allowNone.isNull()) throw new IllegalArgumentException("allow_none cannot be null");
+            this.allowNone = allowNone;
+            return this;
+        }
+        public Builder allowNone(@Nullable Boolean allowNone) {
+            this.allowNone = allowNone == null ? Presence.absent() : Presence.of(allowNone);
+            return this;
+        }
+        public Builder trigger(@NonNull Presence<@NonNull V1SharedUiTrigger> trigger) {
+            java.util.Objects.requireNonNull(trigger, "trigger");
+            if (trigger.isNull()) throw new IllegalArgumentException("trigger cannot be null");
+            this.trigger = trigger;
+            return this;
+        }
+        public Builder trigger(@Nullable V1SharedUiTrigger trigger) {
+            this.trigger = trigger == null ? Presence.absent() : Presence.of(trigger);
+            return this;
+        }
         public V1SharedUiUserselect build() { return new V1SharedUiUserselect(id, label, value, allowNone, trigger); }
     }
 }

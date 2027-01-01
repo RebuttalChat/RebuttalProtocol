@@ -1,26 +1,51 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1CtsListUploads(UserId userId) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+public record V1CtsListUploads(@NonNull Presence<@NonNull UserId> userId) implements uk.co.rebuttalchat.java.protocol.V1CtsPacket {
+    public V1CtsListUploads {
+        java.util.Objects.requireNonNull(userId, "user_id");
+        if (userId.isNull()) throw new IllegalArgumentException("user_id cannot be null");
+    }
+    public @Nullable UserId userIdOrNull() { return userId.orNull(); }
+    public @NonNull UserId requireUserId() { return userId.requireValue(); }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
             obj.put("type", "list_uploads");
-            if (userId != null) obj.put("user_id", userId.toString());
+            if (userId.isValue()) obj.put("user_id", userId.value().toString());
+            else if (userId.isNull()) throw new ProtocolException("Unexpected null: user_id");
         } catch (org.json.JSONException e) { throw new uk.co.rebuttalchat.java.protocol.ProtocolException(e.getMessage()); }
         return obj;
     }
     public static V1CtsListUploads fromJson(JSONObject obj) {
-        UserId userId = ProtocolJson.isAbsentOrNull(obj, "user_id") ? null : UserId.of(ProtocolJson.requireUuid(obj, "user_id"));
+        Presence<@NonNull UserId> userId;
+        if (!obj.has("user_id")) {
+            userId = Presence.absent();
+        } else if (obj.isNull("user_id")) {
+            throw new ProtocolException("Unexpected null: user_id");
+        } else {
+            userId = Presence.of(UserId.of(ProtocolJson.requireUuid(obj, "user_id")));
+        }
         return new V1CtsListUploads(userId);
     }
     public static Builder builder() { return new Builder(); }
     public static final class Builder {
-        private UserId userId;
+        private @NonNull Presence<@NonNull UserId> userId = Presence.absent();
         private Builder() {
 
         }
-        public Builder userId(UserId userId) { this.userId = userId; return this; }
+        public Builder userId(@NonNull Presence<@NonNull UserId> userId) {
+            java.util.Objects.requireNonNull(userId, "user_id");
+            if (userId.isNull()) throw new IllegalArgumentException("user_id cannot be null");
+            this.userId = userId;
+            return this;
+        }
+        public Builder userId(@Nullable UserId userId) {
+            this.userId = userId == null ? Presence.absent() : Presence.of(userId);
+            return this;
+        }
         public V1CtsListUploads build() { return new V1CtsListUploads(userId); }
     }
 }

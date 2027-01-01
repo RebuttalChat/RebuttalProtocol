@@ -1,7 +1,12 @@
 package uk.co.rebuttalchat.java.protocol;
 import uk.co.rebuttalchat.java.protocol.ProtocolJson;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.json.JSONObject;
-public record V1StcPrivateRoomOverview(java.util.List<V1SharedRoom> rooms) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+public record V1StcPrivateRoomOverview(java.util.@NonNull List<@NonNull V1SharedRoom> rooms) implements uk.co.rebuttalchat.java.protocol.V1StcPacket {
+    public V1StcPrivateRoomOverview {
+        java.util.Objects.requireNonNull(rooms, "rooms");
+    }
     public JSONObject toJson() {
         JSONObject obj = new JSONObject();
         try {
@@ -11,13 +16,15 @@ public record V1StcPrivateRoomOverview(java.util.List<V1SharedRoom> rooms) imple
         return obj;
     }
     public static V1StcPrivateRoomOverview fromJson(JSONObject obj) {
-        java.util.List<V1SharedRoom> rooms = ProtocolJson.requireList(obj, "rooms", (arr, i) -> V1SharedRoom.fromJson(ProtocolJson.requireArrayObject(arr, i)));
+        ProtocolJson.requireKey(obj, "rooms");
+        if (obj.isNull("rooms")) throw new ProtocolException("Unexpected null: rooms");
+        java.util.List<@NonNull V1SharedRoom> rooms = ProtocolJson.requireList(obj, "rooms", (arr, i) -> V1SharedRoom.fromJson(ProtocolJson.requireArrayObject(arr, i)));
         return new V1StcPrivateRoomOverview(rooms);
     }
-    public static Builder builder(java.util.List<V1SharedRoom> rooms) { return new Builder(rooms); }
+    public static Builder builder(java.util.@NonNull List<@NonNull V1SharedRoom> rooms) { return new Builder(rooms); }
     public static final class Builder {
-        private java.util.List<V1SharedRoom> rooms;
-        private Builder(java.util.List<V1SharedRoom> rooms) {
+        private java.util.@NonNull List<@NonNull V1SharedRoom> rooms;
+        private Builder(java.util.@NonNull List<@NonNull V1SharedRoom> rooms) {
             this.rooms = java.util.Objects.requireNonNull(rooms, "rooms");
         }
 
