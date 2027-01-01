@@ -541,6 +541,8 @@ pub mod v1 {
 
     pub type v1_shared_reacts = std::collections::HashMap<UserUUID, String>;
 
+    pub type v1_shared_routing = String;
+
     pub type v1_shared_room_type = String;
 
     pub type v1_shared_room_filter = String;
@@ -1073,7 +1075,7 @@ fn deref(&self) -> &Self::Target {
     #[derive(Debug, Clone, Serialize, Deserialize)]
     pub struct v1_stc_voice_session_started {
         pub room_id: RoomUUID,
-        pub routing: String,
+        pub routing: v1_shared_routing,
     }
 
     #[derive(Debug, Clone, Serialize, Deserialize)]
