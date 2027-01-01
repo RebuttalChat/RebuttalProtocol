@@ -153,13 +153,13 @@ function mapCoreTypeNode(node, currentVer, currentName, wireName) {
     if (!node) {
         throw new Error(`Missing type annotation on ${currentName}.${wireName}`);
     }
+    const fieldKey = `${currentName}.${wireName}`;
     const k = node.getKind();
 
     if (k === SyntaxKind.StringKeyword) return { javaType: "String", cat: "string" };
     if (k === SyntaxKind.BooleanKeyword) return { javaType: "Boolean", cat: "boolean" };
 
     if (k === SyntaxKind.UnknownKeyword || k === SyntaxKind.AnyKeyword) {
-        const fieldKey = `${currentName}.${wireName}`;
         if (!ALLOWED_UNKNOWN_FIELDS.has(fieldKey)) {
             throw new Error(`Disallowed 'any'/'unknown' on ${fieldKey}`);
         }
