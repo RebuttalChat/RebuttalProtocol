@@ -265,6 +265,8 @@ export const v1_shared_reacts = t.iface([], {
   [t.indexKey]: "string",
 });
 
+export const v1_shared_routing = t.union(t.lit("sfu"), t.lit("p2p"));
+
 export const v1_shared_room_type = t.union(t.lit("voice"), t.lit("text"), t.lit("stage"), t.lit("announcement"));
 
 export const v1_shared_room_filter = t.union(t.lit("voice"), t.lit("text"), t.lit("stage"), t.lit("announcement"), t.lit("any"));
@@ -325,6 +327,7 @@ const exportedTypeSuite: t.ITypeSuite = {
   v1_shared_ui_node,
   v1_shared_groups_list,
   v1_shared_reacts,
+  v1_shared_routing,
   v1_shared_room_type,
   v1_shared_room_filter,
   v1_shared_context_type,

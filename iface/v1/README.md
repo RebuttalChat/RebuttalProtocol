@@ -90,7 +90,7 @@ Only sent to users who have permission to see this room
 | Key | Type | Values |
 | :--- | :--- | :--- |
 | `room_id` | `string` |  |
-| `routing` | `"sfu" \| "p2p"` |  |
+| `routing` | `v1_shared_routing` |  |
 
 
 Sent to the Connection that joined `room_id`.
@@ -1380,6 +1380,13 @@ Whether to call input changed on every alteration to an element or only on submi
 **Type:** `v1_shared_ui_section \| v1_shared_ui_hstack \| v1_shared_ui_vstack \| v1_shared_ui_text \| v1_shared_ui_image \| v1_shared_ui_divider \| v1_shared_ui_textinput \| v1_shared_ui_numberinput \| v1_shared_ui_slider \| v1_shared_ui_color \| v1_shared_ui_toggle \| v1_shared_ui_select \| v1_shared_ui_userselect \| v1_shared_ui_roomselect \| v1_shared_ui_button_node`
 
 All the elements that can be children UI elements
+
+
+### `v1_shared_routing`
+
+**Type:** `"sfu" \| "p2p"`
+
+The manner in which media is routed
 
 
 ### `v1_shared_room_type`

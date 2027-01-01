@@ -49,7 +49,7 @@ export const v1_stc_update_text = t.iface([], {
 export const v1_stc_voice_session_started = t.iface([], {
   "type": t.lit("voice_session_started"),
   "room_id": "RoomUUID",
-  "routing": t.union(t.lit("sfu"), t.lit("p2p")),
+  "routing": "v1_shared_routing",
 });
 
 export const v1_stc_voice_session_ended = t.iface([], {
