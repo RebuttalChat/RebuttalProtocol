@@ -375,6 +375,10 @@ export interface v1_shared_groups_list {
 export interface v1_shared_reacts {
     [key: UserUUID]: string;
 }
+
+/* The manner in which media is routed */
+export type v1_shared_routing = "sfu" | "p2p";
+
 /* Room types:
   - `text` is a text-message based room, using `v1_cts_get_messages` and `v1_stc_update_text` and similar
   - `voice` is a group voice-and-video chat using `v1_stc_voice_session_started`, `v1_cts_join_room` and similar

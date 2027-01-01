@@ -14,6 +14,7 @@ import type {
     PeerUUID,
     v1_shared_reacts,
     v1_shared_message_reference,
+    v1_shared_routing,
 } from "./shared.iface.ts";
 
 /**
@@ -92,7 +93,7 @@ export interface v1_stc_update_text {
 export interface v1_stc_voice_session_started {
     type: "voice_session_started";
     room_id: RoomUUID;
-    routing: "sfu" | "p2p";
+    routing: v1_shared_routing;
 }
 
 /**
